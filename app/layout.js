@@ -49,7 +49,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#00c853",
+  themeColor: "#0B3D2E",
   viewportFit: "cover", // usa a tela toda no app (notch); as margens seguras vêm do CSS .is-native
 };
 
@@ -106,7 +106,7 @@ export default function RootLayout({ children }) {
               height: 28,
               borderRadius: "50%",
               border: "3px solid #e2e8f0",
-              borderTopColor: "#00c853",
+              borderTopColor: "#53E750",
               animation: "app-shell-spin 0.8s linear infinite",
             }}
           />
