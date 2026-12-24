@@ -2,7 +2,7 @@ import { isUserId, syncStoreSubscription } from "@/lib/storeSubs";
 
 /**
  * POST /api/revenuecat/webhook — o RevenueCat avisa compra, renovação, cancelamento e expiração.
- * Configure no RevenueCat: URL https://www.tripsz.com.br/api/revenuecat/webhook e o cabeçalho
+ * Configure no RevenueCat: URL https://voudearquibancada.com/api/revenuecat/webhook e o cabeçalho
  * Authorization com o mesmo valor de REVENUECAT_WEBHOOK_AUTH. Não confiamos no corpo: só pegamos o
  * usuário e reconsultamos o estado atual na API do RevenueCat.
  */

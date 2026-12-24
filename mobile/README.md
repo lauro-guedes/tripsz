@@ -1,6 +1,6 @@
 # Vou de Arquibancada — app (iOS / Android)
 
-O app é uma casca Capacitor que abre **https://www.tripsz.com.br** numa WebView. O código do produto é só o do site (raiz do repositório): cada deploy na Vercel aparece no app na hora. Esta pasta só guarda a configuração nativa e **não entra no build do site**.
+O app é uma casca Capacitor que abre **https://voudearquibancada.com** numa WebView. O código do produto é só o do site (raiz do repositório): cada deploy na Vercel aparece no app na hora. Esta pasta só guarda a configuração nativa e **não entra no build do site**.
 
 O `www/index.html` é só uma tela reserva exigida pelo Capacitor; com `server.url` o app carrega o site.
 
@@ -27,7 +27,7 @@ npx cap open android     # ou: npx cap open ios
   - iOS: em `ios/App/App/Info.plist` adicione `NSLocationWhenInUseUsageDescription` com o texto "Usamos sua localização para reconhecer quando você está no estádio e registrar o jogo."
   - Android: nada a fazer (o plugin `@capacitor/geolocation` já declara as permissões). Depois de `git pull`, rode `npm install` e `npx cap sync`.
 - **Supabase** > Authentication > URL Configuration > Redirect URLs: adicione `br.com.tripsz.app://auth`.
-- **Links universais** (opcional, links de tripsz.com.br abrindo o app): Android App Links (`assetlinks.json`) e iOS Associated Domains (`applinks:www.tripsz.com.br`).
+- **Links universais** (opcional, links de voudearquibancada.com abrindo o app): Android App Links (`assetlinks.json`) e iOS Associated Domains (`applinks:voudearquibancada.com`).
 
 ## Quando precisa de nova versão na loja
 Só se mudar algo nativo (ícone, permissões, plugin, esquema de link). Mudanças de tela, regra ou dado vão pelo deploy do site.
@@ -40,7 +40,7 @@ O site vende pelo Mercado Pago; dentro do app a compra é da App Store / Google 
 
 1. **Lojas:** crie a assinatura em *App Store Connect* e no *Google Play Console*, com dois produtos (mensal R$ 16,90 e anual R$ 175,00) no mesmo grupo.
 2. **RevenueCat** (conta grátis até certo faturamento): crie o projeto, conecte as duas lojas, crie o *entitlement* `premium`, anexe os dois produtos e monte uma *offering* atual com pacotes Mensal e Anual.
-3. **Webhook** no RevenueCat: URL `https://www.tripsz.com.br/api/revenuecat/webhook`, cabeçalho Authorization com um segredo seu.
+3. **Webhook** no RevenueCat: URL `https://voudearquibancada.com/api/revenuecat/webhook`, cabeçalho Authorization com um segredo seu.
 4. **Variáveis na Vercel:** `REVENUECAT_SECRET_API_KEY` (chave secreta v1), `REVENUECAT_WEBHOOK_AUTH` (o segredo do passo 3), `NEXT_PUBLIC_REVENUECAT_IOS_KEY`, `NEXT_PUBLIC_REVENUECAT_ANDROID_KEY` (chaves públicas do SDK) e, se mudar o nome, `REVENUECAT_ENTITLEMENT` (padrão `premium`). Depois, redeploy.
 5. No Xcode, ative a capability *In-App Purchase*. Rode `cd mobile && npm install && npx cap sync`.
 6. Teste com conta *sandbox* (Apple) e *licence tester* (Google) antes de publicar.

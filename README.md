@@ -180,7 +180,7 @@ Configure na Vercel (Settings → Environment Variables) e, para rodar local, co
 | `FOOTBALL_API_KEY` | chave da API-Football |
 | `ADMIN_EMAILS` | e-mails com acesso ao `/admin`, separados por vírgula |
 | `NEXT_PUBLIC_FREE_ACCESS_EMAILS` | e-mails com Passaporte de Estádios liberado sem pagar |
-| `NEXT_PUBLIC_SITE_URL` | URL do site (ex.: `https://tripsz.vercel.app`) |
+| `NEXT_PUBLIC_SITE_URL` | URL do site (ex.: `https://voudearquibancada.com`) |
 
 ## Banco de dados
 

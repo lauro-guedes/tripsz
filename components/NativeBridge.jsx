@@ -8,7 +8,7 @@ import { isNativeApp, nativePlugin, APP_SCHEME } from "@/lib/nativeApp";
  * Só faz algo dentro do app (Capacitor). No site comum não renderiza nada nem muda nada.
  * - marca <html class="is-native"> (áreas seguras do notch);
  * - botão voltar do Android navega no histórico (ou fecha o app na primeira tela);
- * - volta do login com Google (link br.com.tripsz.app://auth?code=...) e links tripsz.com.br abertos no app.
+ * - volta do login com Google (link br.com.tripsz.app://auth?code=...) e links voudearquibancada.com abertos no app.
  */
 export default function NativeBridge() {
   useEffect(() => {
@@ -37,7 +37,7 @@ export default function NativeBridge() {
           }
           return;
         }
-        // Link universal (https://www.tripsz.com.br/...): abre a mesma rota dentro do app.
+        // Link universal (https://voudearquibancada.com/...): abre a mesma rota dentro do app.
         const u = new URL(url);
         if (/(^|\.)Vou de Arquibancada\.com\.br$/.test(u.hostname)) window.location.assign(u.pathname + u.search + u.hash);
       } catch { /* link inválido: ignora */ }

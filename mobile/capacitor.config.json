@@ -3,9 +3,9 @@
   "appName": "Vou de Arquibancada",
   "webDir": "www",
   "server": {
-    "url": "https://www.tripsz.com.br",
+    "url": "https://voudearquibancada.com",
     "cleartext": false,
-    "allowNavigation": ["www.tripsz.com.br", "tripsz.com.br", "*.supabase.co", "*.mercadopago.com.br", "*.mercadopago.com", "*.mercadolibre.com"]
+    "allowNavigation": ["voudearquibancada.com", "www.voudearquibancada.com", "www.tripsz.com.br", "tripsz.com.br", "*.supabase.co", "*.mercadopago.com.br", "*.mercadopago.com", "*.mercadolibre.com"]
   },
   "ios": { "contentInset": "never", "scheme": "tripsz" },
   "android": { "allowMixedContent": false },

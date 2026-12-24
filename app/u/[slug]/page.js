@@ -87,7 +87,7 @@ export default async function PublicProfilePage({ params }) {
       <div style={{ position: "relative", display: "flex", gap: 40, alignItems: "center", padding: "48px 40px", flexWrap: "wrap", overflow: "hidden" }}>
         <div style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, ${BG_ALT}, ${BG})` }} />
         <div style={{ position: "relative", flex: "1 0 280px", display: "flex", flexDirection: "column", gap: 16 }}>
-          <p style={{ fontSize: 13, color: "#94a3b8", margin: 0 }}>tripsz.com/u/{params.slug}</p>
+          <p style={{ fontSize: 13, color: "#94a3b8", margin: 0 }}>voudearquibancada.com/u/{params.slug}</p>
           <p style={{ fontWeight: 700, fontSize: 40, lineHeight: 1.1, color: TEXT, margin: 0 }}>Passaporte de Estádios de {profile.name}</p>
           <p style={{ fontFamily: "Georgia, serif", fontSize: 18, lineHeight: 1.5, color: BODY, margin: 0 }}>Confira os estádios visitados, jogos presenciados e conquistas desbloqueadas por este groundhopper.</p>
         </div>
