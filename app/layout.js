@@ -12,7 +12,14 @@ export const metadata = {
   },
   description:
     "Monte roteiros de viagem para jogos de futebol, encontre partidas por clube, liga, cidade ou país, registre os jogos que você viu e conquiste estádios no seu Passaporte de Estádios. Grátis.",
+  applicationName: "Vou de Arquibancada",
+  authors: [{ name: "Vou de Arquibancada", url: SITE_URL }],
+  creator: "Vou de Arquibancada",
+  publisher: "Vou de Arquibancada",
+  category: "sports",
   keywords: [
+    "vou de arquibancada",
+    "voo de arquibancada",
     "roteiro de futebol",
     "viagem para jogos de futebol",
     "groundhopping",
