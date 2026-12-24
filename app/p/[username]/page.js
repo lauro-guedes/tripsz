@@ -64,7 +64,7 @@ export default async function PublicSocialProfile({ params }) {
     <div style={{ background: "#f8fafc", minHeight: "100vh", fontFamily: "Inter, sans-serif" }}>
       <OpenInApp path={inside} />
       <div style={{ background: "#fff", borderBottom: `1px solid ${BORDER}`, padding: "14px 16px", display: "flex", justifyContent: "center" }}>
-        <a href="/" style={{ display: "inline-flex" }}><img src="/logo-tripsz.svg" alt="Vou de Arquibancada" width={106} height={30} /></a>
+        <a href="/" style={{ display: "inline-flex" }}><img src="/logo-vou-de-arquibancada.svg" alt="Vou de Arquibancada" width={97} height={44} /></a>
       </div>
       <div style={{ maxWidth: 440, margin: "0 auto", padding: "28px 16px 48px", display: "flex", flexDirection: "column", gap: 20 }}>
         <div style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 20, padding: 24, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, textAlign: "center" }}>

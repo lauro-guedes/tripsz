@@ -76,7 +76,7 @@ export default async function PublicProfilePage({ params }) {
       `}</style>
       <div className="pp-head">
         <a href="/" style={{ display: "inline-flex", flexShrink: 0 }}>
-          <img src="/logo-tripsz.svg" alt="Vou de Arquibancada" width={Math.round((123 / 34) * 30)} height={30} />
+          <img src="/logo-vou-de-arquibancada.svg" alt="Vou de Arquibancada" width={Math.round(2.21 * 44)} height={44} />
         </a>
         <div className="pp-actions">
           <a href="/" className="pp-login">Entrar</a>

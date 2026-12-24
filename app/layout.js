@@ -99,7 +99,7 @@ export default function RootLayout({ children }) {
             gap: 20,
           }}
         >
-          <img src="/simbolo-tripsz.svg" alt="" width={75} height={64} style={{ display: "block" }} />
+          <img src="/logo-vou-de-arquibancada.svg" alt="" width={165} height={75} style={{ display: "block" }} />
           <div
             style={{
               width: 28,
