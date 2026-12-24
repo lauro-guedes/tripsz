@@ -93,7 +93,7 @@ export function Reassurance() {
   return (
     <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
       <ShieldCheck size={14} color={MUTED} />
-      <p style={text(11, MUTED, { lineHeight: "normal" })}>Seus dados ficam seguros no tripsz.</p>
+      <p style={text(11, MUTED, { lineHeight: "normal" })}>Seus dados ficam seguros no Vou de Arquibancada.</p>
     </div>
   );
 }

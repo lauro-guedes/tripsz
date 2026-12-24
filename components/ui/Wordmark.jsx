@@ -6,7 +6,7 @@ export function Wordmark({ onClick, height = 34 }) {
   return (
     <img
       src="/logo-tripsz.svg"
-      alt="tripsz"
+      alt="Vou de Arquibancada"
       width={(123 / 34) * height}
       height={height}
       onClick={onClick}

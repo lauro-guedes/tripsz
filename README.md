@@ -1,7 +1,7 @@
-# tripsz
+# Vou de Arquibancada
 
 Roteiros de viagem em torno de jogos de futebol (groundhopping). A pessoa escolhe
-países, datas e times favoritos; a tripsz cruza com o calendário de jogos reais e
+países, datas e times favoritos; o Vou de Arquibancada cruza com o calendário de jogos reais e
 devolve a melhor sequência de cidades, em três opções de roteiro (A, B e C).
 Quem assina o **Passaporte de Estádios** também registra os jogos a que foi, ganha XP, conquistas
 e aparece no ranking de torcedores.
@@ -249,9 +249,9 @@ As rotas de assinatura, checkout, perfil e do painel admin **não confiam** em `
 - Unicidade garantida no banco: `supabase-profiles-username.sql` (rodar uma vez no SQL Editor) cria `public.profiles` (índice único no @), as funções que geram o @ e um gatilho em `auth.users`. Quem entra com Google recebe `nome.sobrenome` (com número se já existir).
 - O link público do perfil passa a ser o próprio @.
 
-## tripsz.social — Fase 1 (perfil social, seguir, bloquear e denunciar)
+## Vou de Arquibancada Social — Fase 1 (perfil social, seguir, bloquear e denunciar)
 
-Rede social do tripsz, em fases. A Fase 1 entrega a base; posts, check-in no estádio, feed, Explorar, mapa e sala do jogo vêm depois.
+Rede social do Vou de Arquibancada, em fases. A Fase 1 entrega a base; posts, check-in no estádio, feed, Explorar, mapa e sala do jogo vêm depois.
 
 - **SQL (rodar UMA vez no Supabase, ANTES de publicar):** `supabase-social-fase1.sql` — colunas novas em `profiles` (nome público, bio, capa, foto, perfis, privado,
   cidade, país, `social_onboarded_at`), tabelas `follows`, `user_blocks`, `reports` (RLS ligado e sem política: só o servidor mexe) e o bucket público `social`
@@ -266,7 +266,7 @@ Rede social do tripsz, em fases. A Fase 1 entrega a base; posts, check-in no est
   `/conta/amigos` e `/conta/usuario/<@>` (perfil de outra pessoa).
 - **Denúncias:** ficam na tabela `reports` (status `open`); ainda não há tela de moderação (previsto para a fase de notificações/moderação).
 
-## tripsz.social — Fase 2 (posts, check-in no estádio, feed, curtidas e comentários)
+## Vou de Arquibancada Social — Fase 2 (posts, check-in no estádio, feed, curtidas e comentários)
 
 - **SQL (rodar UMA vez no Supabase, depois do da Fase 1 e ANTES de publicar):** `supabase-social-fase2.sql` — tabelas `posts` (kind `post` ou `checkin`), `post_likes` e `post_comments`
   (RLS ligado e sem política: só o servidor mexe). As fotos usam o bucket `social` da Fase 1.
@@ -281,7 +281,7 @@ Rede social do tripsz, em fases. A Fase 1 entrega a base; posts, check-in no est
   do perfil) e `components/app/AddSheet.jsx` (o "+" da barra: Fazer check-in / Nova publicação / Registrar um jogo). Endereços: `/conta/feed`, `/conta/checkin`, `/conta/post/novo`.
 - **Navegação do app:** Home = feed; "+" = folha com as 3 opções; Explorar (calendário) e Estádios (meus jogos) seguem como estavam; o "Buscar jogos" virou atalho no feed (só no app).
 
-## tripsz.social — Navegação do app (Fase 3, etapa 1)
+## Vou de Arquibancada Social — Navegação do app (Fase 3, etapa 1)
 
 Reorganização da navegação do app seguindo o novo desenho do Figma ("APLICATIVO · Social e torcida"). **Sem SQL novo.** Precisa da Fase 2 aplicada antes.
 
@@ -298,7 +298,7 @@ Reorganização da navegação do app seguindo o novo desenho do Figma ("APLICAT
 - No app, as telas sociais não têm mais a barra antiga do topo (cada uma tem o próprio cabeçalho); no site continua a navegação do topo.
 - Removidos: `components/app/AddSheet.jsx` (a folha do "+") e o "No estádio agora" / atalhos Buscar jogos, Calendário e Roteiros do feed.
 
-## tripsz.social — Check-in por jogo, com amigos (Fase 3, etapa 2)
+## Vou de Arquibancada Social — Check-in por jogo, com amigos (Fase 3, etapa 2)
 
 **Sem SQL novo.** Segue o desenho "Fazer check-in" / "Presença registrada" e mantém o "Quem foi com você?".
 

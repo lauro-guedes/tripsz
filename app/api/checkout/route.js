@@ -92,7 +92,7 @@ export async function POST(request) {
     const metadata = { user_id: userId, trip_answers_id: tripAnswersId, scheduled_date: scheduledDate, scheduled_time: scheduledTime, selected_option: chosenOption, kind: "consultoria" };
     const common = {
       transaction_amount: unitPrice,
-      description: "Consultoria humana — tripsz",
+      description: "Consultoria humana — Vou de Arquibancada",
       payer: { email: user.email || card?.payer?.email },
       external_reference: userId,
       metadata,

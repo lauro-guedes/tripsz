@@ -30,7 +30,7 @@ export async function generateMetadata({ params }) {
   if (!s) return { title: "Estádio não encontrado", robots: { index: false, follow: false } };
   const where = [s.city, s.country].filter(Boolean).join(", ");
   const title = `${s.name}${where ? ` — ${where}` : ""}: jogos e roteiro`;
-  const description = `${s.name}${s.homeTeam ? `, casa do ${teamLabel(s.homeTeam)}` : ""}${where ? ` em ${where}` : ""}${s.capacity ? `, com capacidade para ${s.capacity.toLocaleString("pt-BR")} pessoas` : ""}. Veja os próximos jogos e monte seu roteiro de futebol com a tripsz.`;
+  const description = `${s.name}${s.homeTeam ? `, casa do ${teamLabel(s.homeTeam)}` : ""}${where ? ` em ${where}` : ""}${s.capacity ? `, com capacidade para ${s.capacity.toLocaleString("pt-BR")} pessoas` : ""}. Veja os próximos jogos e monte seu roteiro de futebol com o Vou de Arquibancada.`;
   return { title, description, alternates: { canonical: `/estadios/${s.slug}` }, openGraph: { title, description, url: `/estadios/${s.slug}`, type: "website" } };
 }
 
@@ -80,7 +80,7 @@ export default async function Page({ params }) {
       </ul>
       <div style={{ background: "#fff", border: `2px solid ${GREEN}`, borderRadius: 16, padding: 24 }}>
         <p style={{ fontWeight: 700, fontSize: 18, margin: "0 0 8px" }}>Quer ver um jogo no {s.name}?</p>
-        <p style={{ color: BODY, margin: "0 0 16px", fontSize: 15, lineHeight: 1.5 }}>A tripsz cruza as partidas disponíveis e monta a melhor sequência de cidades para a sua viagem.</p>
+        <p style={{ color: BODY, margin: "0 0 16px", fontSize: 15, lineHeight: 1.5 }}>O Vou de Arquibancada cruza as partidas disponíveis e monta a melhor sequência de cidades para a sua viagem.</p>
         <a href="/" style={{ display: "inline-block", background: GREEN, color: "#fff", borderRadius: 8, padding: "12px 20px", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>Montar meu roteiro</a>
       </div>
     </Shell>

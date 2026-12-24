@@ -287,7 +287,7 @@ export function RegistrarJogo({ onNavigate, onLogout, onDone, onCompanions }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "modelo-jogos-tripsz.csv";
+    a.download = "modelo-jogos-vou-de-arquibancada.csv";
     a.click();
     URL.revokeObjectURL(url);
   };

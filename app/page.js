@@ -5,8 +5,8 @@ import { LANDING_FAQS } from "../lib/landingFaqs";
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "tripsz", url: SITE_URL, logo: `${SITE_URL}/icon.png` },
-    { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: SITE_URL, name: "tripsz", inLanguage: "pt-BR", publisher: { "@id": `${SITE_URL}/#org` } },
+    { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Vou de Arquibancada", url: SITE_URL, logo: `${SITE_URL}/icon.png` },
+    { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: SITE_URL, name: "Vou de Arquibancada", inLanguage: "pt-BR", publisher: { "@id": `${SITE_URL}/#org` } },
     {
       "@type": "FAQPage",
       mainEntity: LANDING_FAQS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),

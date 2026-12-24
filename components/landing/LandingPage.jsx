@@ -207,7 +207,7 @@ export function LandingPage({ onStart, onSubscribe, onLogin }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", textAlign: "center" }}>
           <Badge>Nossos Planos</Badge>
           <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 24 : 40, color: TEXT, margin: 0 }}>Escolha o plano ideal para sua jornada</p>
-          <p style={{ fontFamily: FONT_DISPLAY, fontSize: isMobile ? 14 : 16, color: "#475569", margin: 0, width: isMobile ? "100%" : 600 }}>Crie roteiros de futebol personalizados gratuitamente ou desbloqueie a experiência completa com o Passaporte de Estádios da tripsz.</p>
+          <p style={{ fontFamily: FONT_DISPLAY, fontSize: isMobile ? 14 : 16, color: "#475569", margin: 0, width: isMobile ? "100%" : 600 }}>Crie roteiros de futebol personalizados gratuitamente ou desbloqueie a experiência completa com o Passaporte de Estádios do Vou de Arquibancada.</p>
         </div>
 
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>

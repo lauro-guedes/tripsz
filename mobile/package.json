@@ -2,7 +2,7 @@
   "name": "tripsz-mobile",
   "private": true,
   "version": "0.1.0",
-  "description": "Casca nativa (iOS/Android) do tripsz. Abre o site publicado; o site continua sendo o único código do produto.",
+  "description": "Casca nativa (iOS/Android) do Vou de Arquibancada. Abre o site publicado; o site continua sendo o único código do produto.",
   "scripts": {
     "add:android": "cap add android",
     "add:ios": "cap add ios",

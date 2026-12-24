@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Política de Privacidade — tripsz",
+  title: "Política de Privacidade — Vou de Arquibancada",
   alternates: { canonical: "/privacidade" },
 };
 
@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
       <p style={S.updated}>Última atualização: 25 de setembro de 2026</p>
 
       <p style={S.p}>
-        Esta Política de Privacidade explica como o <strong>tripsz</strong> ("nós") coleta, usa,
+        Esta Política de Privacidade explica como o <strong>Vou de Arquibancada</strong> ("nós") coleta, usa,
         armazena e protege os dados pessoais de quem usa nosso site, em conformidade com a Lei
         Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).
       </p>
@@ -45,14 +45,14 @@ export default function PrivacyPolicyPage() {
       </ul>
 
       <h2 style={S.h2}>3. Com quem compartilhamos dados</h2>
-      <p style={S.p}>Usamos os seguintes prestadores de serviço para operar o tripsz, cada um com sua própria política de privacidade:</p>
+      <p style={S.p}>Usamos os seguintes prestadores de serviço para operar o Vou de Arquibancada, cada um com sua própria política de privacidade:</p>
       <ul>
         <li style={S.li}><strong>Supabase</strong> — banco de dados e autenticação de usuários;</li>
         <li style={S.li}><strong>Google</strong> — login social opcional (OAuth);</li>
         <li style={S.li}><strong>Mercado Pago</strong> — processamento de pagamentos da consultoria;</li>
         <li style={S.li}><strong>Vercel</strong> — hospedagem do site;</li>
         <li style={S.li}><strong>API-Football</strong> — fornecimento de dados públicos de jogos e times (não recebe seus dados pessoais);</li>
-        <li style={S.li}><strong>FootballTicketNet e LiveFootballTickets (rede Awin)</strong> — quando você clica num link de "ver ingressos", é redirecionado ao site desses parceiros; nenhum dado seu é compartilhado com eles nesse clique além do fato de que você veio do tripsz (para fins de comissão de afiliado).</li>
+        <li style={S.li}><strong>FootballTicketNet e LiveFootballTickets (rede Awin)</strong> — quando você clica num link de "ver ingressos", é redirecionado ao site desses parceiros; nenhum dado seu é compartilhado com eles nesse clique além do fato de que você veio do Vou de Arquibancada (para fins de comissão de afiliado).</li>
       </ul>
       <p style={S.p}>Não vendemos seus dados pessoais a terceiros para fins de publicidade.</p>
 

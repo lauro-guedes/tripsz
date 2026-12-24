@@ -35,12 +35,12 @@ function fmtDate(d) {
 
 export async function generateMetadata({ params }) {
   const profile = await getProfile(params.slug);
-  if (!profile) return { title: "Perfil não encontrado — tripsz", robots: { index: false, follow: false } };
+  if (!profile) return { title: "Perfil não encontrado — Vou de Arquibancada", robots: { index: false, follow: false } };
   return {
-    title: `Passaporte de Estádios de ${profile.name} | tripsz`,
+    title: `Passaporte de Estádios de ${profile.name} | Vou de Arquibancada`,
     alternates: { canonical: `/u/${params.slug}` },
     description: `Nível ${profile.level} · ${profile.levelName} — ${profile.stadiums} estádios, ${profile.countries} países, ${profile.games} jogos assistidos.`,
-    openGraph: { title: `Passaporte de Estádios de ${profile.name}`, description: `Nível ${profile.level} · ${profile.levelName} no tripsz` },
+    openGraph: { title: `Passaporte de Estádios de ${profile.name}`, description: `Nível ${profile.level} · ${profile.levelName} no Vou de Arquibancada` },
   };
 }
 
@@ -76,7 +76,7 @@ export default async function PublicProfilePage({ params }) {
       `}</style>
       <div className="pp-head">
         <a href="/" style={{ display: "inline-flex", flexShrink: 0 }}>
-          <img src="/logo-tripsz.svg" alt="tripsz" width={Math.round((123 / 34) * 30)} height={30} />
+          <img src="/logo-tripsz.svg" alt="Vou de Arquibancada" width={Math.round((123 / 34) * 30)} height={30} />
         </a>
         <div className="pp-actions">
           <a href="/" className="pp-login">Entrar</a>
@@ -174,7 +174,7 @@ export default async function PublicProfilePage({ params }) {
       </div>
 
       <div style={{ background: "#fff", borderTop: `1px solid ${BORDER}`, padding: "48px 40px 24px", display: "flex", flexDirection: "column", gap: 32 }}>
-        <p style={{ fontSize: 12, color: MUTED, margin: 0 }}>© {new Date().getFullYear()} tripsz. Todos os direitos reservados.</p>
+        <p style={{ fontSize: 12, color: MUTED, margin: 0 }}>© {new Date().getFullYear()} Vou de Arquibancada. Todos os direitos reservados.</p>
       </div>
     </div>
   );

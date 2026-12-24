@@ -62,14 +62,14 @@ export function JogoSalvo({ onNavigate, onLogout }) {
           {names.length > 0 && (
             <Card>
               <PeopleAvatars names={names} label={`Com ${namesLabel(names)}`} />
-              <p style={text(12)}>{namesLabel(names)} já {many ? "estão" : "está"} no tripsz. {many ? "Eles receberam" : "Recebeu"} um aviso para adicionar o jogo ao Passaporte.</p>
+              <p style={text(12)}>{namesLabel(names)} já {many ? "estão" : "está"} no Vou de Arquibancada. {many ? "Eles receberam" : "Recebeu"} um aviso para adicionar o jogo ao Passaporte.</p>
             </Card>
           )}
         </div>
         <div style={{ flex: 1, minWidth: 0, width: isMobile ? "100%" : undefined, display: "flex", flexDirection: "column", gap: 12 }}>
           <p style={text(18, TEXT, { fontWeight: 700 })}>Seus convites</p>
           {invites === null && <p style={text(13)}>Carregando...</p>}
-          {invites && invites.length === 0 && <p style={text(13)}>Você ainda não convidou ninguém para esse jogo. Quem não tem conta no tripsz pode entrar por convite.</p>}
+          {invites && invites.length === 0 && <p style={text(13)}>Você ainda não convidou ninguém para esse jogo. Quem não tem conta no Vou de Arquibancada pode entrar por convite.</p>}
           {(invites || []).map((inv) => (
             <InviteCard key={inv.id} invite={inv} busy={again.busyId === inv.id} onResend={() => again.resend(inv)} />
           ))}

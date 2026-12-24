@@ -29,7 +29,7 @@ export async function POST(request) {
   try {
     const body = await request.json();
 
-    // Avisos de assinatura recorrente (Passaporte de Estádios Tripsz)
+    // Avisos de assinatura recorrente (Passaporte de Estádios Vou de Arquibancada)
     if (body.type === "subscription_preapproval" || body.type === "preapproval") {
       const preapprovalId = body.data?.id;
       if (!preapprovalId) return Response.json({ received: true });

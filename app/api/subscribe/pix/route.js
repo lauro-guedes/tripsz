@@ -22,7 +22,7 @@ export async function POST(request) {
       headers: { "X-Idempotency-Key": randomUUID() },
       body: JSON.stringify({
         transaction_amount: ANNUAL_PRICE,
-        description: "tripsz Passaporte de Estádios — Anual (Pix)",
+        description: "Vou de Arquibancada Passaporte de Estádios — Anual (Pix)",
         payment_method_id: "pix",
         payer: { email: user.email },
         external_reference: user.id,

@@ -146,7 +146,7 @@ export function useConvite(code) {
 
   const requestNew = async () => {
     const g = data.game;
-    const text = `Oi, ${data.inviter.firstName}! O convite do tripsz que você me mandou (${teamLabel(g.home_team)} × ${teamLabel(g.away_team)}) expirou. Pode me enviar um novo? ${window.location.origin}`;
+    const text = `Oi, ${data.inviter.firstName}! O convite do Vou de Arquibancada que você me mandou (${teamLabel(g.home_team)} × ${teamLabel(g.away_team)}) expirou. Pode me enviar um novo? ${window.location.origin}`;
     try {
       if (navigator.share) {
         await navigator.share({ text });

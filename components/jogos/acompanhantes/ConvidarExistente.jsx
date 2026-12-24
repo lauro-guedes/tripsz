@@ -8,7 +8,7 @@ import { CampoArroba } from "./CampoArroba";
 import { FriendRow, mono } from "./ui";
 import { useFriendSearch } from "./useFriendSearch";
 
-/** "Já está no tripsz": busca pelo @ EXATO e marca o amigo (ele recebe um aviso; o jogo não entra sozinho na conta dele). */
+/** "Já está no Vou de Arquibancada": busca pelo @ EXATO e marca o amigo (ele recebe um aviso; o jogo não entra sozinho na conta dele). */
 export function ConvidarExistente({ game, onClose, onPickFriend, onTagged, selectedUsernames, goNew }) {
   const f = useFriendSearch();
   const [marked, setMarked] = useState([]); // @ marcados nesta janela (marcação feita na hora)
@@ -56,7 +56,7 @@ export function ConvidarExistente({ game, onClose, onPickFriend, onTagged, selec
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "16px 0", textAlign: "center" }}>
                 <UserSearch size={32} color={MUTED} />
                 <p style={text(15, TEXT, { fontWeight: 700 })}>Nenhum usuário encontrado para “@{q}”</p>
-                <p style={text(12)}>Essa pessoa ainda não está no tripsz? Convide por link, WhatsApp ou e-mail.</p>
+                <p style={text(12)}>Essa pessoa ainda não está no Vou de Arquibancada? Convide por link, WhatsApp ou e-mail.</p>
                 <LinkBtn onClick={goNew}>Convidar quem ainda não está</LinkBtn>
               </div>
             )}

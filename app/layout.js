@@ -7,8 +7,8 @@ export const metadata = {
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
   title: {
-    default: "tripsz — roteiros de futebol, busca de jogos e Passaporte de Estádios",
-    template: "%s · tripsz",
+    default: "Vou de Arquibancada — roteiros de futebol, busca de jogos e Passaporte de Estádios",
+    template: "%s · Vou de Arquibancada",
   },
   description:
     "Monte roteiros de viagem para jogos de futebol, encontre partidas por clube, liga, cidade ou país, registre os jogos que você viu e conquiste estádios no seu Passaporte de Estádios. Grátis.",
@@ -23,17 +23,17 @@ export const metadata = {
     "ingressos de futebol",
   ],
   openGraph: {
-    title: "tripsz — roteiros de futebol, busca de jogos e Passaporte de Estádios",
+    title: "Vou de Arquibancada — roteiros de futebol, busca de jogos e Passaporte de Estádios",
     description:
       "Monte roteiros de viagem para jogos de futebol, encontre partidas por clube, liga, cidade ou país, registre os jogos que você viu e conquiste estádios no seu Passaporte de Estádios.",
     url: "/",
-    siteName: "tripsz",
+    siteName: "Vou de Arquibancada",
     locale: "pt_BR",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "tripsz — roteiros de futebol, busca de jogos e Passaporte de Estádios",
+    title: "Vou de Arquibancada — roteiros de futebol, busca de jogos e Passaporte de Estádios",
     description:
       "Monte roteiros de viagem para jogos de futebol, encontre partidas por clube, liga, cidade ou país, registre os jogos que você viu e conquiste estádios no seu Passaporte de Estádios.",
   },
@@ -44,7 +44,7 @@ export const metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "tripsz",
+    title: "Vou de Arquibancada",
   },
 };
 

@@ -31,7 +31,7 @@ export function _clearModalMemory() {
   memory.clear();
 }
 
-const ORIGIN = { api: "Via Tripsz", csv: "Importado ✓", manual: "Manual ✓" };
+const ORIGIN = { api: "Via Vou de Arquibancada", csv: "Importado ✓", manual: "Manual ✓" };
 
 /**
  * Modal "Detalhes da experiência" (Meus Jogos): escalação, gols, estádio,

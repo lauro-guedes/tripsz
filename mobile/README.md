@@ -1,4 +1,4 @@
-# tripsz — app (iOS / Android)
+# Vou de Arquibancada — app (iOS / Android)
 
 O app é uma casca Capacitor que abre **https://www.tripsz.com.br** numa WebView. O código do produto é só o do site (raiz do repositório): cada deploy na Vercel aparece no app na hora. Esta pasta só guarda a configuração nativa e **não entra no build do site**.
 

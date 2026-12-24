@@ -1193,7 +1193,7 @@ function AdminLogin({ onLoggedIn }) {
             <LayoutDashboard size={20} color={SIDEBAR_BG} />
           </div>
           <div>
-            <p style={{ fontFamily: FONT, fontSize: 18, fontWeight: 700, color: TEXT, margin: 0 }}>tripsz</p>
+            <p style={{ fontFamily: FONT, fontSize: 18, fontWeight: 700, color: TEXT, margin: 0 }}>Vou de Arquibancada</p>
             <p style={{ fontFamily: FONT, fontWeight: 700, fontSize: 10, color: "#008e4a", letterSpacing: 1, textTransform: "uppercase", margin: 0 }}>Admin console</p>
           </div>
         </div>
@@ -1297,7 +1297,7 @@ export default function AdminPage() {
             <LayoutDashboard size={18} color={SIDEBAR_BG} />
           </div>
           <div>
-            <p style={{ fontFamily: "Inter, sans-serif", fontSize: 17, color: "#fff", margin: 0 }}>tripsz</p>
+            <p style={{ fontFamily: "Inter, sans-serif", fontSize: 17, color: "#fff", margin: 0 }}>Vou de Arquibancada</p>
             <p style={{ fontFamily: "Inter, sans-serif", fontWeight: 700, fontSize: 9, color: GREEN, letterSpacing: 1, textTransform: "uppercase", margin: 0 }}>Admin console</p>
           </div>
         </div>
@@ -1324,7 +1324,7 @@ export default function AdminPage() {
               <div style={{ width: 7, height: 7, borderRadius: 4, background: GREEN }} />
               <p style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: "#fff", margin: 0 }}>Produção estável</p>
             </div>
-            <p style={{ fontFamily: "Inter, sans-serif", fontSize: 10, color: MUTED_LIGHT, margin: 0 }}>tripsz · painel administrativo</p>
+            <p style={{ fontFamily: "Inter, sans-serif", fontSize: 10, color: MUTED_LIGHT, margin: 0 }}>Vou de Arquibancada · painel administrativo</p>
           </div>
           <div style={{ borderTop: "1px solid #293647", paddingTop: 14, display: "flex", gap: 9, alignItems: "center" }}>
             <div style={{ width: 30, height: 30, borderRadius: "50%", background: GREEN, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>

@@ -29,7 +29,7 @@ export function ConvitePage({ code }) {
         <FontImports />
         <PageHeading isMobile={isMobile} label="Passaporte de Estádios · Convite pessoal" title="Este link de convite não existe" subtitle="Confira se o endereço está completo ou peça um novo convite a quem enviou." />
         <div style={{ maxWidth: 520 }}>
-          <InfoPanel title="Link não encontrado" text="Ele pode ter sido digitado errado ou cortado ao ser copiado." primary={{ label: "Conhecer o tripsz", onClick: () => goTo("/") }} />
+          <InfoPanel title="Link não encontrado" text="Ele pode ter sido digitado errado ou cortado ao ser copiado." primary={{ label: "Conhecer o Vou de Arquibancada", onClick: () => goTo("/") }} />
         </div>
       </Shell>
     );
@@ -60,7 +60,7 @@ export function ConvitePage({ code }) {
   return (
     <Shell isMobile={isMobile} onLogin={loggedIn ? undefined : state === "valid" ? () => { setMode("login"); setConfirmEmail(null); } : () => goTo("/")}>
       <FontImports />
-      <PageHeading isMobile={isMobile} label="Passaporte de Estádios · Convite pessoal" title={`${name} te convidou para o tripsz`} subtitle={subtitle} />
+      <PageHeading isMobile={isMobile} label="Passaporte de Estádios · Convite pessoal" title={`${name} te convidou para o Vou de Arquibancada`} subtitle={subtitle} />
       <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: isMobile ? 20 : 32, alignItems: "flex-start" }}>
         <div style={{ width: isMobile ? "100%" : 460, flexShrink: 0, display: "flex", flexDirection: "column", gap: 16 }}>
           <GameCard game={game} inviterName={name} state={state} photo={photo} isMobile={isMobile} />

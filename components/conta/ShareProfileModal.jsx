@@ -25,7 +25,7 @@ export function ShareProfileModal({ link, name, onClose }) {
   const [instaHint, setInstaHint] = useState(false);
   const [canNativeShare, setCanNativeShare] = useState(false);
 
-  const message = `Olha o meu Passaporte de Estádios na tripsz${name ? `, ${name.split(" ")[0]}` : ""}: estádios visitados, jogos e conquistas. ${link}`;
+  const message = `Olha o meu Passaporte de Estádios no Vou de Arquibancada${name ? `, ${name.split(" ")[0]}` : ""}: estádios visitados, jogos e conquistas. ${link}`;
 
   useEffect(() => {
     setCanNativeShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
@@ -64,7 +64,7 @@ export function ShareProfileModal({ link, name, onClose }) {
 
   const shareNative = async () => {
     try {
-      await navigator.share({ title: "Meu Passaporte de Estádios", text: "Meu Passaporte de Estádios na tripsz", url: link });
+      await navigator.share({ title: "Meu Passaporte de Estádios", text: "Meu Passaporte de Estádios no Vou de Arquibancada", url: link });
     } catch {
       // a pessoa fechou o menu — não é erro
     }

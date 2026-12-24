@@ -325,7 +325,7 @@ export function MeuPerfil({ onNavigate, onLogout }) {
         <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 16 }}>
           <Badge>Configurações de Conta</Badge>
           <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 28 : 48, color: TEXT, margin: 0 }}>Seu Perfil de Viajante</p>
-          <p style={{ fontFamily: FONT_BODY, fontSize: isMobile ? 14 : 18, lineHeight: 1.5, color: BODY, margin: 0, maxWidth: 700 }}>Gerencie suas informações cadastrais, canais de contato, preferências de torcedor e segurança de acesso à sua conta Tripsz.</p>
+          <p style={{ fontFamily: FONT_BODY, fontSize: isMobile ? 14 : 18, lineHeight: 1.5, color: BODY, margin: 0, maxWidth: 700 }}>Gerencie suas informações cadastrais, canais de contato, preferências de torcedor e segurança de acesso à sua conta Vou de Arquibancada.</p>
         </div>
       </div>
 
@@ -496,7 +496,7 @@ export function MeuPerfil({ onNavigate, onLogout }) {
               <div style={{ background: "#fff9e6", border: "1px solid #b78103", borderRadius: 8, padding: 12, display: "flex", gap: 12, alignItems: "center" }}>
                 <AlertTriangle size={20} color="#b78103" />
                 <div>
-                  <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: "#b78103", margin: 0 }}>Membro Tripsz</p>
+                  <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: "#b78103", margin: 0 }}>Membro Vou de Arquibancada</p>
                   <p style={{ fontFamily: FONT_DISPLAY, fontSize: 12, color: "#b78103", margin: 0 }}>Conta ativa</p>
                 </div>
               </div>

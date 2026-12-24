@@ -245,7 +245,7 @@ export async function GET(request, { params }) {
 
     return Response.json({
       found: true,
-      name: user.user_metadata?.name || "Torcedor tripsz",
+      name: user.user_metadata?.name || "Torcedor Vou de Arquibancada",
       avatarUrl: user.user_metadata?.avatar_url || null,
       level: tier.level,
       levelName: tier.name,

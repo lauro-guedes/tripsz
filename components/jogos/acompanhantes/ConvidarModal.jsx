@@ -9,14 +9,14 @@ import { ConvidarNovo } from "./ConvidarNovo";
 import { SheetHandle, matchPlace, matchTitle, useBodyLock } from "./ui";
 import { useSheetDrag } from "./useSheetDrag";
 
-const MODES = [["existing", "Já está no tripsz"], ["new", "Ainda não está"]];
+const MODES = [["existing", "Já está no Vou de Arquibancada"], ["new", "Ainda não está"]];
 const SUBTITLE = {
-  existing: "Marque um amigo que já usa o tripsz. Ele recebe um aviso para adicionar esse jogo ao Passaporte.",
-  new: "Convide quem dividiu a arquibancada com você, mesmo sem uma conta no tripsz.",
+  existing: "Marque um amigo que já usa o Vou de Arquibancada. Ele recebe um aviso para adicionar esse jogo ao Passaporte.",
+  new: "Convide quem dividiu a arquibancada com você, mesmo sem uma conta no Vou de Arquibancada.",
 };
 
 /**
- * Modal "Convidar alguém": marcar quem JÁ está no tripsz (por @) ou convidar quem ainda não está (WhatsApp, e-mail,
+ * Modal "Convidar alguém": marcar quem JÁ está no Vou de Arquibancada (por @) ou convidar quem ainda não está (WhatsApp, e-mail,
  * link ou compartilhamento do aparelho). Folha de baixo pra cima no celular, com alça pra minimizar; a página de fundo fica travada.
  *  - onPickFriend(p): se vier, marcar um amigo só ADICIONA na lista da tela (que salva depois); se não vier, a marcação é feita na hora.
  *  - onTagged(p): chamado depois de marcar na hora. selectedUsernames: quem já está marcado nesse jogo.

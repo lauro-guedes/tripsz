@@ -134,7 +134,7 @@ export function ScreenHeader({ title, onBack, right = null }) {
   );
 }
 
-/** Cabeçalho do Início no APP: a marca "tripsz" e o sino das notificações. */
+/** Cabeçalho do Início no APP: a marca "Vou de Arquibancada" e o sino das notificações. */
 export function BrandHeader({ onBell }) {
   const [count, setCount] = useState(0); // avisos de jogo + curtidas, comentários e seguidores novos
   useEffect(() => {

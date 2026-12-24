@@ -34,15 +34,15 @@ async function load(raw) {
 
 export async function generateMetadata({ params }) {
   const data = await load(params.username);
-  if (!data) return { title: "Perfil não encontrado | tripsz", robots: { index: false, follow: false } };
+  if (!data) return { title: "Perfil não encontrado | Vou de Arquibancada", robots: { index: false, follow: false } };
   const { profile } = data;
-  const description = profile.isPrivate ? `Entre no tripsz para seguir ${profile.displayName}.` : profile.bio || `Veja os estádios e os jogos que ${profile.displayName} já viveu no tripsz.`;
+  const description = profile.isPrivate ? `Entre no Vou de Arquibancada para seguir ${profile.displayName}.` : profile.bio || `Veja os estádios e os jogos que ${profile.displayName} já viveu no Vou de Arquibancada.`;
   return {
-    title: `${profile.displayName} (@${profile.username}) no tripsz`,
+    title: `${profile.displayName} (@${profile.username}) no Vou de Arquibancada`,
     description,
     robots: { index: false, follow: false },
     alternates: { canonical: `${SITE_URL}/p/${profile.username}` },
-    openGraph: { title: `${profile.displayName} no tripsz`, description, ...(profile.avatarUrl ? { images: [profile.avatarUrl] } : {}) },
+    openGraph: { title: `${profile.displayName} no Vou de Arquibancada`, description, ...(profile.avatarUrl ? { images: [profile.avatarUrl] } : {}) },
   };
 }
 
@@ -64,7 +64,7 @@ export default async function PublicSocialProfile({ params }) {
     <div style={{ background: "#f8fafc", minHeight: "100vh", fontFamily: "Inter, sans-serif" }}>
       <OpenInApp path={inside} />
       <div style={{ background: "#fff", borderBottom: `1px solid ${BORDER}`, padding: "14px 16px", display: "flex", justifyContent: "center" }}>
-        <a href="/" style={{ display: "inline-flex" }}><img src="/logo-tripsz.svg" alt="tripsz" width={106} height={30} /></a>
+        <a href="/" style={{ display: "inline-flex" }}><img src="/logo-tripsz.svg" alt="Vou de Arquibancada" width={106} height={30} /></a>
       </div>
       <div style={{ maxWidth: 440, margin: "0 auto", padding: "28px 16px 48px", display: "flex", flexDirection: "column", gap: 20 }}>
         <div style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 20, padding: 24, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, textAlign: "center" }}>
@@ -76,7 +76,7 @@ export default async function PublicSocialProfile({ params }) {
           <h1 style={{ fontSize: 24, fontWeight: 800, color: TEXT, margin: 0 }}>{profile.displayName}</h1>
           <p style={{ fontSize: 14, color: MUTED, margin: 0 }}>@{profile.username}{where ? ` · ${where}` : ""}</p>
           {profile.isPrivate ? (
-            <p style={{ fontSize: 14, color: MUTED, margin: "6px 0 0" }}>Este perfil é privado. Entre no tripsz para pedir para seguir.</p>
+            <p style={{ fontSize: 14, color: MUTED, margin: "6px 0 0" }}>Este perfil é privado. Entre no Vou de Arquibancada para pedir para seguir.</p>
           ) : (
             <>
               {profile.bio && <p style={{ fontSize: 14, color: TEXT, margin: "4px 0 0", whiteSpace: "pre-line" }}>{profile.bio}</p>}
@@ -94,7 +94,7 @@ export default async function PublicSocialProfile({ params }) {
           )}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <a href={inside} style={{ ...btn, background: GREEN, color: "#fff" }}>Ver perfil e seguir no tripsz</a>
+          <a href={inside} style={{ ...btn, background: GREEN, color: "#fff" }}>Ver perfil e seguir no Vou de Arquibancada</a>
           <a href="/" style={{ ...btn, background: "#fff", color: TEXT, border: `1px solid ${BORDER}` }}>Criar minha conta grátis</a>
         </div>
         <p style={{ fontSize: 13, color: MUTED, textAlign: "center", margin: 0 }}>Registre os estádios que você já visitou e monte seu Passaporte de Estádios.</p>

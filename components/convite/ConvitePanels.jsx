@@ -20,7 +20,7 @@ export function SignupPanel({ form, setForm, busy, msg, onGoogle, onSubmit, onSw
         <Field label="Senha" value={form.password} onChange={set(setForm, "password")} type="password" autoComplete="new-password" />
         <p style={smallText(11)}>Senha com 8 ou mais caracteres, maiúscula e minúscula.</p>
         <p style={smallText(11)}>
-          Ao criar a conta, você aceita os <a href="/termos" style={{ color: "inherit" }}>Termos de uso</a> e a <a href="/privacidade" style={{ color: "inherit" }}>Política de privacidade</a> do tripsz.
+          Ao criar a conta, você aceita os <a href="/termos" style={{ color: "inherit" }}>Termos de uso</a> e a <a href="/privacidade" style={{ color: "inherit" }}>Política de privacidade</a> do Vou de Arquibancada.
         </p>
         <Message msg={msg} />
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>

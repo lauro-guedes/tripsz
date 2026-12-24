@@ -126,7 +126,7 @@ export function BoasVindasConvite({ onNavigate, onLogout }) {
       <AuthedNav active="jogos" userName={user.name} userAvatar={user.avatar} onNavigate={onNavigate} onLogout={onLogout} />
       <div style={{ padding: `${isMobile ? 24 : 40}px ${px} 48px`, display: "flex", flexDirection: "column", gap: 24 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <p style={mono(10)}>{isFirst ? "Boas-vindas ao tripsz" : "Convite resgatado"}</p>
+          <p style={mono(10)}>{isFirst ? "Boas-vindas ao Vou de Arquibancada" : "Convite resgatado"}</p>
           <h1 style={t(isMobile ? 26 : 32, TEXT, { fontWeight: 700, lineHeight: 1.3 })}>{heading}</h1>
           <p style={t(14)}>{sub}</p>
         </div>

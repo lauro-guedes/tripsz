@@ -231,7 +231,7 @@ export function Checkout({ answers, selectedOption, paymentNotice, onBack, onDon
             <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 20, color: TEXT, margin: 0 }}>Resumo do Pedido</p>
             <div style={{ display: "flex", flexDirection: "column", gap: 16, width: "100%" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-                <p style={{ fontFamily: FONT_DISPLAY, fontSize: 14, color: BODY, margin: 0 }}>Consultoria humana - tripsz</p>
+                <p style={{ fontFamily: FONT_DISPLAY, fontSize: 14, color: BODY, margin: 0 }}>Consultoria humana - Vou de Arquibancada</p>
                 <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 16, color: TEXT, margin: 0 }}>R$ 149,90</p>
               </div>
               <div style={{ height: 1, background: BORDER, width: "100%" }} />

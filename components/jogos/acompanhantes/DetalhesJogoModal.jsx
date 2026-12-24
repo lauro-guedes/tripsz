@@ -10,7 +10,7 @@ import { Avatar, SheetHandle, matchLabel, matchPlace, matchTitle, mono, useBodyL
 import { useReenviar } from "./useReenviar";
 import { useSheetDrag } from "./useSheetDrag";
 
-const ORIGIN = { api: "Via Tripsz", csv: "Importado", manual: "Manual", invite: "Por convite" };
+const ORIGIN = { api: "Via Vou de Arquibancada", csv: "Importado", manual: "Manual", invite: "Por convite" };
 
 /** Modal "Detalhes do jogo": o registro e "Quem foi com você" (amigos marcados e convites). */
 export function DetalhesJogoModal({ game, info, onClose, onRefresh }) {

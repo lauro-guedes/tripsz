@@ -39,7 +39,7 @@ export default function NativeBridge() {
         }
         // Link universal (https://www.tripsz.com.br/...): abre a mesma rota dentro do app.
         const u = new URL(url);
-        if (/(^|\.)tripsz\.com\.br$/.test(u.hostname)) window.location.assign(u.pathname + u.search + u.hash);
+        if (/(^|\.)Vou de Arquibancada\.com\.br$/.test(u.hostname)) window.location.assign(u.pathname + u.search + u.hash);
       } catch { /* link inválido: ignora */ }
     };
 

@@ -6,7 +6,7 @@ export const revalidate = 3600;
 
 export const metadata = {
   title: "Estádios de futebol com jogos marcados",
-  description: "Estádios de futebol na Europa e na América do Sul com jogos marcados: capacidade, cidade e próximos jogos. Monte seu roteiro de futebol com a tripsz.",
+  description: "Estádios de futebol na Europa e na América do Sul com jogos marcados: capacidade, cidade e próximos jogos. Monte seu roteiro de futebol com o Vou de Arquibancada.",
   alternates: { canonical: "/estadios" },
 };
 
@@ -22,7 +22,7 @@ export default async function Page() {
     <Shell>
       <h1 style={{ fontSize: 34, lineHeight: 1.1, margin: "0 0 12px" }}>Estádios com jogos marcados</h1>
       <p style={{ fontFamily: "Georgia, serif", fontSize: 17, lineHeight: 1.5, color: BODY, margin: "0 0 32px" }}>
-        Escolha um estádio para ver a cidade, a capacidade e os próximos jogos, e monte seu roteiro de futebol com a tripsz.
+        Escolha um estádio para ver a cidade, a capacidade e os próximos jogos, e monte seu roteiro de futebol com o Vou de Arquibancada.
       </p>
       {stadiums.length === 0 && <p style={{ color: MUTED }}>Os estádios aparecem aqui assim que o calendário de jogos for carregado.</p>}
       {[...byCountry.entries()].map(([country, list]) => (

@@ -135,7 +135,7 @@ export function RankingTorcedores({ onNavigate, onLogout, embedded = false }) {
       {!embedded && <AuthedNav active="ranking" userName={userName} userAvatar={userAvatar} onNavigate={onNavigate} onLogout={onLogout} />}
       <div style={{ padding: isMobile ? `24px ${px}` : `64px 120px`, display: "flex", flexDirection: "column", gap: isMobile ? 24 : 48 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: isMobile ? 12 : 24 }}>
-          {!embedded && <Badge>Comunidade tripsz</Badge>}
+          {!embedded && <Badge>Comunidade Vou de Arquibancada</Badge>}
           <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", justifyContent: "space-between", alignItems: isMobile ? "flex-start" : "center", gap: 16 }}>
             {!embedded && (
             <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: isMobile ? "100%" : 700 }}>

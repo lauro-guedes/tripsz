@@ -19,7 +19,7 @@ export default function SocialLinks({ instagramUrl = INSTAGRAM_URL }) {
       href={instagramUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Instagram da tripsz"
+      aria-label="Instagram do Vou de Arquibancada"
       style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: FONT_DISPLAY, fontSize: 14, color: BODY, textDecoration: "none" }}
     >
       <Instagram size={18} color={BODY} />

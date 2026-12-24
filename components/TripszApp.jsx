@@ -1,5 +1,5 @@
 /**
- * tripsz — full flow, implemented from Figma nodes:
+ * Vou de Arquibancada — full flow, implemented from Figma nodes:
  * 91:2 (landing), 95:489 (criar conta), 95:419 (destino), 95:546 (datas),
  * 95:606 (pessoas+orçamento), 95:681 (preferências), 95:746 (loading),
  * 95:769 (resultado bloqueado), 95:877 (checkout), 95:982 (desbloqueado).

@@ -95,7 +95,7 @@ export default function RedefinirSenhaPage() {
   return (
     <div style={{ background: BG, minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, fontFamily: "Inter, sans-serif" }}>
       <div style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 16, padding: 32, width: 440, maxWidth: "100%", display: "flex", flexDirection: "column", gap: 20 }}>
-        <p style={{ fontWeight: 800, fontSize: 20, color: TEXT, margin: 0 }}>tripsz</p>
+        <p style={{ fontWeight: 800, fontSize: 20, color: TEXT, margin: 0 }}>Vou de Arquibancada</p>
 
         {status === "loading" && (
           <p style={{ fontSize: 14, color: MUTED, margin: 0 }}>Confirmando seu link de redefinição...</p>
@@ -105,7 +105,7 @@ export default function RedefinirSenhaPage() {
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <p style={{ fontWeight: 700, fontSize: 18, color: TEXT, margin: 0 }}>Link inválido ou expirado</p>
             <p style={{ fontSize: 14, color: MUTED, margin: 0 }}>Peça um novo link de redefinição de senha na tela de login.</p>
-            <a href="/" style={{ fontWeight: 700, fontSize: 14, color: GREEN, textDecoration: "none" }}>Voltar pro tripsz</a>
+            <a href="/" style={{ fontWeight: 700, fontSize: 14, color: GREEN, textDecoration: "none" }}>Voltar pro Vou de Arquibancada</a>
           </div>
         )}
 
@@ -115,7 +115,7 @@ export default function RedefinirSenhaPage() {
               <Check size={24} color={GREEN} />
             </div>
             <p style={{ fontWeight: 700, fontSize: 18, color: TEXT, margin: 0 }}>Senha atualizada com sucesso</p>
-            <p style={{ fontSize: 14, color: MUTED, margin: 0 }}>Já pode entrar no tripsz usando sua nova senha.</p>
+            <p style={{ fontSize: 14, color: MUTED, margin: 0 }}>Já pode entrar no Vou de Arquibancada usando sua nova senha.</p>
             <a href="/" style={{ background: GREEN_BUTTON, borderRadius: 12, padding: "14px 24px", textAlign: "center", textDecoration: "none" }}>
               <p style={{ fontWeight: 700, fontSize: 14, color: TEXT, textTransform: "uppercase", margin: 0 }}>Ir para o login</p>
             </a>

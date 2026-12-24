@@ -28,11 +28,11 @@ function rowInfo(part, game) {
 export async function shareGame(game, xpTotal) {
   const hasScore = game.home_score != null && game.away_score != null;
   const placar = hasScore ? `${teamLabel(game.home_team)} ${game.home_score}×${game.away_score} ${teamLabel(game.away_team)}` : `${teamLabel(game.home_team)} × ${teamLabel(game.away_team)}`;
-  const text = `Vi ${placar}${game.stadium ? ` no ${game.stadium}` : ""} e ganhei +${xpTotal} XP no meu Passaporte de Estádios do tripsz.`;
+  const text = `Vi ${placar}${game.stadium ? ` no ${game.stadium}` : ""} e ganhei +${xpTotal} XP no meu Passaporte de Estádios do Vou de Arquibancada.`;
   const url = typeof window !== "undefined" ? window.location.origin : "";
   try {
     if (typeof navigator !== "undefined" && navigator.share) {
-      await navigator.share({ title: "tripsz", text, url });
+      await navigator.share({ title: "Vou de Arquibancada", text, url });
       return "shared";
     }
   } catch (e) {

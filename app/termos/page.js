@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Termos de Uso — tripsz",
+  title: "Termos de Uso — Vou de Arquibancada",
   alternates: { canonical: "/termos" },
 };
 
@@ -19,13 +19,13 @@ export default function TermsOfUsePage() {
       <p style={S.updated}>Última atualização: 25 de setembro de 2026</p>
 
       <p style={S.p}>
-        Ao usar o site do <strong>tripsz</strong>, você concorda com os termos abaixo. Leia com
+        Ao usar o site do <strong>Vou de Arquibancada</strong>, você concorda com os termos abaixo. Leia com
         atenção antes de criar uma conta ou contratar a consultoria opcional.
       </p>
 
-      <h2 style={S.h2}>1. O que o tripsz oferece</h2>
+      <h2 style={S.h2}>1. O que o Vou de Arquibancada oferece</h2>
       <p style={S.p}>
-        O tripsz cruza os países, datas e preferências que você informa com um calendário de
+        O Vou de Arquibancada cruza os países, datas e preferências que você informa com um calendário de
         partidas de futebol e sugere um roteiro de jogos possíveis e uma sequência de cidades para
         sua viagem. <strong>O roteiro em si é gratuito</strong> — não cobramos nada para gerar e
         salvar essa prévia.
@@ -36,10 +36,10 @@ export default function TermsOfUsePage() {
         voos, transferências e outros detalhes da viagem que não estão incluídos no roteiro gratuito.
       </p>
 
-      <h2 style={S.h2}>2. O que o tripsz não é</h2>
+      <h2 style={S.h2}>2. O que o Vou de Arquibancada não é</h2>
       <ul>
         <li style={S.li}>Não somos uma agência de viagens nem vendemos passagens, hospedagem ou pacotes turísticos;</li>
-        <li style={S.li}>Não vendemos ingressos de jogos. Os links de "ver ingressos" levam a sites de terceiros (FootballTicketNet, LiveFootballTickets), com quem você contrata diretamente — o tripsz não participa dessa transação nem garante disponibilidade, preço ou autenticidade dos ingressos vendidos por eles;</li>
+        <li style={S.li}>Não vendemos ingressos de jogos. Os links de "ver ingressos" levam a sites de terceiros (FootballTicketNet, LiveFootballTickets), com quem você contrata diretamente — o Vou de Arquibancada não participa dessa transação nem garante disponibilidade, preço ou autenticidade dos ingressos vendidos por eles;</li>
         <li style={S.li}>As datas de jogos, estádios e escalações apresentadas são estimativas baseadas em calendários públicos e podem mudar por decisão das ligas, federações ou emissoras de TV — sempre confirme a data oficial antes de comprar passagens ou ingressos.</li>
       </ul>
 
@@ -58,7 +58,7 @@ export default function TermsOfUsePage() {
       </ul>
 
       <h2 style={S.h2}>5. Uso permitido</h2>
-      <p style={S.p}>Ao usar o tripsz, você concorda em não:</p>
+      <p style={S.p}>Ao usar o Vou de Arquibancada, você concorda em não:</p>
       <ul>
         <li style={S.li}>Fornecer informações falsas no cadastro;</li>
         <li style={S.li}>Tentar acessar dados de outros usuários ou burlar mecanismos de segurança do site;</li>
@@ -67,10 +67,10 @@ export default function TermsOfUsePage() {
 
       <h2 style={S.h2}>6. Limitação de responsabilidade</h2>
       <p style={S.p}>
-        O tripsz se esforça para manter as informações de jogos atualizadas, mas não garante que
+        O Vou de Arquibancada se esforça para manter as informações de jogos atualizadas, mas não garante que
         todas as partidas sugeridas de fato ocorrerão nas datas e locais indicados. Não nos
         responsabilizamos por prejuízos decorrentes de mudanças de data, cancelamento de eventos,
-        ou por problemas em compras feitas em sites de terceiros linkados a partir do tripsz.
+        ou por problemas em compras feitas em sites de terceiros linkados a partir do Vou de Arquibancada.
       </p>
 
       <h2 style={S.h2}>7. Alterações destes termos</h2>

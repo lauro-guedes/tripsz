@@ -30,14 +30,14 @@ export function QuemFoiComVoce({ onNavigate, onLogout }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <p style={mono(10)}>Última etapa · Acompanhantes</p>
         <h1 style={text(isMobile ? 26 : 32, TEXT, { fontWeight: 700, lineHeight: 1.3 })}>Quem foi com você?</h1>
-        <p style={text(14)}>Marque quem estava na arquibancada. Quem já está no tripsz recebe um aviso para guardar esse jogo.</p>
+        <p style={text(14)}>Marque quem estava na arquibancada. Quem já está no Vou de Arquibancada recebe um aviso para guardar esse jogo.</p>
       </div>
       <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 24, alignItems: "flex-start" }}>
         <div style={{ width: isMobile ? "100%" : 300, flexShrink: 0, display: "flex", flexDirection: "column", gap: 16 }}>
           <GameMini game={game} />
           <Card>
             <p style={text(15, TEXT, { fontWeight: 700 })}>Seu registro, em boa companhia</p>
-            <p style={text(13)}>Amigos marcados recebem um aviso para adicionar esse jogo ao Passaporte. Quem ainda não está no tripsz pode entrar por convite.</p>
+            <p style={text(13)}>Amigos marcados recebem um aviso para adicionar esse jogo ao Passaporte. Quem ainda não está no Vou de Arquibancada pode entrar por convite.</p>
           </Card>
         </div>
         <div style={{ flex: 1, minWidth: 0, width: isMobile ? "100%" : undefined }}>

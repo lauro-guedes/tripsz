@@ -97,7 +97,7 @@ export async function GET(request) {
 
       entries.push({
         userId: uid,
-        name: user.user_metadata?.name || "Torcedor tripsz",
+        name: user.user_metadata?.name || "Torcedor Vou de Arquibancada",
         avatarUrl: user.user_metadata?.avatar_url || null,
         xp,
         tier: tierName(xp),

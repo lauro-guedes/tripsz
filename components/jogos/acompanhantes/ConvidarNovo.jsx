@@ -30,7 +30,7 @@ function ActionBtn({ primary, icon: Icon, children, onClick, disabled }) {
   );
 }
 
-/** "Ainda não está no tripsz": só o NOME vai pro servidor; o botão de enviar mostra o canal que a pessoa escolheu. */
+/** "Ainda não está no Vou de Arquibancada": só o NOME vai pro servidor; o botão de enviar mostra o canal que a pessoa escolheu. */
 export function ConvidarNovo({ game, onClose, onCreated }) {
   const c = useConvidar({ game, onCreated });
   const keys = canShare() ? ["whatsapp", "email", "link", "share"] : ["whatsapp", "email", "link"];

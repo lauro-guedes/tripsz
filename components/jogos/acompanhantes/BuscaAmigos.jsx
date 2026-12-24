@@ -25,7 +25,7 @@ export function BuscaAmigos({ s }) {
         </div>
       )}
       <div>
-        <CampoArroba value={s.query} onChange={s.setQuery} ariaLabel="Buscar amigo no tripsz" />
+        <CampoArroba value={s.query} onChange={s.setQuery} ariaLabel="Buscar amigo no Vou de Arquibancada" />
         <p style={text(11, MUTED, { marginTop: 6 })}>Digite o usuário exato do seu amigo (o @ já está aí), com pelo menos 3 letras. Ex.: ana.santos</p>
       </div>
       <div>
@@ -43,7 +43,7 @@ export function BuscaAmigos({ s }) {
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "20px 0", textAlign: "center" }}>
                 <UserSearch size={32} color={MUTED} />
                 <p style={text(15, TEXT, { fontWeight: 700 })}>Nenhum amigo encontrado para “@{q}”</p>
-                <p style={text(12)}>Essa pessoa ainda não está no tripsz? Envie um convite para guardar essa lembrança com você.</p>
+                <p style={text(12)}>Essa pessoa ainda não está no Vou de Arquibancada? Envie um convite para guardar essa lembrança com você.</p>
               </div>
             )}
           </>

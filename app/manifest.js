@@ -1,7 +1,7 @@
 export default function manifest() {
   return {
-    name: "tripsz — roteiros de futebol",
-    short_name: "tripsz",
+    name: "Vou de Arquibancada — roteiros de futebol",
+    short_name: "Vou de Arquibancada",
     description: "Monte roteiros de viagem pra jogos de futebol e acompanhe seu Passaporte de Estádios.",
     start_url: "/",
     display: "standalone",
