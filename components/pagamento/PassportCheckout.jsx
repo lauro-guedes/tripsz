@@ -3,6 +3,7 @@ import { authFetch } from "../../lib/authFetch";
 import { PagamentoModal } from "./PagamentoModal";
 import { StoreCheckout } from "./StoreCheckout";
 import { isNativeApp } from "../../lib/nativeApp";
+import { planAmount } from "../../lib/plans";
 
 async function json(res) {
   let data = {};
@@ -22,7 +23,7 @@ export function PassportCheckout({ plan, onClose, onDone }) {
   if (isNativeApp()) return <StoreCheckout plan={plan} onClose={onClose} onApproved={() => (onDone ? onDone() : window.location.reload())} />;
   return (
     <PagamentoModal
-      amount={annual ? 175 : 16.9}
+      amount={planAmount(plan)}
       title={annual ? "Passaporte — Plano Anual" : "Passaporte — Plano Mensal"}
       subtitle={annual ? "Cartão (renova todo ano) ou Pix (acesso por 12 meses, sem renovação automática)." : "Cobrança mensal no cartão, cancele quando quiser."}
       allowPix={annual}

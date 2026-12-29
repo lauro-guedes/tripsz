@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/serverAuth";
+import { planAmount } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
 
@@ -68,7 +69,7 @@ export async function GET(request) {
       userEmail: user?.email || "—",
       plan: sub.plan === "annual" ? "Anual" : "Mensal",
       status: sub.status,
-      amount: sub.plan === "annual" ? 175 : 16.9,
+      amount: planAmount(sub.plan),
       currentPeriodEnd: sub.current_period_end,
       paymentMethod: PAYMENT_METHOD_NAMES[sub.payment_method_id] || sub.payment_method_id || "—",
       createdAt: sub.created_at,

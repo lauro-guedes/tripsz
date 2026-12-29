@@ -3,6 +3,7 @@ import { Check, X } from "lucide-react";
 import { useState } from "react";
 import { PLAN_FREE, PLAN_PAID } from "../../lib/landingContent";
 import { BG_ALT, BORDER, FONT_DISPLAY, FONT_MONO, GREEN, MUTED, TEXT } from "../../lib/tokens";
+import { ANNUAL_SAVING_PERCENT, ANNUAL_SAVING_PRICE, PLAN_PRICES } from "../../lib/plans";
 
 const ui = (size, color, weight = 400) => ({ fontFamily: FONT_DISPLAY, fontWeight: weight, fontSize: size, color, margin: 0 });
 
@@ -38,11 +39,11 @@ export function Plans({ mobile, onStart, onSubscribe }) {
         <button type="button" role="switch" aria-checked={annual} aria-label="Ver o preço do plano anual" onClick={() => setAnnual((v) => !v)} style={{ width: 44, height: 24, borderRadius: 12, background: GREEN, position: "relative", cursor: "pointer", border: "none", padding: 0 }}>
           <span style={{ position: "absolute", top: 2, left: annual ? 22 : 2, width: 20, height: 20, borderRadius: 10, background: "#fff", transition: "left .15s" }} />
         </button>
-        <span aria-hidden="true" style={label(annual)}>ANUAL (-14%)</span>
+        <span aria-hidden="true" style={label(annual)}>ANUAL (-{ANNUAL_SAVING_PERCENT}%)</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: mobile ? "1fr" : "1fr 1fr", gap: mobile ? 16 : 32, width: "100%", maxWidth: 876, margin: "0 auto", alignItems: "stretch" }}>
         <PlanCard mobile={mobile} tag="GRATUITO" price="R$ 0" period="para sempre" note="Comece sem cartão" cta="Começar grátis" onClick={onStart} items={PLAN_FREE} />
-        <PlanCard mobile={mobile} highlight tag="MAIS POPULAR" price={annual ? "R$ 175,00" : "R$ 16,90"} period={annual ? "/ ano" : "/ mês"} note={annual ? "Economia de R$ 27,80 por ano" : "ou R$ 175,00/ano e economize 14%"} cta="Assinar agora" onClick={onSubscribe} items={PLAN_PAID.map((l) => [l, true])} />
+        <PlanCard mobile={mobile} highlight tag="MAIS POPULAR" price={annual ? PLAN_PRICES.annual : PLAN_PRICES.monthly} period={annual ? "/ ano" : "/ mês"} note={annual ? `Economia de ${ANNUAL_SAVING_PRICE} por ano` : `ou ${PLAN_PRICES.annual}/ano e economize ${ANNUAL_SAVING_PERCENT}%`} cta="Assinar agora" onClick={onSubscribe} items={PLAN_PAID.map((l) => [l, true])} />
       </div>
     </>
   );

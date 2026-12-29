@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/serverAuth";
+import { planMonthlyAmount } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,7 @@ export async function GET(request) {
 
     const { data: subs } = await supabase.from("subscriptions").select("status, plan");
     const activeSubs = (subs || []).filter((s) => s.status === "active");
-    const mrr = activeSubs.reduce((sum, s) => sum + (s.plan === "annual" ? 175 / 12 : 16.9), 0);
+    const mrr = activeSubs.reduce((sum, s) => sum + planMonthlyAmount(s.plan), 0);
 
     const { count: tripsThisMonth } = await supabase
       .from("trip_answers")

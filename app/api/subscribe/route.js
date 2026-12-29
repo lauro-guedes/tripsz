@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase";
 import { authUser } from "@/lib/serverAuth";
+import { PLAN_AMOUNTS } from "@/lib/plans";
 
 // A assinatura recorrente usa a API de "Assinaturas" (Preapproval) do
 // Mercado Pago — é um produto diferente do Checkout Pro que já usamos
@@ -23,8 +24,8 @@ async function mpFetch(path, options = {}) {
 }
 
 const PLANS = {
-  monthly: { amount: 16.9, frequency: 1, frequency_type: "months", reason: "Vou de Arquibancada Passaporte de Estádios — Mensal" },
-  annual: { amount: 175, frequency: 1, frequency_type: "years", reason: "Vou de Arquibancada Passaporte de Estádios — Anual" },
+  monthly: { amount: PLAN_AMOUNTS.monthly, frequency: 1, frequency_type: "months", reason: "Vou de Arquibancada Passaporte de Estádios — Mensal" },
+  annual: { amount: PLAN_AMOUNTS.annual, frequency: 1, frequency_type: "years", reason: "Vou de Arquibancada Passaporte de Estádios — Anual" },
 };
 
 /**

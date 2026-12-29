@@ -13,6 +13,7 @@ import { PassportPaywall } from "./PassportPaywall";
 import { CardNumber, ExpirationDate, SecurityCode, createCardToken, initMercadoPago } from "@mercadopago/sdk-react";
 import { AlertCircle, Check, CreditCard } from "lucide-react";
 import { useEffect, useState } from "react";
+import { planPriceLabel } from "../../lib/plans";
 
 /* --- Minha Assinatura: gerenciar plano, ver status, cancelar --- */
 // Nomes amigáveis pros IDs de bandeira que o Mercado Pago devolve.
@@ -228,7 +229,7 @@ export function MinhaAssinatura({ onNavigate, onLogout }) {
 
   const sub = access.subscription;
   const planLabel = sub?.plan === "annual" ? "Plano Assinante — Anual" : sub?.plan === "monthly" ? "Plano Assinante — Mensal" : null;
-  const planPrice = sub?.plan === "annual" ? "R$ 175,00/ano" : "R$ 16,90/mês";
+  const planPrice = planPriceLabel(sub?.plan);
   // Próxima cobrança estimada a partir da data de início — o Mercado Pago
   // não devolve essa data pronta pra gente exibir, então calculamos com
   // base na frequência do plano (mensal = +1 mês, anual = +1 ano).

@@ -6,6 +6,7 @@ import { useIsMobile } from "@/components/ui/useIsMobile";
 import { supabaseBrowser } from "@/lib/supabase";
 import { authFetch } from "@/lib/authFetch";
 import { BroadcastsView } from "@/components/admin/BroadcastsView";
+import { PLAN_PRICE_LABELS } from "@/lib/plans";
 
 const GREEN = "#00d66f";
 const GREEN_BG = "#ddf9ea";
@@ -675,12 +676,12 @@ function SubscriptionsView({ email }) {
         <div style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 10, padding: 14, flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
           <p style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: TEXT, margin: 0 }}>Mensal</p>
           <p style={{ fontFamily: "Inter, sans-serif", fontSize: 20, color: TEXT, margin: 0 }}>{data.monthlyCount}</p>
-          <p style={{ fontFamily: "Inter, sans-serif", fontSize: 9, color: MUTED, margin: 0 }}>R$ 19,90/mês</p>
+          <p style={{ fontFamily: "Inter, sans-serif", fontSize: 9, color: MUTED, margin: 0 }}>{PLAN_PRICE_LABELS.monthly}</p>
         </div>
         <div style={{ background: GREEN_BG, border: `1px solid ${GREEN}`, borderRadius: 10, padding: 14, flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
           <p style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: TEXT, margin: 0 }}>Anual</p>
           <p style={{ fontFamily: "Inter, sans-serif", fontSize: 20, color: TEXT, margin: 0 }}>{data.annualCount}</p>
-          <p style={{ fontFamily: "Inter, sans-serif", fontSize: 9, color: MUTED, margin: 0 }}>R$ 200,00/ano</p>
+          <p style={{ fontFamily: "Inter, sans-serif", fontSize: 9, color: MUTED, margin: 0 }}>{PLAN_PRICE_LABELS.annual}</p>
         </div>
       </div>
 

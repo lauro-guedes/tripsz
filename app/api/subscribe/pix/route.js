@@ -2,11 +2,11 @@ import { randomUUID } from "crypto";
 import { authUser } from "@/lib/serverAuth";
 import { supabaseAdmin } from "@/lib/supabase";
 import { activatePixPassport, mpFetch, paymentUserOk, pixInfo } from "@/lib/mpServer";
+import { PLAN_AMOUNTS } from "@/lib/plans";
 
-const ANNUAL_PRICE = 175;
 
 /**
- * POST /api/subscribe/pix — gera um Pix do plano anual (R$ 175,00, acesso por 365 dias,
+ * POST /api/subscribe/pix — gera um Pix do plano anual (acesso por 365 dias,
  * sem renovação automática). Devolve o QR Code para a tela mostrar.
  */
 export async function POST(request) {
@@ -21,7 +21,7 @@ export async function POST(request) {
       method: "POST",
       headers: { "X-Idempotency-Key": randomUUID() },
       body: JSON.stringify({
-        transaction_amount: ANNUAL_PRICE,
+        transaction_amount: PLAN_AMOUNTS.annual,
         description: "Vou de Arquibancada Passaporte de Estádios — Anual (Pix)",
         payment_method_id: "pix",
         payer: { email: user.email },
