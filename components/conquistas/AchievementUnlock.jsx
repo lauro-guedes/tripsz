@@ -8,6 +8,7 @@ import { GAMES_CHANGED_EVENT } from "../../lib/gamesEvents";
 import { nativePlugin } from "../../lib/nativeApp";
 import { supabaseBrowser } from "../../lib/supabase";
 import { FONT_DISPLAY } from "../../lib/tokens";
+import { DesbloqueadaSite } from "./DesbloqueadaSite";
 
 /**
  * Tela cheia de "Conquista desbloqueada!" — web, responsivo e app.
@@ -51,7 +52,7 @@ export function AchievementWatcher({ active, hold = false }) {
     schedule(1200);
     // Teste: abra o site logado com ?testconquista=1 pra ver a tela (não conta como desbloqueio de verdade).
     try {
-      if (new URLSearchParams(window.location.search).has("testconquista")) setQueue((q) => (q.length ? q : [{ id: "teste", label: "5 Estádios", category: "Estádios & Geografia", kind: "stadium", name: "Você" }]));
+      if (new URLSearchParams(window.location.search).has("testconquista")) setQueue((q) => (q.length ? q : [{ id: isNativeApp() ? "teste" : "est5", label: "5 Estádios", category: "Estádios & Geografia", kind: "stadium", name: "Você" }]));
     } catch { /* ok */ }
     const onChange = () => schedule(900);
     window.addEventListener(GAMES_CHANGED_EVENT, onChange);
@@ -70,13 +71,14 @@ export function AchievementWatcher({ active, hold = false }) {
   useEffect(() => {
     let alive = true;
     setSvg(""); setNote("");
-    if (current) buildCardSvg(current).then((s) => alive && setSvg(s)).catch(() => {});
+    if (current && isNativeApp()) buildCardSvg(current).then((s) => alive && setSvg(s)).catch(() => {});
     return () => { alive = false; };
   }, [current]);
 
   if (!current || hold) return null;
 
   const next = () => setQueue((q) => q.slice(1));
+  if (!isNativeApp()) return <DesbloqueadaSite item={current} left={queue.length} onNext={next} />;
   const onShare = async () => {
     if (busy || !svg) return;
     setBusy(true);

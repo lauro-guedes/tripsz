@@ -3,11 +3,12 @@ import { useCallback, useEffect, useState } from "react";
 import { loadBadgeContext } from "../../lib/badgeContext";
 import { BG_ALT } from "../../lib/tokens";
 import { BadgeCategoryList, computeBadgeCategories } from "../conta/MinhasConquistas";
+import { Selos } from "../conquistas/Selos";
 import { isNativeApp } from "../../lib/nativeApp";
 import { useIsMobile } from "../ui/useIsMobile";
 import { EmptyState, SmallBtn } from "./ui";
 
-/** A aba Conquistas do MEU perfil: as conquistas de viagem por categoria, do mesmo jeito do site (a conta é a mesma da tela Conquistas). */
+/** A aba Conquistas do MEU perfil: as conquistas de viagem por categoria, em selos no site e em cartões no app (a conta é a mesma da tela Conquistas). */
 export function ConquistasTab() {
   const [state, setState] = useState({ status: "loading" });
   const load = useCallback(async () => {
@@ -22,7 +23,7 @@ export function ConquistasTab() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const wide = !useIsMobile() && !isNativeApp();
+  const wide = !useIsMobile();
   if (state.status === "loading") return <EmptyState title="Carregando conquistas..." />;
   if (state.status === "error")
     return (
@@ -31,9 +32,10 @@ export function ConquistasTab() {
         <SmallBtn onClick={load}>Tentar de novo</SmallBtn>
       </div>
     );
+  if (!isNativeApp()) return <div style={{ padding: wide ? "8px 0 24px" : "20px 16px 24px" }}><Selos categories={state.categories} /></div>;
   return (
-    <div style={{ background: wide ? "transparent" : BG_ALT, padding: wide ? "8px 0 24px" : "20px 16px 24px" }}>
-      <BadgeCategoryList categories={state.categories} isMobile={!wide} />
+    <div style={{ background: BG_ALT, padding: "20px 16px 24px" }}>
+      <BadgeCategoryList categories={state.categories} isMobile />
     </div>
   );
 }

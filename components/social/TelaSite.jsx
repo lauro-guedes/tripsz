@@ -20,6 +20,8 @@ button.vda-ck-row:disabled { cursor: default; background: transparent; }
 .vda-ck [role="button"][aria-pressed] { min-height: 44px; box-sizing: border-box; display: flex; align-items: center; }
 .vda-ck [aria-label="Adicionar foto"] { border: 1.5px dashed ${MUTED} !important; background: #fff !important; }
 .vda-jg.vda-ck-wide { max-width: 760px; }
+.vda-jg.vda-ck-full { max-width: 1120px; }
+@media (max-width: 1200px) { .vda-jg.vda-ck-full { margin: 0 40px; } }
 .vda-ck .vda-jg-head { align-items: center; }
 .vda-ck .vda-jg-head h1 { flex: 1; min-width: 0; }
 .vda-ck [aria-label^="Remover foto"] { width: 32px !important; height: 32px !important; top: -8px !important; right: -8px !important; }
@@ -37,12 +39,12 @@ export const Thumb = ({ s }) => (
   </span>
 );
 
-/** Tela interna do site: título com X, uma coluna de 640 px (`wide`: 760). `action`: botão ao lado do título. */
+/** Tela interna do site: título com X, uma coluna de 640 px (`wide`: 760; `wide="full"`: 1120). `action`: botão ao lado do título. */
 export function Tela({ title, onClose, onNavigate, onLogout, active = "central", wide = false, action = null, children }) {
   return (
     <SocialShell active={active} wide onNavigate={onNavigate} onLogout={onLogout}>
       <style>{CSS}</style>
-      <JogosPage className={`vda-ck${wide ? " vda-ck-wide" : ""}`}>
+      <JogosPage className={`vda-ck${wide === "full" ? " vda-ck-full" : wide ? " vda-ck-wide" : ""}`}>
         <div className="vda-jg-head vda-jg-sub">
           <h1>{title}</h1>
           {action && <span className="vda-ck-action">{action}</span>}
