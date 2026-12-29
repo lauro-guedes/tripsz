@@ -8,6 +8,7 @@ import { Message, text } from "../convite/ConviteUi";
 import { useBodyLock } from "../jogos/acompanhantes/ui";
 import { StadiumPhoto } from "../site/StadiumPhoto";
 import { Button } from "../ui/Button";
+import { Etapas } from "../ui/Janela";
 import { Rating } from "../ui/Rating";
 import { useIsMobile } from "../ui/useIsMobile";
 
@@ -16,9 +17,10 @@ const CSS = "@media (max-width: 420px) { .vda-avaliar-nota .vda-rating label { w
 
 /**
  * "Avaliar o estádio": etapa opcional depois do check-in ou de adicionar um jogo. Tela cheia no celular, janela no computador.
+ * `step`: mostra "Etapa 3 de 3" (registro de jogo no site).
  * `source`: { gameId } ou { postId }; `stadium`: { name, city }; `onClose(salvou)` ao salvar, pular ou fechar.
  */
-export function AvaliarEstadio({ source, stadium, onClose }) {
+export function AvaliarEstadio({ source, stadium, step = false, onClose }) {
   const isMobile = useIsMobile();
   const box = useRef(null);
   const busy = useRef(false);
@@ -89,6 +91,7 @@ export function AvaliarEstadio({ source, stadium, onClose }) {
           <p style={text(isMobile ? 16 : 22, TEXT, { fontWeight: isMobile ? 600 : 800 })}>{isMobile ? "Avaliar estádio" : "Avaliar o estádio"}</p>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 12, padding: isMobile ? "16px 16px calc(env(safe-area-inset-bottom, 0px) + 24px)" : "12px 32px 32px" }}>
+          {step && <Etapas at={3} label="Avaliar o estádio" />}
           <div style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, padding: 12, display: "flex", gap: 12, alignItems: "center" }}>
             <div style={{ width: 56, height: 56, borderRadius: 8, overflow: "hidden", flexShrink: 0 }}>
               <div style={{ width: 100, height: 56, marginLeft: -22 }}><StadiumPhoto stadium={{ name: stadium.name, city: stadium.city, photo: null, lookup: true }} alt="" iconSize={24} /></div>

@@ -1,6 +1,7 @@
 "use client";
 import { ChevronRight, Plus, Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { GAMES_CHANGED_EVENT } from "../../lib/gamesEvents";
 import { stadiumVisits } from "../../lib/gameDetailsCore";
 import { seasonOfGame } from "../../lib/gameSeason";
 import { gameSeason } from "../../lib/seasons";
@@ -130,6 +131,14 @@ export function JogosSite({ tab, onTab, onNavigate, onLogout, onCompanions }) {
   const h = useHistorico();
   const [detailsId, setDetailsId] = useState(null); // jogo com "Detalhes da experiência" aberto
   const [peopleId, setPeopleId] = useState(null); // jogo com "quem foi com você" aberto
+  // Jogo adicionado ou removido nas janelas de registro, por cima desta tela.
+  const reload = useRef(null);
+  reload.current = h.load;
+  useEffect(() => {
+    const run = () => reload.current();
+    window.addEventListener(GAMES_CHANGED_EVENT, run);
+    return () => window.removeEventListener(GAMES_CHANGED_EVENT, run);
+  }, []);
   const details = h.all.find((g) => g.id === detailsId);
   const peopleGame = h.all.find((g) => g.id === peopleId);
   const xp = details && h.xpInfo.byId.get(details.id);

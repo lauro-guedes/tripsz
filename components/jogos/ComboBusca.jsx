@@ -11,7 +11,7 @@ export function ComboBusca({ label, value, onChange, placeholder, items, open, s
   const pick = (item) => { onPick(item); setOpen(false); setAt(-1); };
   const onKeyDown = (e) => {
     if (e.key === "Enter" && shown && items[at]) { e.preventDefault(); return pick(items[at]); }
-    if (e.key === "Escape") return setOpen(false);
+    if (e.key === "Escape" && shown) { e.preventDefault(); return setOpen(false); }
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (!step || !items.length) return;
     e.preventDefault();

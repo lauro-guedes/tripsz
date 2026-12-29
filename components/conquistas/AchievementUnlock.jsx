@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { checkNewAchievements } from "../../lib/achievements";
 import { buildCardSvg, canShareImage, openWhatsApp, shareImage, svgToDataUri, svgToPng } from "../../lib/achievementShare";
+import { isNativeApp } from "../../lib/nativeApp";
 import { GAMES_CHANGED_EVENT } from "../../lib/gamesEvents";
 import { nativePlugin } from "../../lib/nativeApp";
 import { supabaseBrowser } from "../../lib/supabase";
@@ -15,7 +16,8 @@ import { FONT_DISPLAY } from "../../lib/tokens";
  */
 const CONFETTI = Array.from({ length: 26 }, (_, i) => ({ left: (i * 37) % 100, delay: (i % 9) * 0.25, dur: 2.6 + (i % 5) * 0.5, size: 8 + (i % 4) * 3, color: ["#ffffff", "#b9f6ca", "#ffd54f", "#69f0ae"][i % 4] }));
 
-export function AchievementWatcher({ active }) {
+/** `hold`: segura o aviso enquanto há uma janela aberta (registro de jogo e check-in no site); ele aparece ao sair. */
+export function AchievementWatcher({ active, hold = false }) {
   const [queue, setQueue] = useState([]);
   const [svg, setSvg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -72,7 +74,7 @@ export function AchievementWatcher({ active }) {
     return () => { alive = false; };
   }, [current]);
 
-  if (!current) return null;
+  if (!current || hold) return null;
 
   const next = () => setQueue((q) => q.slice(1));
   const onShare = async () => {
@@ -92,7 +94,7 @@ export function AchievementWatcher({ active }) {
   const sharePhrase = canShareImage() ? "Compartilhar nos Stories" : "Baixar imagem para os Stories";
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 300, background: "linear-gradient(160deg,#00d65a 0%,#007a33 100%)", display: "flex", flexDirection: "column", alignItems: "center", overflow: "hidden", paddingTop: "env(safe-area-inset-top)" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: isNativeApp() ? 300 : 1200, background: "linear-gradient(160deg,#00d65a 0%,#007a33 100%)", display: "flex", flexDirection: "column", alignItems: "center", overflow: "hidden", paddingTop: "env(safe-area-inset-top)" }}>
       <style>{`
         @keyframes tz-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.04);opacity:1}100%{transform:scale(1)}}
         @keyframes tz-fall{0%{transform:translateY(-10vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(110vh) rotate(540deg);opacity:.9}}

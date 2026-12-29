@@ -68,6 +68,7 @@ import { BuscarSite } from "./jogos/BuscarSite";
 import { CalendarioSite } from "./jogos/CalendarioSite";
 import { JogosSite } from "./jogos/JogosSite";
 import { RegistrarJogo } from "./jogos/RegistrarJogo";
+import { RegistrarSite } from "./jogos/RegistrarSite";
 import { AUTH_SCREENS, pathForScreen, screenFromPath } from "./routes";
 import { BoasVindasConvite } from "./conta/BoasVindasConvite";
 import { JogoSalvo } from "./jogos/acompanhantes/JogoSalvo";
@@ -104,7 +105,7 @@ export default function App() {
     setScreen(key);
   };
   // "Quem foi com você?": o jogo vai no rascunho e, ao terminar, a volta é para "Já fui".
-  const openCompanions = (game) => { saveDraft({ game, tagged: [] }); setScreen("acompanhantes"); };
+  const openCompanions = (game, extra) => { saveDraft({ game, tagged: [], ...extra }); setScreen("acompanhantes"); };
   // E-mail digitado nas telas de acesso (a de "verifique seu e-mail" precisa dele também depois de um F5).
   const [authEmail, setAuthEmailState] = useState("");
   const setAuthEmail = (email) => {
@@ -641,14 +642,14 @@ export default function App() {
       {screen === "bem-vindo" && <BoasVindasConvite onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "acompanhantes" && <QuemFoiComVoce onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "jogo-salvo" && <JogoSalvo onNavigate={goTo} onLogout={handleLogout} />}
-      {screen === "jogos" && (isNativeApp()
-        ? <MeusJogosHistorico onRegisterNew={() => setScreen("registrar-jogo")} onCompanions={openCompanions} />
-        : <JogosSite tab={jogosTab} onTab={setJogosTab} onNavigate={goTo} onLogout={handleLogout} onCompanions={openCompanions} />
-      )}
+      {isNativeApp() && screen === "jogos" && <MeusJogosHistorico onRegisterNew={() => setScreen("registrar-jogo")} onCompanions={openCompanions} />}
+      {/* No site, o registro abre em janelas por cima de Meus jogos. */}
+      {!isNativeApp() && ["jogos", "registrar-jogo", "acompanhantes", "jogo-salvo"].includes(screen) && <JogosSite tab={jogosTab} onTab={setJogosTab} onNavigate={goTo} onLogout={handleLogout} onCompanions={openCompanions} />}
       {native === true && screen === "buscar" && <ScreenHeader title="Buscar jogos" onBack={() => window.history.back()} />}
       {screen === "buscar" && (isNativeApp() ? <BuscarJogos onNavigate={goTo} onLogout={handleLogout} /> : <BuscarSite onNavigate={goTo} onLogout={handleLogout} />)}
       {(screen === "calendario" || screen === "jornada") && (isNativeApp() ? <MeuCalendario onNavigate={goTo} onLogout={handleLogout} /> : <CalendarioSite onNavigate={goTo} onLogout={handleLogout} />)}
-      {screen === "registrar-jogo" && (
+      {!isNativeApp() && screen === "registrar-jogo" && <RegistrarSite onNavigate={goTo} onDone={() => goTo("jogos", "ja-fui")} onCompanions={openCompanions} />}
+      {isNativeApp() && screen === "registrar-jogo" && (
         <RegistrarJogo
           onNavigate={goTo}
           onLogout={handleLogout}
@@ -680,7 +681,7 @@ export default function App() {
       {screen === "ranking" && <RankingTorcedores embedded={nativeBack} onNavigate={goTo} onLogout={handleLogout} />}
       {native === true && TAB_SCREENS.has(screen) && <BottomTabBar screen={screen} onNavigate={goTo} />}
       {native === true && TAB_SCREENS.has(screen) && <CheckinPopup onNavigate={goTo} />}
-      <AchievementWatcher active={TAB_SCREENS.has(screen)} />
+      <AchievementWatcher active={TAB_SCREENS.has(screen)} hold={!isNativeApp() && ["registrar-jogo", "acompanhantes", "jogo-salvo", "checkin"].includes(screen)} />
     </div>
   );
 }

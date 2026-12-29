@@ -77,7 +77,7 @@ export function useAcompanhantes({ onNavigate }) {
   };
 
   const goSaved = (tagged) => {
-    saveDraft({ ...draft, tagged });
+    saveDraft({ ...draft, tagged: [...(draft.tagged || []), ...tagged] }); // quem já tinha sido marcado na lista de jogos continua
     onNavigate("jogo-salvo");
   };
   /** "Salvar jogo": marca quem foi escolhido (cada um recebe um aviso pra aceitar) e vai pra confirmação. */
