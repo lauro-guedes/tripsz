@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { signInWithGoogle } from "@/lib/nativeApp";
+import { EMAIL_RE as EMAIL, authMessage as translate, isRepeatedSignup } from "../../lib/authMessages";
 import { authFetch } from "../../lib/authFetch";
 import { FINAL_INVITE_ERRORS, clearPendingInvite, redeemAndPrepareWelcome, redeemInviteCode, savePendingInvite } from "../../lib/pendingInvite";
 import { navigate } from "../../lib/navigate";
@@ -9,18 +10,9 @@ import { teamLabel } from "../../lib/textUtils";
 
 const err = (text) => ({ type: "error", text });
 const info = (text) => ({ type: "info", text });
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const goTo = navigate;
 
-/** Mensagens do Supabase em português. */
-function authMessage(m = "") {
-  if (/already registered|already been registered/i.test(m)) return "Este e-mail já tem conta. Toque em “Já tenho conta · Entrar”.";
-  if (/invalid login credentials/i.test(m)) return "E-mail ou senha incorretos.";
-  if (/email not confirmed/i.test(m)) return "Confirme seu e-mail antes de entrar (veja sua caixa de entrada).";
-  if (/rate limit|too many/i.test(m)) return "Muitas tentativas. Aguarde um pouco e tente de novo.";
-  if (/password/i.test(m)) return "A senha precisa ter 8 ou mais caracteres, com maiúscula e minúscula.";
-  return "Não foi possível concluir agora. Tente de novo.";
-}
+const authMessage = (m) => translate(m, { registered: "Este e-mail já tem conta. Toque em “Já tenho conta · Entrar”." });
 
 /**
  * Estado e ações da página pública do convite: carrega o convite, e cuida de cadastro, login, Google,
@@ -103,7 +95,7 @@ export function useConvite(code) {
       setBusy(false);
       return setMsg(err(authMessage(error.message)));
     }
-    if (d.user && Array.isArray(d.user.identities) && d.user.identities.length === 0) {
+    if (isRepeatedSignup(d)) {
       setBusy(false);
       return setMsg(err(authMessage("already registered")));
     }
