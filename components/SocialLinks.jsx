@@ -12,7 +12,7 @@ import { BODY, FONT_DISPLAY } from "../lib/tokens";
 
 export const INSTAGRAM_URL = "https://www.instagram.com/tripsz.app/";
 
-export default function SocialLinks({ instagramUrl = INSTAGRAM_URL }) {
+export default function SocialLinks({ instagramUrl = INSTAGRAM_URL, color = BODY }) {
   if (!instagramUrl) return null;
   return (
     <a
@@ -20,9 +20,9 @@ export default function SocialLinks({ instagramUrl = INSTAGRAM_URL }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Instagram do Vou de Arquibancada"
-      style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: FONT_DISPLAY, fontSize: 14, color: BODY, textDecoration: "none" }}
+      style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 28, fontFamily: FONT_DISPLAY, fontSize: 14, color, textDecoration: "none" }}
     >
-      <Instagram size={18} color={BODY} />
+      <Instagram size={18} color={color} aria-hidden="true" />
       <span>Instagram</span>
     </a>
   );
