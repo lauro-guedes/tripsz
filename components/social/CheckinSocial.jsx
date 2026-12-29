@@ -10,6 +10,8 @@ import { nearbyStadiums, publishPost, setPostVisibility } from "../../lib/social
 import { getVenuePhoto } from "../../lib/venuePhoto";
 import { BORDER, FONT_DISPLAY, GREEN, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import { kickoffLabel } from "./FeedSocial";
+import { Button } from "../ui/Button";
+import { AvaliarEstadio } from "./AvaliarEstadio";
 import { PhotoPicker, VisibilityPicker } from "./PhotoPicker";
 import { EmptyState, ScreenHeader, SmallBtn, SocialShell } from "./ui";
 import { useMyId } from "./useMyId";
@@ -43,6 +45,7 @@ function Concluido({ done, onNavigate }) {
   const sharingRef = useRef(false);
   const [error, setError] = useState(null);
   const { reg, game, stadium } = done;
+  const [rating, setRating] = useState(true); // etapa opcional: abre por cima, e ao fechar aparece esta tela
   const registered = !!(reg && reg.ok);
 
   const share = async () => {
@@ -59,7 +62,7 @@ function Concluido({ done, onNavigate }) {
       setSharing(false);
     }
   };
-  const companions = () => { saveDraft({ game: reg.game, tagged: [] }); onNavigate("acompanhantes"); };
+  const companions = () => { saveDraft({ game: reg.game, tagged: [], rated: true }); onNavigate("acompanhantes"); };
   const note = registered
     ? "Mais uma memória no seu Football Passport."
     : game && reg && reg.reason === "limit"
@@ -93,8 +96,10 @@ function Concluido({ done, onNavigate }) {
         ) : (
           <PrimaryBtn onClick={() => onNavigate("feed")}>Ver no feed</PrimaryBtn>
         )}
+        <Button variant="secondary" fullWidth onClick={() => setRating(true)}>Avaliar o estádio</Button>
         <p role="button" aria-label="Voltar ao Início" onClick={() => onNavigate("feed")} style={{ ...text(14, GREEN_DARK, { fontWeight: 700 }), textAlign: "center", cursor: "pointer" }}>Voltar ao Início</p>
       </div>
+      {rating && <AvaliarEstadio source={{ postId: done.post.id }} stadium={stadium} onClose={() => setRating(false)} />}
     </SocialShell>
   );
 }

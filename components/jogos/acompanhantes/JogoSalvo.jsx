@@ -6,6 +6,8 @@ import { namesLabel } from "../../../lib/companions";
 import { listInvites } from "../../../lib/companionsClient";
 import { GREEN_DARK, TEXT } from "../../../lib/tokens";
 import { Card, GREEN_TINT, Message, PrimaryBtn, SecondaryBtn, text } from "../../convite/ConviteUi";
+import { AvaliarEstadio } from "../../social/AvaliarEstadio";
+import { Button } from "../../ui/Button";
 import { useIsMobile } from "../../ui/useIsMobile";
 import { ConvidarModal } from "./ConvidarModal";
 import { GameMini, InviteCard, PageShell, PeopleAvatars, mono } from "./ui";
@@ -20,6 +22,7 @@ export function JogoSalvo({ onNavigate, onLogout }) {
   const [tagged, setTagged] = useState(() => ((readDraft() || {}).tagged) || []); // quem foi marcado (nesta tela ou na etapa anterior)
   const [invites, setInvites] = useState(null);
   const [inviting, setInviting] = useState(false);
+  const [rating, setRating] = useState(() => !!(draft && draft.game.stadium && !draft.rated)); // etapa opcional, oferecida uma vez por jogo salvo
   const loadInvites = async () => {
     const r = await listInvites(draft.game.id);
     setInvites(r.ok ? r.invites : []);
@@ -38,9 +41,13 @@ export function JogoSalvo({ onNavigate, onLogout }) {
     if (tagged.some((x) => x.username === p.username)) return;
     const next = [...tagged, p];
     setTagged(next);
-    saveDraft({ ...draft, tagged: next });
+    saveDraft({ ...draft, tagged: next, rated: true });
   };
   const many = names.length > 1;
+  const closeRating = () => {
+    setRating(false);
+    saveDraft({ ...draft, tagged, rated: true });
+  };
   const back = () => {
     clearDraft();
     onNavigate("jogos", "ja-fui");
@@ -79,9 +86,11 @@ export function JogoSalvo({ onNavigate, onLogout }) {
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 12, width: isMobile ? "100%" : 360 }}>
           <PrimaryBtn onClick={() => setInviting(true)}>+ Convidar mais alguém</PrimaryBtn>
+          {game.stadium && <Button variant="secondary" fullWidth onClick={() => setRating(true)}>Avaliar o estádio</Button>}
           <SecondaryBtn onClick={back}>Voltar aos meus jogos</SecondaryBtn>
         </div>
       </div>
+      {rating && <AvaliarEstadio source={{ gameId: game.id }} stadium={{ name: game.stadium, city: game.city }} onClose={closeRating} />}
       {inviting && <ConvidarModal game={game} onClose={() => setInviting(false)} onCreated={() => loadInvites()} onTagged={addTagged} selectedUsernames={tagged.map((p) => p.username)} />}
     </PageShell>
   );
