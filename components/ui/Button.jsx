@@ -10,11 +10,11 @@ const VARIANTS = {
 };
 
 /** Botão do design system. `small` só em áreas densas do computador; no celular use o tamanho padrão (≥ 44 px de altura). */
-export function Button({ children, icon, variant = "primary", onClick, small, disabled = false, fullWidth = false, style }) {
+export function Button({ children, icon, variant = "primary", onClick, small, disabled = false, fullWidth = false, type = "button", style }) {
   const look = disabled ? { background: BG_ALT, color: SLATE, border: "none" } : VARIANTS[variant];
   return (
     <button
-      type="button"
+      type={type}
       onClick={disabled ? undefined : onClick}
       disabled={disabled}
       style={{ display: "inline-flex", gap: 8, alignItems: "center", justifyContent: "center", minHeight: small ? 36 : 45, width: fullWidth ? "100%" : undefined, padding: small ? "10px 20px" : "14px 24px", borderRadius: RADIUS.md, cursor: disabled ? "not-allowed" : "pointer", ...look, ...style }}
