@@ -1,7 +1,5 @@
 "use client";
 import { authFetch } from "../../lib/authFetch";
-import { checkPassportAccess } from "../../lib/passportAccess";
-import { supabaseBrowser } from "../../lib/supabase";
 import { BG, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GREEN, GREEN_BG, GREEN_BUTTON, MUTED, TEXT } from "../../lib/tokens";
 import { AuthedFooter } from "../nav/AuthedFooter";
 import { AuthedNav } from "../nav/AuthedNav";
@@ -9,13 +7,16 @@ import { Badge } from "../ui/Badge";
 import { Loading } from "../ui/Loading";
 import { useIsMobile } from "../ui/useIsMobile";
 import { PassportCheckout } from "../pagamento/PassportCheckout";
+import { Button } from "../ui/Button";
+import { Janela } from "../ui/Janela";
+import { isNativeApp } from "../../lib/nativeApp";
 import { PassportPaywall } from "./PassportPaywall";
+import { useAssinatura } from "./useAssinatura";
 import { CardNumber, ExpirationDate, SecurityCode, createCardToken, initMercadoPago } from "@mercadopago/sdk-react";
 import { AlertCircle, Check, CreditCard } from "lucide-react";
 import { useEffect, useState } from "react";
-import { planPriceLabel } from "../../lib/plans";
 
-/* --- Minha Assinatura: gerenciar plano, ver status, cancelar --- */
+/* --- Minha Assinatura no app: gerenciar plano, ver status, cancelar (no site é a AssinaturaSite) --- */
 // Nomes amigáveis pros IDs de bandeira que o Mercado Pago devolve.
 export const PAYMENT_METHOD_NAMES = {
   visa: "Cartão Visa",
@@ -76,8 +77,52 @@ export function AtualizarCartaoModal({ userId, onClose, onSaved }) {
     }
   };
 
-  const fieldBoxStyle = { background: BG, border: `1px solid ${BORDER}`, borderRadius: 8, padding: "12px 14px" };
+  const native = isNativeApp();
+  const fieldBoxStyle = native ? { background: BG, border: `1px solid ${BORDER}`, borderRadius: 8, padding: "12px 14px" } : { background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 8, padding: "13px 14px", boxSizing: "border-box" };
   const labelStyle = { fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: MUTED, textTransform: "uppercase", margin: "0 0 6px" };
+
+  const fields = (
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <div>
+        <p style={labelStyle}>Número do cartão</p>
+        <div style={fieldBoxStyle}>
+          <CardNumber placeholder="0000 0000 0000 0000" style={{ base: { fontSize: "14px", fontFamily: "Inter, sans-serif", color: TEXT } }} />
+        </div>
+      </div>
+      <div style={{ display: "flex", gap: 12 }}>
+        <div style={{ flex: 1 }}>
+          <p style={labelStyle}>Validade</p>
+          <div style={fieldBoxStyle}>
+            <ExpirationDate placeholder="MM/AA" style={{ base: { fontSize: "14px", fontFamily: "Inter, sans-serif", color: TEXT } }} />
+          </div>
+        </div>
+        <div style={{ flex: 1 }}>
+          <p style={labelStyle}>CVV</p>
+          <div style={fieldBoxStyle}>
+            <SecurityCode placeholder="123" style={{ base: { fontSize: "14px", fontFamily: "Inter, sans-serif", color: TEXT } }} />
+          </div>
+        </div>
+      </div>
+      <div>
+        <p style={labelStyle}>Nome no cartão</p>
+        <input aria-label="Nome no cartão" value={cardholderName} onChange={(e) => setCardholderName(e.target.value)} placeholder="Nome como está no cartão" style={{ ...fieldBoxStyle, width: "100%", fontFamily: FONT_DISPLAY, fontSize: native ? 14 : 16, color: TEXT, outline: native ? "none" : undefined }} />
+      </div>
+      <div>
+        <p style={labelStyle}>CPF do titular</p>
+        <input aria-label="CPF do titular" inputMode="numeric" value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" style={{ ...fieldBoxStyle, width: "100%", fontFamily: FONT_DISPLAY, fontSize: native ? 14 : 16, color: TEXT, outline: native ? "none" : undefined }} />
+        <p style={{ fontFamily: FONT_DISPLAY, fontSize: 11, color: MUTED, margin: "4px 0 0" }}>Exigido pelo Mercado Pago pra gerar o token do cartão com segurança — não fica salvo com a gente.</p>
+      </div>
+    </div>
+  );
+  if (!native) {
+    return (
+      <Janela sheet width={480} title="Atualizar cartão" onClose={onClose} footer={<><Button fullWidth disabled={saving} onClick={handleSave}>{saving ? "Salvando..." : "Salvar cartão"}</Button><Button variant="secondaryMuted" fullWidth onClick={onClose}>Cancelar</Button></>}>
+        <p style={{ fontSize: 14, lineHeight: 1.5, color: MUTED, margin: 0 }}>As próximas cobranças passam a ser feitas no cartão novo.</p>
+        {fields}
+        {error && <p role="alert" style={{ fontSize: 14, lineHeight: 1.4, color: "#dc2626", margin: 0 }}>{error}</p>}
+      </Janela>
+    );
+  }
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.6)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
@@ -91,37 +136,7 @@ export function AtualizarCartaoModal({ userId, onClose, onSaved }) {
           <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 18, color: TEXT, margin: 0 }}>Atualizar pagamento</p>
           <p style={{ fontFamily: FONT_DISPLAY, fontSize: 12, color: MUTED, margin: 0 }}>Insira os dados do novo cartão de crédito para faturamento.</p>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div>
-            <p style={labelStyle}>Número do cartão</p>
-            <div style={fieldBoxStyle}>
-              <CardNumber placeholder="0000 0000 0000 0000" style={{ base: { fontSize: "14px", fontFamily: "Inter, sans-serif", color: TEXT } }} />
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: 12 }}>
-            <div style={{ flex: 1 }}>
-              <p style={labelStyle}>Validade</p>
-              <div style={fieldBoxStyle}>
-                <ExpirationDate placeholder="MM/AA" style={{ base: { fontSize: "14px", fontFamily: "Inter, sans-serif", color: TEXT } }} />
-              </div>
-            </div>
-            <div style={{ flex: 1 }}>
-              <p style={labelStyle}>CVV</p>
-              <div style={fieldBoxStyle}>
-                <SecurityCode placeholder="123" style={{ base: { fontSize: "14px", fontFamily: "Inter, sans-serif", color: TEXT } }} />
-              </div>
-            </div>
-          </div>
-          <div>
-            <p style={labelStyle}>Nome no cartão</p>
-            <input value={cardholderName} onChange={(e) => setCardholderName(e.target.value)} placeholder="Nome como está no cartão" style={{ ...fieldBoxStyle, width: "100%", fontFamily: FONT_DISPLAY, fontSize: 14, color: TEXT, outline: "none" }} />
-          </div>
-          <div>
-            <p style={labelStyle}>CPF do titular</p>
-            <input value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" style={{ ...fieldBoxStyle, width: "100%", fontFamily: FONT_DISPLAY, fontSize: 14, color: TEXT, outline: "none" }} />
-            <p style={{ fontFamily: FONT_DISPLAY, fontSize: 11, color: MUTED, margin: "4px 0 0" }}>Exigido pelo Mercado Pago pra gerar o token do cartão com segurança — não fica salvo com a gente.</p>
-          </div>
-        </div>
+        {fields}
         {error && <p style={{ fontFamily: FONT_DISPLAY, fontSize: 13, color: "#dc2626", margin: 0 }}>{error}</p>}
         <div style={{ display: "flex", gap: 12 }}>
           <div onClick={onClose} style={{ flex: 1, border: `1px solid ${BORDER}`, borderRadius: 999, padding: "12px 20px", textAlign: "center", cursor: "pointer" }}>
@@ -139,83 +154,13 @@ export function AtualizarCartaoModal({ userId, onClose, onSaved }) {
 export function MinhaAssinatura({ onNavigate, onLogout }) {
   const isMobile = useIsMobile();
   const px = isMobile ? "16px" : "80px";
-  const [userName, setUserName] = useState("");
-  const [userAvatar, setUserAvatar] = useState(null);
-  const [access, setAccess] = useState(null);
-  const [canceling, setCanceling] = useState(false);
-  const [switching, setSwitching] = useState(false);
-  const [checkoutPlan, setCheckoutPlan] = useState(null);
-  const [error, setError] = useState(null);
-  const [invoices, setInvoices] = useState(null);
+  const { user, access, sub, invoices, error, load, canceling, cancel, switching, switchPlan, checkoutPlan, setCheckoutPlan, isPix, isStore, nextBilling, price: planPrice, storeUrl: storeManageUrl, validUntil } = useAssinatura();
+  const { name: userName, avatar: userAvatar } = user;
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showCardModal, setShowCardModal] = useState(false);
-
-  const load = async () => {
-    const acc = await checkPassportAccess();
-    setAccess(acc);
-    const supabase = supabaseBrowser();
-    const { data: userData } = await supabase.auth.getUser();
-    setUserName(userData.user?.user_metadata?.name || userData.user?.email || "");
-    setUserAvatar(userData.user?.user_metadata?.avatar_url || null);
-
-    if (acc.userId) {
-      try {
-        const res = await authFetch(`/api/subscribe/invoices?userId=${acc.userId}`);
-        const data = await res.json();
-        setInvoices(res.ok ? data.invoices : []);
-      } catch {
-        setInvoices([]);
-      }
-    }
-  };
-
-  useEffect(() => {
-    load();
-  }, []);
-
-  const handleCancel = async () => {
-    setCanceling(true);
-    setError(null);
-    try {
-      const res = await authFetch("/api/subscribe/cancel", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: access.userId }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Não foi possível cancelar.");
-      setShowCancelModal(false);
-      await load();
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setCanceling(false);
-    }
-  };
-
-  // Trocar de plano hoje funciona cancelando o antigo e criando um novo —
-  // o Mercado Pago não tem uma troca direta de valor/frequência numa
-  // assinatura já ativa, então esse é o jeito real de fazer isso.
-  const handleSwitchPlan = async (newPlan) => {
-    if (!window.confirm(`Trocar para o plano ${newPlan === "annual" ? "anual" : "mensal"}? Sua assinatura atual será cancelada e você confirma o pagamento da nova em seguida.`)) return;
-    setSwitching(true);
-    setError(null);
-    try {
-      const cancelRes = await authFetch("/api/subscribe/cancel", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: access.userId }),
-      });
-      if (!cancelRes.ok) {
-        const d = await cancelRes.json();
-        throw new Error(d.error || "Não foi possível cancelar o plano atual.");
-      }
-      setCheckoutPlan(newPlan);
-      setSwitching(false);
-    } catch (e) {
-      setError(e.message);
-      setSwitching(false);
-    }
+  const handleCancel = async () => { if (await cancel()) setShowCancelModal(false); };
+  const handleSwitchPlan = (newPlan) => {
+    if (window.confirm(`Trocar para o plano ${newPlan === "annual" ? "anual" : "mensal"}? Sua assinatura atual será cancelada e você confirma o pagamento da nova em seguida.`)) switchPlan(newPlan);
   };
 
   if (access === null) {
@@ -227,24 +172,7 @@ export function MinhaAssinatura({ onNavigate, onLogout }) {
     );
   }
 
-  const sub = access.subscription;
   const planLabel = sub?.plan === "annual" ? "Plano Assinante — Anual" : sub?.plan === "monthly" ? "Plano Assinante — Mensal" : null;
-  const planPrice = planPriceLabel(sub?.plan);
-  // Próxima cobrança estimada a partir da data de início — o Mercado Pago
-  // não devolve essa data pronta pra gente exibir, então calculamos com
-  // base na frequência do plano (mensal = +1 mês, anual = +1 ano).
-  const isPix = sub?.payment_method_id === "pix";
-  const isStore = sub?.payment_method_id === "apple" || sub?.payment_method_id === "google"; // comprada no app: gerenciada na loja
-  const storeManageUrl = sub?.payment_method_id === "apple" ? "https://apps.apple.com/account/subscriptions" : "https://play.google.com/store/account/subscriptions";
-  const validUntil = sub?.current_period_end ? new Date(`${sub.current_period_end}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }) : null;
-  const nextBilling = !isPix && sub?.created_at
-    ? (() => {
-        const d = new Date(sub.created_at);
-        if (sub.plan === "annual") d.setFullYear(d.getFullYear() + 1);
-        else d.setMonth(d.getMonth() + 1);
-        return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
-      })()
-    : null;
 
   const perks = ["Passaporte de Estádios completo", "Gamificação e conquistas", "Categorias de torcedor (5 níveis)", "Histórico completo de jogos", "15% desconto em consultorias", "Alertas personalizados de jogos"];
 

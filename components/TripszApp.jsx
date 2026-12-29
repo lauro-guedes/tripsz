@@ -48,7 +48,9 @@ import { fetchPlan, planToTrip, slimPlan } from "../lib/tripPlanClient";
 import { Checkout } from "./checkout/Checkout";
 import { AssinarStandalone } from "./conta/AssinarStandalone";
 import { MeuNivel } from "./conta/MeuNivel";
-import { MeuPerfil } from "./conta/MeuPerfil";
+import { AssinaturaSite } from "./conta/AssinaturaSite";
+import { ConfiguracoesSite } from "./conta/ConfiguracoesSite";
+import { ConquistasSite } from "./conquistas/ConquistasSite";
 import { AmigosSocial } from "./social/AmigosSocial";
 import { EditarPerfilSocial } from "./social/EditarPerfilSocial";
 import { CentralMais } from "./social/CentralMais";
@@ -634,7 +636,8 @@ export default function App() {
           }}
         />
       )}
-      {screen === "conquistas" && (
+      {!isNativeApp() && (screen === "conquistas" || screen === "nivel") && <ConquistasSite key={screen} focus={screen === "nivel" ? "nivel" : "selos"} onNavigate={goTo} onLogout={handleLogout} />}
+      {isNativeApp() && screen === "conquistas" && (
         <MinhasConquistas
           onNavigate={goTo}
           onLogout={handleLogout}
@@ -660,7 +663,7 @@ export default function App() {
         />
       )}
       {nativeBack && <ScreenHeader title={screen === "nivel" ? "Meu nível" : "Ranking"} onBack={() => window.history.back()} />}
-      {screen === "nivel" && (
+      {isNativeApp() && screen === "nivel" && (
         <MeuNivel
           embedded={nativeBack}
           onNavigate={goTo}
@@ -676,10 +679,10 @@ export default function App() {
       {screen === "estadios" && <EstadiosSocial onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "checkin" && <CheckinSocial onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "post-novo" && <NovaPublicacao onNavigate={goTo} onLogout={handleLogout} />}
-      {screen === "perfil-editar" && <EditarPerfilSocial onNavigate={goTo} onLogout={handleLogout} />}
+      {isNativeApp() && (screen === "perfil-editar" || screen === "perfil-dados") && <EditarPerfilSocial key={screen} onNavigate={goTo} onLogout={handleLogout} />}
+      {!isNativeApp() && (screen === "perfil-editar" || screen === "perfil-dados") && <ConfiguracoesSite key={screen} first={screen === "perfil-dados" ? "conta" : "perfil"} onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "amigos" && <AmigosSocial firstTab={amigosTab} onNavigate={goTo} onLogout={handleLogout} />}
-      {screen === "perfil-dados" && (native ? <EditarPerfilSocial onNavigate={goTo} onLogout={handleLogout} /> : <MeuPerfil onNavigate={goTo} onLogout={handleLogout} />)}
-      {screen === "assinatura" && <MinhaAssinatura onNavigate={goTo} onLogout={handleLogout} />}
+      {screen === "assinatura" && (isNativeApp() ? <MinhaAssinatura onNavigate={goTo} onLogout={handleLogout} /> : <AssinaturaSite onNavigate={goTo} onLogout={handleLogout} />)}
       {screen === "ranking" && <RankingTorcedores embedded={nativeBack} onNavigate={goTo} onLogout={handleLogout} />}
       {native === true && TAB_SCREENS.has(screen) && <BottomTabBar screen={screen} onNavigate={goTo} />}
       {native === true && TAB_SCREENS.has(screen) && <CheckinPopup onNavigate={goTo} />}

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Message, PrimaryBtn, text } from "../convite/ConviteUi";
-import { COUNTRY_LIST } from "../conta/MeuPerfil";
+import { COUNTRY_LIST } from "../../lib/countryList";
 import { supabaseBrowser } from "../../lib/supabase";
 import { BORDER, FONT_DISPLAY, MUTED, TEXT } from "../../lib/tokens";
 import { Chip } from "./ui";
