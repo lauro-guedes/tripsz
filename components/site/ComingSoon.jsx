@@ -6,7 +6,7 @@ import { BRAND_DARK, BRAND_LIME, FONT_DISPLAY, FONT_MONO, MUTED, RADIUS } from "
 
 export function DownloadButton({ label = "Baixar o app", small, fullWidth }) {
   return (
-    <span style={{ position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", minHeight: small ? 36 : 45, width: fullWidth ? "100%" : undefined, padding: small ? "10px 20px" : "14px 24px", borderRadius: RADIUS.md, background: BRAND_LIME, cursor: "default" }}>
+    <span className="vda-download" style={{ position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", minHeight: small ? 36 : 45, width: fullWidth ? "100%" : undefined, padding: small ? "10px 20px" : "14px 24px", borderRadius: RADIUS.md, background: BRAND_LIME, cursor: "default" }}>
       <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: small ? 13 : 14, lineHeight: 1.2, color: BRAND_DARK, textTransform: "uppercase", whiteSpace: "nowrap" }}>{label}</span>
       <span style={{ position: "absolute", top: -9, right: small ? -6 : 10, background: BRAND_DARK, color: BRAND_LIME, borderRadius: RADIUS.full, padding: "3px 7px", fontFamily: FONT_MONO, fontWeight: 700, fontSize: 9, lineHeight: 1.2, textTransform: "uppercase", whiteSpace: "nowrap" }}>Em breve</span>
     </span>

@@ -3,7 +3,7 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BODY, BORDER, FONT_DISPLAY, GREEN, GREEN_SOFT, GREEN_SOFT_BORDER, TEXT } from "../../lib/tokens";
 import { DownloadButton } from "../site/ComingSoon";
-import { rememberTarget } from "../site/landingLink";
+import { rememberTarget } from "../site/scrollTarget";
 import { Wordmark } from "../ui/Wordmark";
 
 const LANDING_ITEMS = [["Como funciona", "como-funciona"], ["Diferenciais", "diferenciais"], ["Passaporte", "passaporte"], ["Planos", "pricing"], ["FAQ", "faq"]];

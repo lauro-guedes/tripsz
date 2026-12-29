@@ -7,7 +7,7 @@ import { BG, BG_ALT, BODY, BORDER, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_SOFT, M
 import { AuthedFooter } from "../nav/AuthedFooter";
 import { TopNavPublic } from "../nav/TopNavPublic";
 import { DownloadButton, StoreBadges } from "../site/ComingSoon";
-import { SCROLL_TARGET_KEY } from "../site/landingLink";
+import { SCROLL_TARGET_KEY } from "../site/scrollTarget";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { Icon, iconStroke } from "../ui/Icon";
@@ -103,6 +103,7 @@ export function LandingPage({ onStart, onSubscribe, onLogin }) {
     if (!target) return;
     sessionStorage.removeItem(SCROLL_TARGET_KEY);
     if (target === "entrar") { onLogin?.(); return; }
+    if (target === "roteiro") { onStart?.(); return; }
     // Pequeno atraso pra garantir que a seção já foi renderizada.
     setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth" }), 100);
     // eslint-disable-next-line react-hooks/exhaustive-deps

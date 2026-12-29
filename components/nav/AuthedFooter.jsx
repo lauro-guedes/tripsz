@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { BORDER, BRAND_DARK, BRAND_LIME, FONT_DISPLAY, GREEN_BUTTON, TEXT } from "../../lib/tokens";
 import SocialLinks from "../SocialLinks";
-import { rememberTarget } from "../site/landingLink";
+import { rememberTarget } from "../site/scrollTarget";
 import { Wordmark } from "../ui/Wordmark";
 
 // As larguras são resolvidas em CSS (e não por hook) porque o rodapé também é usado em páginas geradas no servidor.
@@ -63,7 +63,7 @@ export function AuthedFooter() {
             <p style={title}>Produto</p>
             <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
               <a className="vda-footer-link" href="/estadios" style={item}>Estádios</a>
-              <a className="vda-footer-link" href="/comecar" style={item}>Roteiros</a>
+              <a className="vda-footer-link" href="/" onClick={() => rememberTarget("roteiro")} style={item}>Roteiros</a>
               <a className="vda-footer-link" href="/" onClick={() => rememberTarget("passaporte")} style={item}>Passaporte de Estádios</a>
             </div>
           </div>
