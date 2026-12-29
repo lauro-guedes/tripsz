@@ -2,6 +2,7 @@
 import { ChevronRight, History, MapPin, SquarePen } from "lucide-react";
 import { text } from "../convite/ConviteUi";
 import { BORDER, FONT_DISPLAY, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { press } from "../ui/press";
 import { ScreenHeader, SocialShell } from "./ui";
 
 const OPTIONS = [
@@ -13,7 +14,7 @@ const OPTIONS = [
 /** O "+" da barra de baixo: uma tela com as 3 formas de registrar. */
 export function CentralMais({ onNavigate, onLogout }) {
   return (
-    <SocialShell onNavigate={onNavigate} onLogout={onLogout}>
+    <SocialShell active="central" onNavigate={onNavigate} onLogout={onLogout}>
       <ScreenHeader title="O que vamos registrar?" onBack={() => window.history.back()} />
       <div style={{ padding: "4px 16px 28px", display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
@@ -21,7 +22,7 @@ export function CentralMais({ onNavigate, onLogout }) {
           <p style={{ ...text(14, MUTED), marginTop: 6 }}>Escolha como quer compartilhar este momento.</p>
         </div>
         {OPTIONS.map(({ key, title, body, tag, icon: Icon }) => (
-          <div key={key} role="button" aria-label={title} onClick={() => onNavigate(key)} style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 18, padding: 16, display: "flex", gap: 14, cursor: "pointer" }}>
+          <div key={key} {...press(() => onNavigate(key))} aria-label={title} style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 18, padding: 16, display: "flex", gap: 14, cursor: "pointer" }}>
             <div style={{ width: 48, height: 48, borderRadius: 14, background: GREEN_BG, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Icon size={24} color={GREEN_DARK} /></div>
             <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
               <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 17, color: TEXT, margin: 0 }}>{title}</p>

@@ -69,7 +69,7 @@ function Concluido({ done, onNavigate }) {
         : "Seu check-in está registrado.";
 
   return (
-    <SocialShell onNavigate={onNavigate}>
+    <SocialShell active="central" onNavigate={onNavigate}>
       <ScreenHeader title="Presença registrada" onBack={() => onNavigate("feed")} />
       <div style={{ padding: "8px 16px 28px", display: "flex", flexDirection: "column", gap: 16, alignItems: "stretch" }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, padding: "10px 0" }}>
@@ -164,7 +164,7 @@ export function CheckinSocial({ onNavigate, onLogout }) {
 
   const d = new Date();
   return (
-    <SocialShell onNavigate={onNavigate} onLogout={onLogout}>
+    <SocialShell active="central" onNavigate={onNavigate} onLogout={onLogout}>
       <ScreenHeader title="Fazer check-in" onBack={() => onNavigate("central")} />
       <div style={{ padding: "0 16px 32px", display: "flex", flexDirection: "column", gap: 16 }}>
         <span style={{ alignSelf: "flex-start", background: GREEN_BG, color: GREEN_DARK, borderRadius: 999, padding: "6px 12px", fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 12 }}>PRESENÇA ATUAL · {String(d.getDate()).padStart(2, "0")} {MONTHS[d.getMonth()]} {d.getFullYear()}</span>

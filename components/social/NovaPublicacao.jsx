@@ -60,7 +60,7 @@ export function NovaPublicacao({ onNavigate, onLogout }) {
   };
 
   return (
-    <SocialShell onNavigate={onNavigate} onLogout={onLogout}>
+    <SocialShell active="feed" onNavigate={onNavigate} onLogout={onLogout}>
       <div style={{ padding: "16px 20px 32px", display: "flex", flexDirection: "column", gap: 18 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div role="button" aria-label="Fechar" onClick={() => onNavigate("feed")} style={{ width: 40, height: 40, borderRadius: 999, background: "#fff", border: `1px solid ${BORDER}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><X size={20} color={TEXT} /></div>

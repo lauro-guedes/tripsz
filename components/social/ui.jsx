@@ -6,6 +6,7 @@ import { SheetHandle, useBodyLock } from "../jogos/acompanhantes/ui";
 import { useSheetDrag } from "../jogos/acompanhantes/useSheetDrag";
 import { AuthedFooter } from "../nav/AuthedFooter";
 import { AuthedNav } from "../nav/AuthedNav";
+import { press } from "../ui/press";
 import { useIsMobile } from "../ui/useIsMobile";
 import { Wordmark } from "../ui/Wordmark";
 import { isNativeApp } from "../../lib/nativeApp";
@@ -18,16 +19,16 @@ import { BG, BORDER, FONT_DISPLAY, GREEN, GREEN_BG, GREEN_DARK, MUTED, TEXT } fr
 export const MAX_W = 480; // largura das telas sociais (desenhadas pro celular); no computador ficam centralizadas
 
 /**
- * Casca das telas sociais: uma coluna de celular no meio. No SITE tem a navegação do topo; no APP não (cada tela desenha o próprio
+ * Casca das telas sociais: uma coluna de celular no meio (`wide`: a tela cuida da própria largura). `active`: o item aceso do menu. No SITE tem a navegação do topo; no APP não (cada tela desenha o próprio
  * cabeçalho: marca + sino no Início, "voltar + título" nas outras) e a navegação é a barra de baixo.
  */
-export function SocialShell({ onNavigate, onLogout, children }) {
+export function SocialShell({ onNavigate, onLogout, active = "perfil", wide = false, children }) {
   const user = useAuthedUser();
   const native = isNativeApp();
   return (
     <div style={{ background: BG, width: "100%", minHeight: "100vh" }}>
-      {!native && <AuthedNav active="perfil" userName={user.name} userAvatar={user.avatar} onNavigate={onNavigate} onLogout={onLogout} />}
-      <div style={{ maxWidth: MAX_W, margin: "0 auto", width: "100%", background: BG }}>{children}</div>
+      {!native && <AuthedNav active={active} userName={user.name} userAvatar={user.avatar} onNavigate={onNavigate} onLogout={onLogout} />}
+      {wide ? <main>{children}</main> : <div style={{ maxWidth: MAX_W, margin: "0 auto", width: "100%", background: BG }}>{children}</div>}
       <AuthedFooter />
     </div>
   );
@@ -50,7 +51,7 @@ export function Tabs({ tabs, value, onChange, label = "Abas" }) {
       {tabs.map((t) => {
         const on = t.id === value;
         return (
-          <div key={t.id} role="tab" aria-selected={on} onClick={() => onChange(t.id)} style={{ padding: "14px 16px", cursor: "pointer", whiteSpace: "nowrap", borderBottom: `2px solid ${on ? GREEN : "transparent"}`, flex: "1 0 auto", textAlign: "center" }}>
+          <div key={t.id} {...press(() => onChange(t.id), { role: "tab" })} aria-selected={on} style={{ padding: "14px 16px", cursor: "pointer", whiteSpace: "nowrap", borderBottom: `2px solid ${on ? GREEN : "transparent"}`, flex: "1 0 auto", textAlign: "center" }}>
             <p style={{ fontFamily: FONT_DISPLAY, fontWeight: on ? 700 : 500, fontSize: 14, color: on ? GREEN : MUTED, margin: 0 }}>{t.label}{t.count != null ? <span style={{ fontWeight: 500, color: MUTED }}> ({t.count})</span> : null}</p>
           </div>
         );
@@ -64,7 +65,7 @@ export function SmallBtn({ kind = "solid", onClick, disabled, children, label })
   const solid = kind === "solid";
   const soft = kind === "soft"; // verde claro, sem borda
   return (
-    <div role="button" aria-label={label} aria-disabled={!!disabled} onClick={disabled ? undefined : onClick} style={{ background: solid ? GREEN : soft ? GREEN_BG : "#fff", border: `1px solid ${solid ? GREEN : soft ? "transparent" : BORDER}`, borderRadius: 999, padding: "9px 20px", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.6 : 1, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 6 }}>
+    <div {...press(disabled ? undefined : onClick)} aria-label={label} aria-disabled={!!disabled} style={{ background: solid ? GREEN : soft ? GREEN_BG : "#fff", border: `1px solid ${solid ? GREEN : soft ? "transparent" : BORDER}`, borderRadius: 999, padding: "9px 20px", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.6 : 1, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 6 }}>
       <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 13, color: solid ? "#fff" : soft ? GREEN_DARK : TEXT, margin: 0 }}>{children}</p>
     </div>
   );
@@ -72,7 +73,7 @@ export function SmallBtn({ kind = "solid", onClick, disabled, children, label })
 
 export function Chip({ on, onClick, children }) {
   return (
-    <div role="button" aria-pressed={!!on} onClick={onClick} style={{ border: `1px solid ${on ? GREEN : BORDER}`, background: on ? GREEN_BG : "#fff", borderRadius: 999, padding: "9px 16px", cursor: "pointer" }}>
+    <div {...press(onClick)} aria-pressed={!!on} style={{ border: `1px solid ${on ? GREEN : BORDER}`, background: on ? GREEN_BG : "#fff", borderRadius: 999, padding: "9px 16px", cursor: "pointer" }}>
       <p style={{ fontFamily: FONT_DISPLAY, fontWeight: on ? 700 : 500, fontSize: 13, color: on ? GREEN_DARK : TEXT, margin: 0 }}>{children}</p>
     </div>
   );
@@ -126,7 +127,7 @@ export function ScreenHeader({ title, onBack, right = null }) {
   return (
     <div style={{ display: "flex", alignItems: "center", padding: "14px 16px", background: BG }}>
       <div style={{ width: 40 }}>
-        {onBack && <div role="button" aria-label="Voltar" onClick={onBack} style={{ width: 40, height: 40, display: "flex", alignItems: "center", cursor: "pointer" }}><ArrowLeft size={24} color={TEXT} /></div>}
+        {onBack && <div {...press(onBack)} aria-label="Voltar" style={{ width: 40, height: 40, display: "flex", alignItems: "center", cursor: "pointer" }}><ArrowLeft size={24} color={TEXT} /></div>}
       </div>
       <h1 style={{ flex: 1, textAlign: "center", fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 17, color: TEXT, margin: 0 }}>{title}</h1>
       <div style={{ width: 40, display: "flex", justifyContent: "flex-end" }}>{right}</div>

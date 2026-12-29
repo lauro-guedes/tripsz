@@ -106,7 +106,7 @@ export default function App() {
   // 1 casa (Destino vira Passo 1 em vez de Passo 2, e por aí vai).
   const [stepOffset, setStepOffset] = useState(0);
   // Pra onde ir depois de logar: "destino" se a pessoa clicou em "Montar
-  // minha viagem" (quer começar um roteiro novo), ou "roteiros" se clicou
+  // minha viagem" (quer começar um roteiro novo), ou o feed se clicou
   // em "Entrar" (só quer acessar a conta que já tem). Precisa ser guardado
   // no localStorage, não só em memória — o login com Google recarrega a
   // página inteira (sai do site, vai pro Google, volta), e qualquer coisa
@@ -123,8 +123,8 @@ export default function App() {
     return target;
   };
   // Quem entra sem intenção salva vai pra tela inicial da conta. Guardado só na hora de entrar: ver o comentário acima.
-  const accountHome = () => (isNativeApp() ? "feed" : "roteiros");
-  const ensurePostLoginTarget = () => { if (!localStorage.getItem("tripsz_post_login_target")) setPostLoginTarget(accountHome()); };
+  const ACCOUNT_HOME = "feed";
+  const ensurePostLoginTarget = () => { if (!localStorage.getItem("tripsz_post_login_target")) setPostLoginTarget(ACCOUNT_HOME); };
   // "Voltar" das telas de acesso: pra tela de onde a pessoa veio; se abriu o link direto, pra página inicial.
   const authBack = () => { if (window.history.state?.screen) window.history.back(); else setScreen("landing"); };
   const [answers, setAnswers] = useState({});
@@ -217,7 +217,7 @@ export default function App() {
     let cancelled = false;
     supabaseBrowser().auth.getSession().then(({ data }) => {
       if (cancelled || !data?.session) return;
-      const target = readAndClearPostLoginTarget() || accountHome();
+      const target = readAndClearPostLoginTarget() || ACCOUNT_HOME;
       setScreen((current) => (AUTH_SCREENS.has(current) ? target : current)); // o aviso de login pode ter chegado antes
     }).catch(() => {});
     return () => { cancelled = true; };
@@ -267,13 +267,13 @@ export default function App() {
     const supabase = supabaseBrowser();
 
     // App instalado na tela de início (iPhone/Android): abre sempre em "/", que é a
-    // página inicial. Se a pessoa já tem sessão, leva direto pra Meus Roteiros em vez
+    // página inicial. Se a pessoa já tem sessão, leva direto pro feed em vez
     // de mostrar o "Entrar" de novo. No navegador comum a página inicial continua igual.
     const inApp = isNativeApp();
     const isInstalledApp = inApp || window.matchMedia?.("(display-mode: standalone)")?.matches || window.navigator.standalone === true;
     if (isInstalledApp && (pathScreen || restoredScreen || "landing") === "landing") {
       supabase.auth.getSession().then(({ data }) => {
-        if (data?.session) setScreen((current) => (current === "landing" ? (inApp ? "feed" : "roteiros") : current));
+        if (data?.session) setScreen((current) => (current === "landing" ? ACCOUNT_HOME : current));
       }).finally(() => { if (inApp) removeLoader(); });
     } else if (inApp) removeLoader();
 
@@ -296,7 +296,7 @@ export default function App() {
         setAnswers((a) => ({ ...a, userId: session.user.id }));
         const target = readAndClearPostLoginTarget();
         setScreen((current) => {
-          if (AUTH_SCREENS.has(current)) return target || accountHome();
+          if (AUTH_SCREENS.has(current)) return target || ACCOUNT_HOME;
           return target && (current === "account" || current === "landing") ? target : current;
         });
       }
@@ -491,10 +491,10 @@ export default function App() {
             const supabase = supabaseBrowser();
             const { data } = await supabase.auth.getSession();
             if (data.session) {
-              setScreen("roteiros");
+              setScreen(ACCOUNT_HOME);
               return;
             }
-            setPostLoginTarget("roteiros");
+            setPostLoginTarget(ACCOUNT_HOME);
             setScreen("entrar");
           }}
         />
@@ -521,7 +521,7 @@ export default function App() {
       )}
       {screen === "esqueci" && <EsqueciSenha initialEmail={authEmail} onLogin={() => setScreen("entrar")} onBack={authBack} onHome={() => setScreen("landing")} />}
       {screen === "verifique" && <VerifiqueEmail email={authEmail} onOther={() => setScreen("criarconta")} onLogin={() => setScreen("entrar")} />}
-      {screen === "assinar" && <AssinarStandalone onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />}
+      {screen === "assinar" && <AssinarStandalone onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "account" && <StepAccount answers={answers} setAnswers={setAnswers} onNext={() => setScreen(readAndClearPostLoginTarget() || "destino")} onBack={restart} onLogin={() => { setPostLoginTarget("destino"); setScreen("entrar"); }} />}
       {screen === "destino" && <StepDestino answers={answers} setAnswers={setAnswers} onNext={() => setScreen("times")} onBack={() => setScreen(stepOffset === 1 ? "roteiros" : "account")} onHome={restart} stepOffset={stepOffset} />}
       {screen === "times" && <StepTimesFavoritos answers={answers} setAnswers={setAnswers} onNext={() => setScreen("datas")} onBack={() => setScreen("destino")} onHome={restart} stepOffset={stepOffset} />}
@@ -529,8 +529,8 @@ export default function App() {
       {screen === "pessoas" && <StepPessoasOrcamento answers={answers} setAnswers={setAnswers} onNext={() => setScreen("preferencias")} onBack={() => setScreen("datas")} onHome={restart} stepOffset={stepOffset} />}
       {screen === "preferencias" && <StepPreferencias answers={answers} setAnswers={setAnswers} onNext={() => setScreen("loading")} onBack={() => setScreen("pessoas")} onHome={restart} stepOffset={stepOffset} />}
       {screen === "loading" && <LoadingScreen onWork={handleSaveTrip} onDone={(next) => setScreen(next || "resultado")} />}
-      {screen === "resultado" && <ResultadoRoteiro answers={answers} trip={trip} options={options} chosenOption={chosenOption} onChooseOption={handleChooseOption} onLoadAllGames={handleLoadAllGames} planLoading={planLoading} planError={planError} onRetryPlan={() => loadPlan()} onHireConsultoria={() => { if (chosenOption) setScreen("checkout"); }} onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />}
-      {screen === "checkout" && <Checkout answers={answers} selectedOption={chosenOption} paymentNotice={paymentNotice} onBack={() => setScreen("resultado")} onDone={() => setScreen("roteiro")} onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />}
+      {screen === "resultado" && <ResultadoRoteiro answers={answers} trip={trip} options={options} chosenOption={chosenOption} onChooseOption={handleChooseOption} onLoadAllGames={handleLoadAllGames} planLoading={planLoading} planError={planError} onRetryPlan={() => loadPlan()} onHireConsultoria={() => { if (chosenOption) setScreen("checkout"); }} onNavigate={goTo} onLogout={handleLogout} />}
+      {screen === "checkout" && <Checkout answers={answers} selectedOption={chosenOption} paymentNotice={paymentNotice} onBack={() => setScreen("resultado")} onDone={() => setScreen("roteiro")} onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "roteiro" && (
         <RoteiroDetalhe
           answers={answers}
@@ -542,17 +542,17 @@ export default function App() {
           planLoading={planLoading}
           planError={planError}
           onRetryPlan={() => loadPlan()}
-          onNavigate={(key) => setScreen(key)}
+          onNavigate={goTo}
           onLogout={handleLogout}
           onBackToRoteiros={() => setScreen("roteiros")}
           onHireConsultoria={() => { if (chosenOption) setScreen("checkout"); }}
         />
       )}
-      {jornadaTab && <JornadaHeader tab={jornadaTab} onTab={(key) => setScreen(key)} onNavigate={(key) => setScreen(key)} />}
+      {jornadaTab && <JornadaHeader tab={jornadaTab} onTab={(key) => setScreen(key)} onNavigate={goTo} />}
       {screen === "roteiros" && (
         <MeusRoteiros
           embedded={!!jornadaTab}
-          onNavigate={(key) => setScreen(key)}
+          onNavigate={goTo}
           onLogout={handleLogout}
           onCreateNew={() => { setAnswers((a) => ({ userId: a.userId })); setPlan(null); setPlanError(null); setChosenOption(null); setStepOffset(1); setScreen("destino"); }}
           onOpenTrip={(tripAnswers, savedPlan, savedOption) => {
@@ -574,29 +574,29 @@ export default function App() {
       )}
       {screen === "conquistas" && (
         <MinhasConquistas
-          onNavigate={(key) => setScreen(key)}
+          onNavigate={goTo}
           onLogout={handleLogout}
           onCreateNew={() => { setAnswers((a) => ({ userId: a.userId })); setPlan(null); setPlanError(null); setChosenOption(null); setStepOffset(1); setScreen("destino"); }}
         />
       )}
-      {screen === "bem-vindo" && <BoasVindasConvite onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />}
-      {screen === "acompanhantes" && <QuemFoiComVoce onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />}
-      {screen === "jogo-salvo" && <JogoSalvo onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />}
+      {screen === "bem-vindo" && <BoasVindasConvite onNavigate={goTo} onLogout={handleLogout} />}
+      {screen === "acompanhantes" && <QuemFoiComVoce onNavigate={goTo} onLogout={handleLogout} />}
+      {screen === "jogo-salvo" && <JogoSalvo onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "jogos" && (
         <MeusJogosHistorico
           embedded={!!jornadaTab}
-          onNavigate={(key) => setScreen(key)}
+          onNavigate={goTo}
           onLogout={handleLogout}
           onRegisterNew={() => setScreen("registrar-jogo")}
           onCompanions={(game) => { saveDraft({ game, tagged: [] }); setScreen("acompanhantes"); }}
         />
       )}
       {native === true && screen === "buscar" && <ScreenHeader title="Buscar jogos" onBack={() => window.history.back()} />}
-      {screen === "buscar" && <BuscarJogos embedded={native === true} onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />}
-      {(screen === "calendario" || screen === "jornada") && <MeuCalendario embedded={!!jornadaTab} onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />}
+      {screen === "buscar" && <BuscarJogos embedded={native === true} onNavigate={goTo} onLogout={handleLogout} />}
+      {(screen === "calendario" || screen === "jornada") && <MeuCalendario embedded={!!jornadaTab} onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "registrar-jogo" && (
         <RegistrarJogo
-          onNavigate={(key) => setScreen(key)}
+          onNavigate={goTo}
           onLogout={handleLogout}
           onDone={() => setScreen("jogos")}
           onCompanions={(game) => { saveDraft({ game, tagged: [] }); setScreen("acompanhantes"); }}
@@ -606,7 +606,7 @@ export default function App() {
       {screen === "nivel" && (
         <MeuNivel
           embedded={nativeBack}
-          onNavigate={(key) => setScreen(key)}
+          onNavigate={goTo}
           onLogout={handleLogout}
           onCreateNew={() => { setAnswers((a) => ({ userId: a.userId })); setPlan(null); setPlanError(null); setChosenOption(null); setStepOffset(1); setScreen("destino"); }}
         />
@@ -621,11 +621,11 @@ export default function App() {
       {screen === "post-novo" && <NovaPublicacao onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "perfil-editar" && <EditarPerfilSocial onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "amigos" && <AmigosSocial onNavigate={goTo} onLogout={handleLogout} />}
-      {screen === "perfil-dados" && (native ? <EditarPerfilSocial onNavigate={goTo} onLogout={handleLogout} /> : <MeuPerfil onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />)}
-      {screen === "assinatura" && <MinhaAssinatura onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />}
-      {screen === "ranking" && <RankingTorcedores embedded={nativeBack} onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />}
-      {native === true && TAB_SCREENS.has(screen) && <BottomTabBar screen={screen} onNavigate={(key) => setScreen(key)} />}
-      {native === true && TAB_SCREENS.has(screen) && <CheckinPopup onNavigate={(key) => setScreen(key)} />}
+      {screen === "perfil-dados" && (native ? <EditarPerfilSocial onNavigate={goTo} onLogout={handleLogout} /> : <MeuPerfil onNavigate={goTo} onLogout={handleLogout} />)}
+      {screen === "assinatura" && <MinhaAssinatura onNavigate={goTo} onLogout={handleLogout} />}
+      {screen === "ranking" && <RankingTorcedores embedded={nativeBack} onNavigate={goTo} onLogout={handleLogout} />}
+      {native === true && TAB_SCREENS.has(screen) && <BottomTabBar screen={screen} onNavigate={goTo} />}
+      {native === true && TAB_SCREENS.has(screen) && <CheckinPopup onNavigate={goTo} />}
       <AchievementWatcher active={TAB_SCREENS.has(screen)} />
     </div>
   );

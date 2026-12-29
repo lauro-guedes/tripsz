@@ -281,7 +281,7 @@ export function MeuPerfil({ onNavigate, onLogout }) {
     if (hasChanges) setPendingLeave(() => go);
     else go();
   };
-  const guardedNavigate = (key) => requestLeave(() => onNavigate(key));
+  const guardedNavigate = (key, arg) => requestLeave(() => onNavigate(key, arg));
   const guardedLogout = () => requestLeave(() => onLogout());
   useEffect(() => {
     if (!hasChanges) return;
