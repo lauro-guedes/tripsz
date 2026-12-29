@@ -6,8 +6,10 @@ import { SheetHandle, useBodyLock } from "../jogos/acompanhantes/ui";
 import { useSheetDrag } from "../jogos/acompanhantes/useSheetDrag";
 import { AuthedFooter } from "../nav/AuthedFooter";
 import { AuthedNav } from "../nav/AuthedNav";
+import { Janela } from "../ui/Janela";
 import { press } from "../ui/press";
 import { useIsMobile } from "../ui/useIsMobile";
+import { useKeyboardInset } from "../ui/useKeyboardInset";
 import { Wordmark } from "../ui/Wordmark";
 import { isNativeApp } from "../../lib/nativeApp";
 import { fetchCompanionRequests } from "../../lib/companionsClient";
@@ -88,23 +90,12 @@ export function EmptyState({ title, body }) {
   );
 }
 
-/** Folha de baixo (celular) / janela no meio (computador), com alça e travando a página de fundo. */
-/** Altura do teclado coberta sobre a tela (visualViewport): 0 quando o aparelho já redimensiona a página sozinho. */
-export function useKeyboardInset() {
-  const [inset, setInset] = useState(0);
-  useEffect(() => {
-    const vv = typeof window !== "undefined" ? window.visualViewport : null;
-    if (!vv) return undefined;
-    const update = () => setInset(Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)));
-    update();
-    vv.addEventListener("resize", update);
-    vv.addEventListener("scroll", update);
-    return () => { vv.removeEventListener("resize", update); vv.removeEventListener("scroll", update); };
-  }, []);
-  return inset;
+/** Folha de baixo (celular) / janela no meio (computador), com alça e travando a página de fundo. No site, é a Janela; `footer` só vale nele. */
+export function Sheet(props) {
+  return isNativeApp() ? <SheetApp {...props} /> : <Janela sheet width={480} title={props.title} onClose={props.onClose} footer={props.footer}>{props.children}</Janela>;
 }
 
-export function Sheet({ title, onClose, children }) {
+function SheetApp({ title, onClose, children }) {
   const isMobile = useIsMobile();
   const keyboard = useKeyboardInset(); // a folha sobe junto com o teclado: o campo de texto fica sempre visível
   useBodyLock();

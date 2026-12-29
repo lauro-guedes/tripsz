@@ -1,5 +1,5 @@
 "use client";
-import { Check, ChevronRight, MapPin, Search, X } from "lucide-react";
+import { Check, ChevronRight, MapPin, Search } from "lucide-react";
 import { useState } from "react";
 import { countryPt } from "../../lib/countryPt";
 import { computeTier, XP_TIERS } from "../../lib/fanLevels";
@@ -7,60 +7,19 @@ import { POST_BODY_MAX } from "../../lib/socialPostRules";
 import { BODY, BORDER, GREEN, GREEN_SOFT, MUTED, SLATE, TEXT } from "../../lib/tokens";
 import { xpBreakdown } from "../../lib/xpRules";
 import { CardTag, GameCardH } from "../jogos/GameCardH";
-import { ErrorNote, JogosPage } from "../jogos/siteKit";
+import { ErrorNote } from "../jogos/siteKit";
 import { StadiumPhoto } from "../site/StadiumPhoto";
 import { Button } from "../ui/Button";
 import { Loading } from "../ui/Loading";
 import { AvaliarEstadio } from "./AvaliarEstadio";
 import { PhotoPicker, VisibilityPicker } from "./PhotoPicker";
-import { SocialShell } from "./ui";
+import { Tela, Thumb } from "./TelaSite";
 import { distanceLabel, plural, useCheckin, useCheckinDone } from "./useCheckin";
 import { useMyId } from "./useMyId";
 import { num, useMyPassport, xpPct } from "./useMyPassport";
 
 const VIS = { public: "Público", friends: "Seguidores", private: "Só eu" };
-const CSS = `
-.vda-jg.vda-ck { max-width: 640px; gap: 20px; }
-.vda-ck-row { width: 100%; box-sizing: border-box; min-height: 72px; display: flex; gap: 12px; align-items: center; padding: 12px; background: #fff; border: 1px solid ${BORDER}; border-radius: 12px; text-align: left; font-family: inherit; }
-button.vda-ck-row { cursor: pointer; }
-button.vda-ck-row:disabled { cursor: default; background: transparent; }
-.vda-ck-row b, .vda-ck-row small { display: block; }
-.vda-ck-row b { font-size: 16px; font-weight: 600; line-height: 1.3; color: ${TEXT}; overflow-wrap: anywhere; }
-.vda-ck-row small { margin-top: 2px; font-size: 13px; line-height: 1.4; color: ${MUTED}; }
-.vda-ck-game { width: 100%; padding: 0; border: none; background: none; font: inherit; text-align: inherit; cursor: pointer; border-radius: 12px; }
-.vda-ck-game[aria-pressed="true"] { box-shadow: 0 0 0 2px ${GREEN}; }
-.vda-ck textarea.vda-jg-field { height: auto; padding: 12px 14px; line-height: 1.5; resize: vertical; }
-.vda-ck .vda-jg-head > button { display: inline-flex !important; width: 44px; justify-content: center; color: ${TEXT}; }
-.vda-ck [role="button"][aria-pressed] { min-height: 44px; box-sizing: border-box; display: flex; align-items: center; }
-.vda-ck [aria-label="Adicionar foto"] { border: 1.5px dashed ${MUTED} !important; background: #fff !important; }
-@media (max-width: 700px) {
-  .vda-jg.vda-ck { margin: 0; padding: 0 16px 32px; }
-  .vda-jg.vda-ck > * { margin-left: 0; margin-right: 0; }
-  .vda-jg.vda-ck > .vda-jg-head { margin: 0 -16px; }
-}
-`;
-
-const Thumb = ({ s }) => (
-  <span style={{ width: 48, height: 48, borderRadius: 8, overflow: "hidden", flexShrink: 0 }}>
-    <span style={{ display: "block", width: 86, height: 48, marginLeft: -19 }}><StadiumPhoto stadium={{ name: s.name, city: s.city, photo: null, lookup: true }} alt="" iconSize={20} /></span>
-  </span>
-);
 const where = (s) => [s.city, countryPt(s.country)].filter(Boolean).join(", ");
-
-function Tela({ title, onClose, onNavigate, onLogout, children }) {
-  return (
-    <SocialShell active="central" wide onNavigate={onNavigate} onLogout={onLogout}>
-      <style>{CSS}</style>
-      <JogosPage className="vda-ck">
-        <div className="vda-jg-head vda-jg-sub">
-          <h1>{title}</h1>
-          <button type="button" aria-label="Fechar" className="vda-jg-back" onClick={onClose} style={{ marginTop: 0 }}><X size={24} aria-hidden="true" /></button>
-        </div>
-        {children}
-      </JogosPage>
-    </SocialShell>
-  );
-}
 
 /** O que o check-in rendeu e quanto falta para a próxima categoria. Só com o jogo já no Passaporte. */
 function Rendeu({ gameId }) {

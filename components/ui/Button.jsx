@@ -1,11 +1,12 @@
 "use client";
-import { BG_ALT, BODY, BRAND_DARK, FONT_DISPLAY, GREEN, GREEN_BUTTON, GREEN_BUTTON2, GREEN_SOFT, GREEN_SOFT_BORDER, RADIUS, SLATE } from "../../lib/tokens";
+import { BG_ALT, BODY, BRAND_DARK, FEEDBACK_ERROR, FONT_DISPLAY, GREEN, GREEN_BUTTON, GREEN_BUTTON2, GREEN_SOFT, GREEN_SOFT_BORDER, RADIUS, SLATE } from "../../lib/tokens";
 
 const VARIANTS = {
   primary: { background: GREEN_BUTTON, color: BRAND_DARK, border: "none" },
   primaryDark: { background: GREEN, color: "#fff", border: "none" },
   secondary: { background: GREEN_SOFT, color: GREEN, border: `1px solid ${GREEN_SOFT_BORDER}` },
   secondaryMuted: { background: BG_ALT, color: BODY, border: "none" },
+  danger: { background: FEEDBACK_ERROR, color: "#fff", border: "none" },
   outline: { background: "#fff", color: GREEN, border: `1.5px solid ${GREEN_BUTTON2}` },
 };
 
