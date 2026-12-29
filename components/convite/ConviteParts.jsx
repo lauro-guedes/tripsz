@@ -13,7 +13,7 @@ export const FALLBACK_PHOTO = "/foto-estadio.jpg";
 const BADGES = { valid: { bg: GREEN_TINT, color: GREEN_DARK, label: "Esse jogo já está te esperando" }, expired: { bg: SLATE_BG, color: MUTED, label: "Convite expirado" }, used: { bg: SLATE_BG, color: MUTED, label: "Convite já resgatado" } };
 
 /** O jogo do convite: foto, situação, competição, placar, estádio. */
-export function GameCard({ game, inviterName, state, photo, isMobile }) {
+export function GameCard({ game, inviterName, state, photo }) {
   const [broken, setBroken] = useState(false);
   const badge = BADGES[state] || BADGES.valid;
   const hasScore = game.home_score != null && game.away_score != null;
@@ -22,7 +22,7 @@ export function GameCard({ game, inviterName, state, photo, isMobile }) {
   const label = [game.competition, formatShortDate(game.match_date)].filter(Boolean).join(" · ");
   return (
     <div style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, overflow: "hidden", width: "100%" }}>
-      <div style={{ height: isMobile ? 190 : 230, background: SLATE_BG }}>
+      <div style={{ height: 230, background: SLATE_BG }}>
         <img src={broken || !photo ? FALLBACK_PHOTO : photo} alt="" onError={() => setBroken(true)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
       </div>
       <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 12 }}>
@@ -30,7 +30,7 @@ export function GameCard({ game, inviterName, state, photo, isMobile }) {
           <p style={text(10, badge.color, { fontFamily: FONT_MONO, fontWeight: 700, lineHeight: "normal" })}>{badge.label}</p>
         </div>
         {label && <p style={text(10, MUTED, { fontFamily: FONT_MONO, lineHeight: 1.4, textTransform: "uppercase" })}>{label}</p>}
-        <p style={text(isMobile ? 22 : 24, TEXT, { fontWeight: 700 })}>{title}</p>
+        <p style={text(24, TEXT, { fontWeight: 700 })}>{title}</p>
         {place && (
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
             <Icon name="mapPin" size={16} color={MUTED} />
