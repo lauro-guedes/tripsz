@@ -1,10 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
 import { text } from "../convite/ConviteUi";
 import { timeAgo } from "../../lib/social";
-import { getSocialNotifications, markSocialNotificationsSeen } from "../../lib/socialClient";
 import { BORDER, FONT_DISPLAY, GREEN, MUTED, TEXT } from "../../lib/tokens";
 import { Avatar } from "./ui";
+import { useAtividade } from "./useAtividade";
 
 const LINE = {
   follow: () => "começou a seguir você.",
@@ -15,20 +14,7 @@ const LINE = {
 
 /** O que aconteceu com você na rede social: seguidores, pedidos, curtidas e comentários. Ao abrir, zera a bolinha do sino. */
 export function AtividadeSocial({ onNavigate }) {
-  const [state, setState] = useState({ status: "loading", items: [] });
-  useEffect(() => {
-    let alive = true;
-    getSocialNotifications().then(async (r) => {
-      if (!alive) return;
-      if (!r.ok) return setState({ status: "error", items: [] });
-      setState({ status: "ready", items: r.items });
-      if (r.unread > 0) {
-        await markSocialNotificationsSeen();
-        window.dispatchEvent(new Event("tripsz:notifs")); // o sino atualiza o contador
-      }
-    });
-    return () => { alive = false; };
-  }, []);
+  const state = useAtividade();
 
   const open = (n) => {
     if (n.type === "follow_request") return onNavigate("amigos");

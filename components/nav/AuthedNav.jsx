@@ -19,10 +19,10 @@ export function AuthedNav({ active, userName, userAvatar, onNavigate, onLogout }
   const [notifCount, setNotifCount] = useState(0);
   useEffect(() => {
     let alive = true;
-    const load = () => Promise.all([fetchCompanionRequests(), isNativeApp() ? getSocialNotifications() : null]).then(([c, soc]) => {
+    const load = () => Promise.all([fetchCompanionRequests(), getSocialNotifications()]).then(([c, soc]) => {
       if (!alive) return;
       const marks = c && c.ok ? (c.requests || []).length : 0;
-      const social = soc && soc.ok ? soc.unread || 0 : 0; // só no app: curtidas, comentários e seguidores novos
+      const social = soc && soc.ok ? soc.unread || 0 : 0; // curtidas, comentários e seguidores novos
       setNotifCount(marks + social);
     }).catch(() => {});
     load();
