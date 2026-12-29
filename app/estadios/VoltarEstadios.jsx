@@ -4,7 +4,7 @@ import { BORDER, FONT_DISPLAY, GREEN_DARK } from "../../lib/tokens";
 
 const CSS = `
 .vda-back a { display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: fit-content; min-height: 44px; padding: 12px 0; color: ${GREEN_DARK}; font: 700 14px/20px ${FONT_DISPLAY}; text-decoration: none; }
-.vda-back a:focus-visible { outline: 2px solid ${GREEN_DARK}; outline-offset: 2px; }
+.vda-back a:focus-visible { position: relative; z-index: 21; outline: 2px solid ${GREEN_DARK}; outline-offset: 2px; }
 .vda-back-in { max-width: 1440px; box-sizing: border-box; margin: 0 auto; padding: 0 100px; }
 @media (max-width: 1100px) { .vda-back-in { padding: 0 40px; } }
 @media (max-width: 768px) { .vda-back-in { padding: 0 16px; } }
