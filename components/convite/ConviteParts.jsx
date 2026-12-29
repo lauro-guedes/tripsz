@@ -2,41 +2,13 @@
 import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { formatShortDate } from "../../lib/gameDetailsCore";
-import { navigate } from "../../lib/navigate";
 import { teamLabel } from "../../lib/textUtils";
-import { BG, BORDER, FONT_MONO, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { BODY, BORDER, FONT_MONO, GREEN, GREEN_DARK, GREEN_SOFT, MUTED, TEXT } from "../../lib/tokens";
 import { Icon } from "../ui/Icon";
-import { Wordmark } from "../ui/Wordmark";
+import { Seal } from "../ui/Seal";
 import { GREEN_TINT, SLATE_BG, text } from "./ConviteUi";
 
 export const FALLBACK_PHOTO = "/foto-estadio.jpg";
-
-/** Página inteira: topo com a logo e "Entrar", e o conteúdo com o respiro do design. */
-export function Shell({ isMobile, onLogin, children }) {
-  return (
-    <div style={{ background: BG, minHeight: "100vh", width: "100%" }}>
-      <div style={{ background: "#fff", borderBottom: `1px solid ${BORDER}`, height: isMobile ? 64 : 80, padding: isMobile ? "0 20px" : "0 48px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <Wordmark height={isMobile ? 28 : 32} onClick={() => navigate("/")} />
-        {onLogin && (
-          <p role="button" onClick={onLogin} style={text(13, GREEN_DARK, { fontWeight: 600, cursor: "pointer" })}>
-            Entrar
-          </p>
-        )}
-      </div>
-      <div style={{ padding: isMobile ? "24px 20px 40px" : "40px 140px 56px", display: "flex", flexDirection: "column", gap: 24, boxSizing: "border-box" }}>{children}</div>
-    </div>
-  );
-}
-
-export function PageHeading({ label, title, subtitle, isMobile }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <p style={text(10, MUTED, { fontFamily: FONT_MONO, lineHeight: 1.4, textTransform: "uppercase" })}>{label}</p>
-      <h1 style={text(isMobile ? 26 : 32, TEXT, { fontWeight: 700, lineHeight: 1.3 })}>{title}</h1>
-      {subtitle && <p style={text(14)}>{subtitle}</p>}
-    </div>
-  );
-}
 
 const BADGES = { valid: { bg: GREEN_TINT, color: GREEN_DARK, label: "Esse jogo já está te esperando" }, expired: { bg: SLATE_BG, color: MUTED, label: "Convite expirado" }, used: { bg: SLATE_BG, color: MUTED, label: "Convite já resgatado" } };
 
@@ -71,21 +43,50 @@ export function GameCard({ game, inviterName, state, photo, isMobile }) {
   );
 }
 
-/** "Enviado por Lauro · @lauro.g" */
+/** Quem convidou: foto (ou inicial), nome e nível. */
 export function InviterRow({ inviter }) {
+  const [broken, setBroken] = useState(false);
+  const circle = { width: 64, height: 64, borderRadius: 999, flexShrink: 0 };
   return (
-    <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-      <div style={{ background: GREEN_TINT, border: "2px solid #fff", width: 40, height: 40, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-        <p style={text(13, GREEN_DARK, { fontWeight: 700, lineHeight: "normal" })}>{(inviter.firstName || "?").charAt(0).toUpperCase()}</p>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-        <p style={text(13, TEXT, { fontWeight: 700 })}>
-          Enviado por {inviter.firstName}
-          {inviter.username && <span style={{ color: MUTED, fontWeight: 500 }}> · @{inviter.username}</span>}
-        </p>
-        <p style={text(12)}>A mesma partida. Um Passaporte para cada torcedor.</p>
+    <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+      {inviter.avatarUrl && !broken
+        ? <img src={inviter.avatarUrl} alt="" onError={() => setBroken(true)} style={{ ...circle, objectFit: "cover" }} />
+        : <div aria-hidden="true" style={{ ...circle, ...text(24, "#fff", { fontWeight: 800, lineHeight: 1 }), background: GREEN, display: "flex", alignItems: "center", justifyContent: "center" }}>{(inviter.firstName || "?").charAt(0).toUpperCase()}</div>}
+      <div style={{ minWidth: 0 }}>
+        <p style={text(18, TEXT, { fontWeight: 700, lineHeight: 1.3 })}>{inviter.firstName}{inviter.username && <span style={{ color: MUTED, fontWeight: 400, fontSize: 14 }}> @{inviter.username}</span>}</p>
+        {inviter.level && <p style={text(12, GREEN, { fontFamily: FONT_MONO, fontWeight: 700, textTransform: "uppercase" })}>Nível {inviter.level.number} · {inviter.level.name}</p>}
       </div>
     </div>
+  );
+}
+
+/** Faixa de abertura do convite, com o selo de boas-vindas ao lado. */
+export function InviteHero({ inviter, title, subtitle, actions, seal }) {
+  return (
+    <section style={{ background: GREEN_SOFT }}>
+      <style>{`
+        .vda-inv-hero { display: flex; gap: 64px; align-items: center; justify-content: space-between; padding-top: 80px; padding-bottom: 80px; }
+        .vda-inv-title { font-size: 52px; }
+        .vda-inv-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .vda-inv-seal { width: 356px; padding: 40px 24px; }
+        @media (max-width: 1100px) { .vda-inv-hero { gap: 40px; padding-top: 56px; padding-bottom: 56px; } .vda-inv-title { font-size: 40px; } .vda-inv-seal { width: 280px; } }
+        @media (max-width: 768px) { .vda-inv-hero { flex-direction: column; align-items: stretch; gap: 28px; padding-top: 32px; padding-bottom: 40px; } .vda-inv-title { font-size: 32px; } .vda-inv-actions { flex-direction: column; } .vda-inv-seal { width: auto; padding: 28px 24px; } }
+      `}</style>
+      <div className="vda-wrap vda-inv-hero">
+        <div style={{ flex: 1, minWidth: 0, maxWidth: 840, display: "flex", flexDirection: "column", gap: 20 }}>
+          {inviter && <InviterRow inviter={inviter} />}
+          <h1 className="vda-inv-title" style={text(undefined, TEXT, { fontWeight: 800, lineHeight: 1.12, letterSpacing: "-0.02em" })}>{title}</h1>
+          <p style={text(18, BODY, { lineHeight: 1.55 })}>{subtitle}</p>
+          {actions && <div className="vda-inv-actions">{actions}</div>}
+        </div>
+        {seal && (
+          <div className="vda-inv-seal" style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 24, boxSizing: "border-box", flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
+            <Seal tone="green" label="Boas-vindas" size={200} />
+            <p style={text(18, TEXT, { fontWeight: 700 })}>Carimbo de boas-vindas</p>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 

@@ -1,11 +1,11 @@
 "use client";
 import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
-import { BORDER, FONT_DISPLAY, FONT_MONO, GREEN_BUTTON, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, FONT_DISPLAY, FONT_MONO, GREEN_BUTTON, GREEN_DARK, GREEN_SOFT, MUTED, TEXT } from "../../lib/tokens";
 import { Icon } from "../ui/Icon";
 import { Spinner } from "../ui/Spinner";
 
-export const GREEN_TINT = "#e8faef";
+export const GREEN_TINT = GREEN_SOFT;
 export const AMBER_BG = "#fffbeb";
 export const SLATE_BG = "#f1f5f9";
 
