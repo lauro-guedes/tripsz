@@ -4,7 +4,11 @@ import { useEffect, useState } from "react";
 import { Message, SecondaryBtn, text } from "../convite/ConviteUi";
 import { saveMyProfile } from "../../lib/socialClient";
 import TeamBadge from "../TeamBadge";
-import { BORDER, FONT_DISPLAY, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { countryPt } from "../../lib/countryPt";
+import { isNativeApp } from "../../lib/nativeApp";
+import { teamLabel } from "../../lib/textUtils";
+import { BORDER, FEEDBACK_ERROR_TEXT, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { Opcao } from "./Opcao";
 import { Sheet } from "./ui";
 
 /** Escolha do Clube do coração: busca o time (API-Football), toca e pronto. Com um clube já escolhido, dá pra trocar ou remover. */
@@ -39,6 +43,32 @@ export function ClubePicker({ current, onClose, onSaved }) {
     if (!r.ok) return setMsg({ type: "error", text: r.message || "Não foi possível salvar agora." });
     onSaved();
   };
+
+  if (!isNativeApp()) {
+    const ready = q.trim().length >= 3;
+    return (
+      <Sheet title="Clube do coração" onClose={onClose}>
+        <p style={text(14, MUTED, { lineHeight: 1.5 })}>O escudo do seu time aparece no perfil, ao lado da foto.</p>
+        {current && (
+          <div style={{ display: "flex", alignItems: "center", gap: 12, background: "#fff", border: `1px solid ${GREEN}`, borderRadius: 12, padding: "12px 16px" }}>
+            <TeamBadge name={current.name} url={current.logo} size={40} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, lineHeight: 1.4, color: GREEN, margin: 0 }}>SEU CLUBE</p>
+              <p style={text(16, TEXT, { fontWeight: 700 })}>{current.name}</p>
+            </div>
+            <button type="button" disabled={busy} onClick={() => save(null)} style={{ minHeight: 44, padding: "0 4px", border: "none", background: "none", cursor: "pointer", fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 13, color: FEEDBACK_ERROR_TEXT }}>Remover</button>
+          </div>
+        )}
+        <div style={{ position: "relative" }}>
+          <Search size={20} color={MUTED} aria-hidden="true" style={{ position: "absolute", left: 14, top: 14 }} />
+          <input type="search" aria-label="Buscar clube" value={q} onChange={(e) => setQ(e.target.value.slice(0, 60))} placeholder="Buscar clube. Ex.: Palmeiras" autoComplete="off" style={{ width: "100%", height: 48, boxSizing: "border-box", border: `1px solid ${BORDER}`, borderRadius: 8, padding: "0 14px 0 44px", fontSize: 16, fontFamily: FONT_DISPLAY, color: TEXT, background: "#fff" }} />
+        </div>
+        <Message msg={msg} />
+        <p role="status" style={text(13, MUTED)}>{!ready ? "Digite pelo menos 3 letras." : searching ? "Buscando..." : results.length === 0 ? "Nenhum clube encontrado." : `${results.length} ${results.length === 1 ? "clube encontrado" : "clubes encontrados"}`}</p>
+        {ready && !searching && results.map((t) => <Opcao key={`${t.name}-${t.country}`} icon={<TeamBadge name={t.name} url={t.logo} size={36} />} title={teamLabel(t.name)} sub={countryPt(t.country)} onClick={() => save({ name: t.name, logo: t.logo })} />)}
+      </Sheet>
+    );
+  }
 
   return (
     <Sheet title="Clube do coração" onClose={onClose}>
