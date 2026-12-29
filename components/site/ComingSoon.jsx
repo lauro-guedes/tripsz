@@ -4,7 +4,19 @@ import { BRAND_DARK, BRAND_LIME, FONT_DISPLAY, FONT_MONO, MUTED, RADIUS } from "
 /* O app ainda não está nas lojas: tudo aqui aparece como no layout, mas não é clicável e avisa "Em breve".
    Quando houver links, troque o <span> por <a href>. */
 
-export function DownloadButton({ label = "Baixar o app", small, fullWidth }) {
+/** `look`: tamanhos da landing ("nav" e "hero"), em caixa normal e com o aviso claro, para fundo escuro. */
+const LANDING_LOOKS = { nav: { minHeight: 44, padding: "0 22px", borderRadius: 12, fontSize: 15 }, hero: { minHeight: 58, padding: "0 30px", borderRadius: 16, fontSize: 17 } };
+
+export function DownloadButton({ label = "Baixar o app", small, fullWidth, look }) {
+  if (look) {
+    const { fontSize, ...box } = LANDING_LOOKS[look];
+    return (
+      <span className="vda-download" style={{ position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", width: fullWidth ? "100%" : undefined, background: BRAND_LIME, cursor: "default", ...box }}>
+        <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize, lineHeight: 1.2, color: BRAND_DARK, whiteSpace: "nowrap" }}>{label}</span>
+        <span style={{ position: "absolute", top: -9, right: 10, background: "#fff", color: BRAND_DARK, borderRadius: RADIUS.full, padding: "3px 7px", fontFamily: FONT_MONO, fontWeight: 700, fontSize: 9, lineHeight: 1.2, textTransform: "uppercase", whiteSpace: "nowrap" }}>Em breve</span>
+      </span>
+    );
+  }
   return (
     <span className="vda-download" style={{ position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", minHeight: small ? 36 : 45, width: fullWidth ? "100%" : undefined, padding: small ? "10px 20px" : "14px 24px", borderRadius: RADIUS.md, background: BRAND_LIME, cursor: "default" }}>
       <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: small ? 13 : 14, lineHeight: 1.2, color: BRAND_DARK, textTransform: "uppercase", whiteSpace: "nowrap" }}>{label}</span>
@@ -28,14 +40,14 @@ function StoreBadge({ paths, top, topSize, name }) {
   );
 }
 
-export function StoreBadges({ center }) {
+export function StoreBadges({ center, noteColor = MUTED }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: center ? "center" : "flex-start", maxWidth: "100%" }}>
       <div style={{ display: "flex", gap: 10, maxWidth: "100%" }}>
         <StoreBadge paths={[[APPLE, "#fff"]]} top="Baixar na" topSize={9} name="App Store" />
         <StoreBadge paths={PLAY} top="DISPONÍVEL NO" topSize={8} name="Google Play" />
       </div>
-      <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: MUTED, textTransform: "uppercase", margin: 0 }}>Em breve nas lojas</p>
+      <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: noteColor, textTransform: "uppercase", margin: 0 }}>Em breve nas lojas</p>
     </div>
   );
 }

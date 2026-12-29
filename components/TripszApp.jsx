@@ -530,6 +530,11 @@ export default function App() {
             setPostLoginTarget(ACCOUNT_HOME);
             setScreen("entrar");
           }}
+          onCreateAccount={async () => {
+            const { data } = await supabaseBrowser().auth.getSession();
+            if (!data.session) setPostLoginTarget(ACCOUNT_HOME);
+            setScreen(data.session ? ACCOUNT_HOME : "criarconta");
+          }}
         />
       )}
       {screen === "entrar" && (

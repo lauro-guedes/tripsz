@@ -1,97 +1,79 @@
 "use client";
-import { Lock } from "lucide-react";
-import { DEMO_PASSPORT, DEMO_STAMPS, DEMO_TOTALS } from "../../lib/landingContent";
-import { BRAND_DARK, BRAND_LIME, FONT_DISPLAY, FONT_MONO, GREEN, MUTED, PALETTE_GREEN, TEXT } from "../../lib/tokens";
-import { Icon } from "../ui/Icon";
-import { Seal } from "../ui/Seal";
-import { Stamp } from "../ui/Stamp";
+import { Lock, Trophy } from "lucide-react";
+import { DEMO_PASSPORT, DEMO_STAMPS, PASSPORT_POINTS } from "../../lib/landingContent";
+import { BRAND_DARK, BRAND_LIME, GREEN, MUTED, SAGE, SAGE_BORDER, SAGE_LINE } from "../../lib/tokens";
+import { Icon, iconStroke } from "../ui/Icon";
+import { CheckList, Cta, Heading, Section, mono, teko, ui } from "./LandingUi";
 
-const u = (n) => `calc(${n} * var(--u))`; // tudo na colagem é múltiplo de --u, para encolher por igual
-const mono = (size, color) => ({ fontFamily: FONT_MONO, fontWeight: 700, fontSize: u(size), color, textTransform: "uppercase", margin: 0, whiteSpace: "nowrap" });
-const inter = (size, color, weight = 400) => ({ fontFamily: FONT_DISPLAY, fontWeight: weight, fontSize: u(size), lineHeight: 1.2, color, margin: 0, whiteSpace: "nowrap" });
-const circle = (size, extra) => ({ width: u(size), height: u(size), borderRadius: "50%", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...extra });
-// O ícone acompanha --u por meio do svg em 100%.
-const fit = (size) => ({ width: u(size), height: u(size), display: "block" });
-
-function StadiumMark({ size, color }) {
-  return <span className="vda-fit" style={fit(size)}><Icon name="stadium" size={24} color={color} style={{ width: "100%", height: "100%" }} /></span>;
-}
-
-function DemoPassport({ style }) {
+function DemoPassport({ mobile }) {
   const d = DEMO_PASSPORT;
+  const level = <span style={{ ...mono(11, BRAND_LIME, "0.06em"), border: `1px solid ${BRAND_LIME}`, background: "rgba(83,231,80,0.14)", borderRadius: 999, padding: "8px 13px", whiteSpace: "nowrap" }}>{d.level}</span>;
   return (
-    <div style={{ position: "absolute", width: u(358), height: u(262), boxSizing: "border-box", borderRadius: u(16), background: BRAND_DARK, padding: `${u(18)} ${u(18)} ${u(14)}`, display: "flex", flexDirection: "column", justifyContent: "space-between", ...style }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div>
-          <p style={mono(11, BRAND_LIME)}>Passaporte de Estádios</p>
-          <p style={inter(12, PALETTE_GREEN[200])}>Documento oficial do torcedor</p>
+    <div style={{ background: BRAND_DARK, borderRadius: 24, padding: mobile ? 24 : 36, display: "flex", flexDirection: "column", gap: mobile ? 20 : 24, alignItems: "flex-start" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "4px 12px", width: "100%", paddingBottom: mobile ? 20 : 24, borderBottom: "1px solid rgba(255,255,255,0.15)", boxSizing: "border-box" }}>
+        <p style={mono(mobile ? 11 : 12, BRAND_LIME)}>Passaporte de Estádios</p>
+        <p style={mono(mobile ? 9 : 10, "rgba(255,255,255,0.7)")}>{mobile ? "Doc. do torcedor" : "Documento do torcedor"}</p>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16, width: "100%" }}>
+        <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+          <span style={{ ...ui(22, BRAND_DARK, 800, 1), width: 60, height: 60, borderRadius: 32, background: BRAND_LIME, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{d.initials}</span>
+          <div>
+            <p style={ui(mobile ? 20 : 24, "#fff", 700, 1.25)}>{d.name}</p>
+            <p style={ui(14, "rgba(255,255,255,0.7)", 400, 1.3)}>@{d.username}</p>
+          </div>
         </div>
-        <div style={circle(38, { background: BRAND_LIME })}><StadiumMark size={22} color={BRAND_DARK} /></div>
+        {level}
       </div>
-      <div style={{ display: "flex", gap: u(12), alignItems: "center" }}>
-        <div style={circle(44, { background: GREEN })}><span style={inter(16, "#fff", 800)}>{d.initials}</span></div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={inter(16, "#fff", 600)}>{d.name}</p>
-          <p style={inter(12, PALETTE_GREEN[200])}>@{d.username}</p>
-        </div>
-        <span style={{ ...inter(11, BRAND_LIME, 700), background: PALETTE_GREEN[800], borderRadius: 999, padding: `${u(4)} ${u(10)}` }}>{d.level}</span>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", width: "100%" }}>
+        {d.numbers.map(([n, label]) => <div key={label}><p style={teko(mobile ? 64 : 84, BRAND_LIME)}>{n}</p><p style={mono(mobile ? 10 : 11, "rgba(255,255,255,0.75)")}>{label}</p></div>)}
       </div>
-      <div style={{ display: "flex", gap: u(28) }}>
-        {d.numbers.map(([n, label]) => <div key={label}><p style={inter(20, "#fff", 700)}>{n}</p><p style={inter(12, PALETTE_GREEN[200])}>{label}</p></div>)}
-      </div>
-      <div style={{ display: "flex", gap: u(10) }}>
-        {[0, 1, 2, 3, 4, 5].map((i) => i < 3
-          ? <div key={i} style={circle(38, { background: PALETTE_GREEN[800], border: `${u(1.5)} solid ${BRAND_LIME}` })}><StadiumMark size={18} color={BRAND_LIME} /></div>
-          : <div key={i} style={circle(38, { border: `${u(1.5)} dashed ${BRAND_LIME}`, opacity: 0.45 })}><Lock color={BRAND_LIME} style={fit(18)} /></div>)}
-      </div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <p style={mono(11, PALETTE_GREEN[200])}>{d.footer}</p>
-        <span style={{ ...mono(11, BRAND_DARK), background: BRAND_LIME, borderRadius: 999, padding: `${u(3)} ${u(8)}` }}>Ativo</span>
-      </div>
+      <span style={{ ...ui(14, BRAND_DARK, 700, 1.2), display: "inline-flex", gap: 8, alignItems: "center", background: BRAND_LIME, borderRadius: 999, padding: "10px 16px" }}><Trophy size={16} color={BRAND_DARK} strokeWidth={iconStroke(16)} />Estádio novo! +100 XP</span>
     </div>
   );
 }
 
-/** Colagem do passaporte (decorativa, com dados fictícios): cartão de trás, passaporte, selo e pílula. */
-export function PassportCollage({ bp }) {
-  const mobile = bp === "mobile";
-  const unit = mobile ? "min(1px, calc((100vw - 32px) / 358))" : bp === "tablet" ? "1.25px" : "min(1.25px, calc((100vw - 160px) / 1024))";
-  const p = mobile
-    ? { h: 345, back: [112, 31, 250, 260], card: [0, 60], seal: [272, 8, 88], pill: [150, 300, 0, 12] }
-    : { h: 448, back: [158, 42, 288, 336], card: [6, 92], seal: [330, 5, 115], pill: [286, 400, 3, 12] };
+function DemoMural({ mobile }) {
   return (
-    <div role="img" aria-label="Exemplo de Passaporte de Estádios, com nível, números, carimbos e selo dourado" style={{ "--u": unit, position: "relative", width: u(mobile ? 358 : 448), height: u(p.h), flexShrink: 0 }}>
-      <style>{".vda-fit svg { width: 100%; height: 100%; }"}</style>
-      <div aria-hidden="true">
-        <div style={{ position: "absolute", left: u(p.back[0]), top: u(p.back[1]), width: u(p.back[2]), height: u(p.back[3]), borderRadius: u(20), background: PALETTE_GREEN[400], transform: "rotate(-8deg)" }} />
-        <DemoPassport style={{ left: u(p.card[0]), top: u(p.card[1]), transform: "rotate(4deg)" }} />
-        <Seal tone="gold" label="Nível ouro" size={160} style={{ position: "absolute", left: u(p.seal[0]), top: u(p.seal[1]), width: u(p.seal[2]), height: "auto", transform: "rotate(-10deg)" }} />
-        <div style={{ position: "absolute", left: u(p.pill[0]), top: u(p.pill[1]), background: PALETTE_GREEN[400], borderRadius: 999, padding: `${u(8)} ${u(14)} ${u(8)} ${u(12)}`, display: "flex", gap: u(6), alignItems: "center", transform: `rotate(${p.pill[2]}deg)` }}>
-          <StadiumMark size={16} color={BRAND_DARK} />
-          <span style={inter(p.pill[3], BRAND_DARK, 700)}>Estádio novo! +100 XP</span>
-        </div>
+    <div style={{ background: "#fff", border: `1px solid ${SAGE_BORDER}`, borderRadius: 24, padding: mobile ? 20 : 28, display: "flex", flexDirection: "column", gap: mobile ? 16 : 20 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+        <p style={mono(mobile ? 11 : 12, BRAND_DARK)}>Seu mural de carimbos</p>
+        <p style={mono(11, MUTED)}>{DEMO_STAMPS.filter((s) => s.visited).length} de {DEMO_STAMPS.length}</p>
       </div>
-    </div>
-  );
-}
-
-export function StampMural({ bp }) {
-  const mobile = bp === "mobile";
-  return (
-    <div style={{ flex: 1, minWidth: 0, width: "100%", display: "flex", flexDirection: "column", gap: 20 }}>
-      <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 12, color: GREEN, textTransform: "uppercase", margin: 0 }}>Seu mural de carimbos</p>
-      {!mobile && <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 28, lineHeight: "34px", color: TEXT, margin: 0 }}>Cada estádio visitado vira um carimbo para guardar e mostrar.</h3>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: mobile ? 8 : 12 }}>
-        {DEMO_STAMPS.map((s) => <Stamp key={s.name} name={mobile ? s.short : s.name} date={s.date} state={s.date ? "visited" : "open"} card={!mobile} compact={mobile} />)}
-      </div>
-      <div style={{ display: "flex", gap: mobile ? 28 : 24, flexWrap: "wrap" }}>
-        {DEMO_TOTALS.map(([n, label]) => (
-          <div key={label}>
-            <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 32, lineHeight: 1.2, color: GREEN, margin: 0 }}>{n}</p>
-            <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: MUTED, textTransform: "uppercase", margin: 0 }}>{label}</p>
+        {DEMO_STAMPS.map((s) => (
+          <div key={s.name} style={{ boxSizing: "border-box", minWidth: 0, display: "flex", flexDirection: "column", gap: 8, alignItems: "center", textAlign: "center", borderRadius: 14, padding: mobile ? "12px 2px" : "16px 6px", background: s.visited ? "#eaf6e6" : SAGE, border: `1px ${s.visited ? "solid #eaf6e6" : `dashed ${SAGE_LINE}`}` }}>
+            <span style={{ width: mobile ? 38 : 48, height: mobile ? 38 : 48, borderRadius: 24, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", background: s.visited ? "#fff" : "#e6ebe3", border: s.visited ? `2px solid ${GREEN}` : "none" }}>
+              {s.visited ? <Icon name="stadium" size={mobile ? 20 : 24} color={BRAND_DARK} /> : <Lock size={mobile ? 18 : 22} color={MUTED} strokeWidth={iconStroke(22)} />}
+            </span>
+            <p style={{ ...ui(mobile ? 10 : 12, s.visited ? BRAND_DARK : MUTED, 700, 1.2), maxWidth: "100%" }}>{mobile ? s.short || s.name : s.name}</p>
+            {!mobile && <p style={mono(9, s.visited ? GREEN : MUTED, "0.06em")}>{s.country}</p>}
           </div>
         ))}
       </div>
     </div>
+  );
+}
+
+export function PassportSection({ bp, onKnow }) {
+  const mobile = bp === "mobile";
+  const desktop = bp === "desktop";
+  const more = <Cta look="dark" full={mobile} onClick={onKnow}>Conhecer o Passaporte</Cta>;
+  const note = <p style={mono(10, MUTED)}>Exemplo ilustrativo</p>;
+  return (
+    <Section id="passaporte" bp={bp} background={SAGE}>
+      <div style={{ display: "flex", flexDirection: desktop ? "row" : "column", gap: desktop ? "clamp(40px, 5.5vw, 80px)" : 32, alignItems: desktop ? "flex-start" : "stretch" }}>
+        <div style={{ flex: desktop ? "1 1 440px" : undefined, minWidth: 0, display: "flex", flexDirection: "column", gap: 24, alignItems: "flex-start" }}>
+          <Heading bp={bp} tag="O Passaporte" title="Seu passaporte de" accent="estádios." size={76} />
+          <p style={ui(mobile ? 16 : 17, "#55647a")}>Cada estádio que você visita vira um carimbo. Seu nível, seus jogos e seus países ficam em um documento só, feito para mostrar.</p>
+          {!mobile && <><CheckList items={PASSPORT_POINTS} />{more}{note}</>}
+        </div>
+        <div style={{ flex: desktop ? "1 1 600px" : undefined, minWidth: 0, display: "flex", flexDirection: "column", gap: 20 }}>
+          <div role="img" aria-label="Exemplo de Passaporte de Estádios: nível 3, 8 estádios, 12 jogos e 2 países, com 5 de 8 carimbos no mural">
+            <div aria-hidden="true" style={{ display: "flex", flexDirection: "column", gap: 20 }}><DemoPassport mobile={mobile} /><DemoMural mobile={mobile} /></div>
+          </div>
+          {mobile && <>{more}{note}</>}
+        </div>
+      </div>
+    </Section>
   );
 }
