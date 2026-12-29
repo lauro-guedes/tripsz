@@ -36,5 +36,8 @@ summary:focus-visible,
 .site-dark a:focus-visible,
 .site-dark button:focus-visible { outline-color: #53E750; }
 
+/* Campos com moldura própria: o foco aparece na moldura. */
+html:not(.is-native) .vda-campo:focus-within { outline: 2px solid #168026; outline-offset: -1px; }
+
 /* Texto só para leitores de tela. */
 .vda-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

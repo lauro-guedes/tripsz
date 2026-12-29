@@ -32,7 +32,7 @@ export function Field({ label, value, onChange, type = "text", autoComplete, pla
   return (
     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <span style={text(10, MUTED, { fontFamily: FONT_MONO, lineHeight: 1.4, textTransform: "uppercase" })}>{label}</span>
-      <span style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, minHeight: 48, padding: "0 14px", display: "flex", alignItems: "center", gap: 10, boxSizing: "border-box" }}>
+      <span className="vda-campo" style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, minHeight: 48, padding: "0 14px", display: "flex", alignItems: "center", gap: 10, boxSizing: "border-box" }}>
         <input value={value} onChange={(e) => onChange(e.target.value)} type={isPass && show ? "text" : type} autoComplete={autoComplete} placeholder={placeholder} style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", fontFamily: FONT_DISPLAY, fontSize: 14, color: TEXT, padding: "12px 0" }} />
         {isPass && (
           <span role="button" aria-label={show ? "Esconder senha" : "Mostrar senha"} onClick={() => setShow((s) => !s)} style={{ cursor: "pointer", display: "flex" }}>

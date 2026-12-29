@@ -53,8 +53,8 @@ const CSS = `
 export const JogosStyles = () => <style>{CSS}</style>;
 
 /** Conteúdo das telas de jogos, com os estilos em comum. */
-export function JogosPage({ children }) {
-  return <div className="vda-jg"><style>{CSS}</style>{children}</div>;
+export function JogosPage({ className = "", children }) {
+  return <div className={`vda-jg ${className}`}><style>{CSS}</style>{children}</div>;
 }
 
 /** Título de uma tela dentro de Meus jogos, com o caminho de volta. No celular vira a barra de cima. */
