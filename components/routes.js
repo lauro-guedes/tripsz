@@ -5,7 +5,10 @@
 // deixa visível em que momento da jornada a pessoa está.
 export const SCREEN_TO_PATH = {
   landing: "/",
+  entrar: "/entrar",
   criarconta: "/criar-conta",
+  esqueci: "/esqueci-senha",
+  verifique: "/verifique-email",
   assinar: "/assinar",
   account: "/comecar",
   destino: "/roteiro/destino",
@@ -41,6 +44,9 @@ export const SCREEN_TO_PATH = {
   assinatura: "/conta/assinatura",
   ranking: "/conta/ranking",
 };
+
+/** Telas de acesso: quem já tem sessão não fica nelas. */
+export const AUTH_SCREENS = new Set(["entrar", "criarconta", "esqueci", "verifique"]);
 
 export const PATH_TO_SCREEN = Object.fromEntries(Object.entries(SCREEN_TO_PATH).map(([k, v]) => [v, k]));
 

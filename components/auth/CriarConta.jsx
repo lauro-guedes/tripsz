@@ -1,40 +1,31 @@
 "use client";
-import { NomeUsuarioFields } from "./NomeUsuarioFields";
-import { signInWithGoogle } from "@/lib/nativeApp";
-import { supabaseBrowser } from "../../lib/supabase";
-import { BG, BODY, BORDER, FONT_BODY, FONT_DISPLAY, GREEN, GREEN_BUTTON, MUTED, TEXT } from "../../lib/tokens";
-import { Icon } from "../ui/Icon";
-import { Spinner } from "../ui/Spinner";
-import { useGoogleLoading } from "./useGoogleLoading";
-import { Wordmark } from "../ui/Wordmark";
-import { useIsMobile } from "../ui/useIsMobile";
-import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import { signInWithGoogle } from "@/lib/nativeApp";
+import { EMAIL_RE, authMessage, isRepeatedSignup, passwordOk } from "../../lib/authMessages";
+import { supabaseBrowser } from "../../lib/supabase";
+import { MUTED } from "../../lib/tokens";
+import { Button } from "../ui/Button";
+import { useIsMobile } from "../ui/useIsMobile";
+import { AuthError, AuthField, AuthShell, GoogleButton, OrDivider, PasswordCriteria, PasswordField, SwitchLine } from "./AuthUi";
+import { NomeUsuarioFields } from "./NomeUsuarioFields";
+import { useGoogleLoading } from "./useGoogleLoading";
 
-/* --- Modal de login independente — funciona sobre QUALQUER tela (landing,
-   questionário etc), sem precisar trocar a tela de fundo pra "account". --- */
-export function CriteriaDot({ ok, label }) {
-  return (
-    <div style={{ display: "flex", gap: 8, alignItems: "center", width: "100%" }}>
-      <div style={{ width: 6, height: 6, borderRadius: 3, background: ok ? GREEN : BORDER, flexShrink: 0 }} />
-      <p style={{ fontFamily: FONT_DISPLAY, fontSize: 12, color: ok ? GREEN : MUTED, margin: 0 }}>{label}</p>
-    </div>
-  );
-}
-
-export function CriarConta({ onDone, onLogin, onHome }) {
-  const isMobile = useIsMobile();
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [username, setUsername] = useState("");
+/**
+ * Cadastro. Se o projeto pede confirmação de e-mail, chama `onConfirmEmail(email, rascunho)`;
+ * se a sessão já nasce no cadastro, quem ouve a sessão (App) leva a pessoa adiante.
+ * `draft`: o que ela já tinha digitado (sem senha), quando volta para trocar o e-mail.
+ */
+export function CriarConta({ draft, onBeforeLogin, onConfirmEmail, onLogin, onBack, onHome }) {
+  const mobile = useIsMobile();
+  const [firstName, setFirstName] = useState(draft?.firstName || "");
+  const [lastName, setLastName] = useState(draft?.lastName || "");
+  const [username, setUsername] = useState(draft?.username || "");
   const [nameState, setNameState] = useState({});
-  const [showNameErrors, setShowNameErrors] = useState(false);
-  const [email, setEmail] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
+  const [tried, setTried] = useState(false);
+  const [email, setEmail] = useState(draft?.email || "");
+  const [whatsapp, setWhatsapp] = useState(draft?.whatsapp || "");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -45,48 +36,53 @@ export function CriarConta({ onDone, onLogin, onHome }) {
     return digits.replace(/^(\d{2})(\d{5})(\d*)/, "($1) $2-$3");
   };
 
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const passChecks = { upper: /[A-Z]/.test(password), lower: /[a-z]/.test(password), len: password.length >= 8 };
-  const passwordValid = passChecks.upper && passChecks.lower && passChecks.len;
-  const confirmValid = passwordConfirm === password && password.length > 0;
-  const name = `${firstName.trim()} ${lastName.trim()}`.trim();
+  const mail = email.trim();
   const whatsappDigits = whatsapp.replace(/\D/g, "");
-  const whatsappValid = whatsappDigits.length === 10 || whatsappDigits.length === 11;
+  const emailError = EMAIL_RE.test(mail) ? null : "Digite um e-mail válido.";
+  const whatsappError = whatsappDigits.length === 10 || whatsappDigits.length === 11 ? null : "Digite um WhatsApp válido, com DDD.";
+  const passwordError = passwordOk(password) ? null : "A senha precisa atender aos critérios abaixo.";
+  const confirmError = passwordConfirm === password ? null : "As senhas não coincidem.";
 
   const google = useGoogleLoading();
-  const handleGoogleSignup = () =>
+  const withGoogle = () =>
     google.run(async () => {
       setError(null);
-      const supabase = supabaseBrowser();
-      const { error: oauthError } = await signInWithGoogle(supabase);
-      if (oauthError) setError(oauthError.message);
-      return !!oauthError; // sem erro: a página já está indo pro Google
+      onBeforeLogin();
+      const { error: e } = await signInWithGoogle(supabaseBrowser());
+      if (e) setError(authMessage(e.message));
+      return !!e; // sem erro: a página já está indo pro Google
     });
 
-  const handleCreateAccount = async () => {
+  const submit = async (ev) => {
+    ev.preventDefault();
+    if (loading) return;
     setError(null);
-    setShowNameErrors(true);
-    if (!nameState.firstOk || !nameState.lastOk) return setError("Preencha nome e sobrenome.");
+    setTried(true);
+    const form = ev.currentTarget;
+    const invalid = (text) => {
+      setError(text);
+      // Leva a pessoa ao primeiro campo com problema (o botão fica no pé da tela no celular).
+      setTimeout(() => form.querySelector('[aria-invalid="true"]')?.focus(), 0);
+    };
+    if (!nameState.firstOk || !nameState.lastOk) return invalid("Preencha nome e sobrenome.");
     if (nameState.checking) return setError("Aguarde a verificação do nome de usuário.");
-    if (!nameState.usernameValid) return setError("Escolha um nome de usuário válido e disponível.");
-    if (!emailValid) return setError("Digite um e-mail válido.");
-    if (!whatsappValid) return setError("Digite um WhatsApp válido, com DDD.");
-    if (!passwordValid) return setError("A senha precisa atender aos critérios abaixo.");
-    if (!confirmValid) return setError("As senhas não coincidem.");
+    if (!nameState.usernameValid) return invalid("Escolha um nome de usuário válido e disponível.");
+    const problem = emailError || whatsappError || passwordError || confirmError;
+    if (problem) return invalid(problem);
 
     setLoading(true);
     try {
-      const supabase = supabaseBrowser();
-      const { error: signUpError } = await supabase.auth.signUp({
-        email,
+      onBeforeLogin();
+      const first = firstName.trim();
+      const last = lastName.trim();
+      const { data, error: e } = await supabaseBrowser().auth.signUp({
+        email: mail,
         password,
-        options: { data: { name, first_name: firstName.trim(), last_name: lastName.trim(), username, whatsapp } },
+        options: { data: { name: `${first} ${last}`.trim(), first_name: first, last_name: last, username, whatsapp }, emailRedirectTo: window.location.origin },
       });
-      if (signUpError) {
-        setError(signUpError.message);
-        return;
-      }
-      onDone();
+      if (e) return setError(authMessage(e.message));
+      if (isRepeatedSignup(data)) return setError(authMessage("already registered"));
+      if (!data.session) onConfirmEmail(mail, { firstName, lastName, username, email: mail, whatsapp });
     } catch {
       setError("Não foi possível conectar com o servidor de contas. Tente novamente.");
     } finally {
@@ -94,101 +90,38 @@ export function CriarConta({ onDone, onLogin, onHome }) {
     }
   };
 
-  const fieldStyle = {
-    width: "100%", background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12,
-    height: 44, padding: "0 16px", fontFamily: FONT_BODY, fontSize: 16, color: TEXT, outline: "none", boxSizing: "border-box",
-  };
-
+  const googleBtn = <GoogleButton key="google" google={google} onClick={withGoogle} mobile={mobile} />;
+  const or = <OrDivider key="ou">{mobile ? "ou com e-mail" : "ou"}</OrDivider>;
+  const toLogin = <SwitchLine key="entrar" text="Já tem conta?" action="Entrar" onClick={onLogin} />;
+  const legal = { color: "inherit", textDecoration: "underline" };
+  const form = (
+    <form key="form" className="vda-auth-form" noValidate onSubmit={submit}>
+      <NomeUsuarioFields
+        firstName={firstName}
+        lastName={lastName}
+        username={username}
+        showErrors={tried}
+        onValidity={setNameState}
+        onChange={(k, v) => (k === "firstName" ? setFirstName(v) : k === "lastName" ? setLastName(v) : setUsername(v))}
+      />
+      <AuthField label="E-mail" type="email" name="email" autoComplete="email" autoCapitalize="none" placeholder="voce@email.com" value={email} error={tried && emailError} onChange={(e) => setEmail(e.target.value)} />
+      <AuthField label="WhatsApp" type="tel" name="tel" inputMode="numeric" autoComplete="tel-national" placeholder="(99) 99999-9999" value={whatsapp} error={tried && whatsappError} onChange={(e) => setWhatsapp(formatWhatsapp(e.target.value))} />
+      <PasswordField label="Senha" name="new-password" autoComplete="new-password" placeholder="Mínimo de 8 caracteres" value={password} error={tried && passwordError} onChange={(e) => setPassword(e.target.value)} />
+      <PasswordField label="Confirmar senha" name="confirm-password" autoComplete="new-password" placeholder="Repita a senha" value={passwordConfirm} error={tried && confirmError} onChange={(e) => setPasswordConfirm(e.target.value)} />
+      <PasswordCriteria password={password} />
+      <p style={{ margin: 0, paddingBottom: mobile ? 16 : 0, fontSize: 12, lineHeight: 1.5, color: MUTED }}>
+        Ao criar a conta você aceita os <a href="/termos" target="_blank" rel="noopener" style={legal}>Termos de uso</a> e a <a href="/privacidade" target="_blank" rel="noopener" style={legal}>Política de privacidade</a>.
+      </p>
+      <div className="vda-auth-actions">
+        <AuthError>{error}</AuthError>
+        <Button type="submit" fullWidth disabled={loading}>{loading ? "Criando conta..." : "Criar conta"}</Button>
+        {mobile && toLogin}
+      </div>
+    </form>
+  );
   return (
-    <div style={{ background: BG, minHeight: "100vh" }}>
-      <div style={{ display: "flex", alignItems: "center", height: 80, padding: isMobile ? "0 16px" : "0 80px" }}>
-        <Wordmark onClick={onHome} />
-      </div>
-      <div style={{ height: 1, background: BORDER, width: "100%" }} />
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, padding: isMobile ? "32px 16px" : "48px 120px" }}>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: "100%" }}>
-          <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 26 : 36, color: TEXT, margin: 0, textAlign: "center" }}>Crie sua conta</p>
-          <p style={{ fontFamily: FONT_BODY, fontSize: 16, color: BODY, margin: 0, textAlign: "center", maxWidth: 600 }}>Preencha os dados abaixo para criar sua conta.</p>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: isMobile ? "100%" : 500 }}>
-          <div role="button" aria-busy={google.loading} onClick={google.loading ? undefined : handleGoogleSignup} style={{ background: "#fff", border: `1px solid ${BORDER}`, display: "flex", gap: 12, alignItems: "center", justifyContent: "center", padding: "14px 24px", borderRadius: 12, width: 260, maxWidth: "100%", cursor: google.loading ? "default" : "pointer", opacity: google.loading ? 0.75 : 1 }}>
-            {google.loading ? <Spinner size={22} /> : <Icon name="google" size={24} />}
-            <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: TEXT, textTransform: "uppercase", margin: 0 }}>{google.loading ? "Conectando ao Google..." : "Entrar com Google"}</p>
-          </div>
-
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <p style={{ fontFamily: FONT_DISPLAY, fontSize: 14, color: MUTED, margin: 0 }}>Já tem conta?</p>
-            <p onClick={onLogin} style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: GREEN, margin: 0, cursor: "pointer" }}>Entrar</p>
-          </div>
-
-          <div style={{ display: "flex", gap: 12, alignItems: "center", width: "100%" }}>
-            <div style={{ flex: 1, height: 1, background: BORDER }} />
-            <p style={{ fontFamily: FONT_DISPLAY, fontSize: 14, color: MUTED, margin: 0 }}>ou</p>
-            <div style={{ flex: 1, height: 1, background: BORDER }} />
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%" }}>
-            <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: TEXT, margin: 0 }}>Cadastro</p>
-
-            <NomeUsuarioFields
-              firstName={firstName}
-              lastName={lastName}
-              username={username}
-              fieldStyle={fieldStyle}
-              showErrors={showNameErrors}
-              onValidity={setNameState}
-              onChange={(k, v) => (k === "firstName" ? setFirstName(v) : k === "lastName" ? setLastName(v) : setUsername(v))}
-            />
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: TEXT, margin: 0 }}>E-mail</p>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@exemplo.com" style={fieldStyle} />
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: TEXT, margin: 0 }}>WhatsApp</p>
-              <input value={whatsapp} onChange={(e) => setWhatsapp(formatWhatsapp(e.target.value))} placeholder="(99) 99999-9999" style={fieldStyle} />
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: TEXT, margin: 0 }}>Senha</p>
-              <div style={{ position: "relative" }}>
-                <input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Crie uma senha segura" style={{ ...fieldStyle, paddingRight: 48 }} />
-                <div onClick={() => setShowPassword((v) => !v)} style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)", cursor: "pointer", color: MUTED, display: "flex" }}>
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </div>
-              </div>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: TEXT, margin: 0 }}>Confirmar senha</p>
-              <div style={{ position: "relative" }}>
-                <input
-                  type={showConfirm ? "text" : "password"}
-                  value={passwordConfirm}
-                  onChange={(e) => setPasswordConfirm(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter") handleCreateAccount(); }}
-                  placeholder="Repita a senha"
-                  style={{ ...fieldStyle, paddingRight: 48 }}
-                />
-                <div onClick={() => setShowConfirm((v) => !v)} style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)", cursor: "pointer", color: MUTED, display: "flex" }}>
-                  {showConfirm ? <EyeOff size={20} /> : <Eye size={20} />}
-                </div>
-              </div>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 6, width: "100%" }}>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 12, color: BODY, margin: 0 }}>Critérios da senha</p>
-              <CriteriaDot ok={passChecks.upper} label="Pelo menos 1 letra maiúscula" />
-              <CriteriaDot ok={passChecks.lower} label="Pelo menos 1 letra minúscula" />
-              <CriteriaDot ok={passChecks.len} label="No mínimo 8 caracteres" />
-            </div>
-
-            {error && <p style={{ fontFamily: FONT_DISPLAY, fontSize: 13, color: "#dc2626", margin: 0 }}>{error}</p>}
-
-            <div onClick={loading ? undefined : handleCreateAccount} style={{ background: GREEN_BUTTON, opacity: loading ? 0.6 : 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "14px 24px", borderRadius: 12, width: "100%", cursor: loading ? "default" : "pointer" }}>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: TEXT, textTransform: "uppercase", margin: 0 }}>{loading ? "Criando conta..." : "Criar conta"}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <AuthShell photo="/foto-hero.jpg" title="Crie sua conta" subtitle="Grátis para começar. Leva menos de um minuto." topTitle="Criar conta" onBack={onBack} onHome={onHome}>
+      {mobile ? [googleBtn, or, form] : [form, or, googleBtn, toLogin]}
+    </AuthShell>
   );
 }

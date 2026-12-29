@@ -20,8 +20,10 @@ import { supabaseBrowser } from "../lib/supabase";
 import { buildOptions } from "../lib/tripOptions";
 import { FontImports } from "./ui/FontImports";
 import { CriarConta } from "./auth/CriarConta";
-import { LoginModal } from "./auth/LoginModal";
+import { Entrar } from "./auth/Entrar";
+import { EsqueciSenha } from "./auth/EsqueciSenha";
 import { StepAccount } from "./auth/StepAccount";
+import { VerifiqueEmail } from "./auth/VerifiqueEmail";
 import { LandingPage } from "./landing/LandingPage";
 import { Onboarding } from "./app/Onboarding";
 import { BottomTabBar, TAB_SCREENS } from "./app/BottomTabBar";
@@ -59,7 +61,7 @@ import { BuscarJogos } from "./jogos/BuscarJogos";
 import { MeuCalendario } from "./jogos/MeuCalendario";
 import { MeusJogosHistorico } from "./jogos/MeusJogosHistorico";
 import { RegistrarJogo } from "./jogos/RegistrarJogo";
-import { pathForScreen, screenFromPath } from "./routes";
+import { AUTH_SCREENS, pathForScreen, screenFromPath } from "./routes";
 import { BoasVindasConvite } from "./conta/BoasVindasConvite";
 import { JogoSalvo } from "./jogos/acompanhantes/JogoSalvo";
 import { QuemFoiComVoce } from "./jogos/acompanhantes/QuemFoiComVoce";
@@ -92,7 +94,13 @@ export default function App() {
     if (key === "usuario") setViewUser(arg || null);
     setScreen(key);
   };
-  const [showGlobalLoginModal, setShowGlobalLoginModal] = useState(false);
+  // E-mail digitado nas telas de acesso (a de "verifique seu e-mail" precisa dele também depois de um F5).
+  const [authEmail, setAuthEmailState] = useState("");
+  const setAuthEmail = (email) => {
+    setAuthEmailState(email);
+    try { sessionStorage.setItem("tripsz_auth_email", email); } catch { /* sem armazenamento: só não sobrevive ao F5 */ }
+  };
+  const [signupDraft, setSignupDraft] = useState(null); // cadastro já digitado (sem a senha), pra quem volta pra trocar o e-mail
   // Quando a pessoa já está logada e começa um roteiro novo, ela pula a
   // tela de Criar Conta — então a numeração dos passos precisa "adiantar"
   // 1 casa (Destino vira Passo 1 em vez de Passo 2, e por aí vai).
@@ -114,6 +122,11 @@ export default function App() {
     localStorage.removeItem("tripsz_post_login_target");
     return target;
   };
+  // Quem entra sem intenção salva vai pra tela inicial da conta. Guardado só na hora de entrar: ver o comentário acima.
+  const accountHome = () => (isNativeApp() ? "feed" : "roteiros");
+  const ensurePostLoginTarget = () => { if (!localStorage.getItem("tripsz_post_login_target")) setPostLoginTarget(accountHome()); };
+  // "Voltar" das telas de acesso: pra tela de onde a pessoa veio; se abriu o link direto, pra página inicial.
+  const authBack = () => { if (window.history.state?.screen) window.history.back(); else setScreen("landing"); };
   const [answers, setAnswers] = useState({});
   // Trava que impede o efeito "tela → URL" de rodar antes do efeito de
   // restauração inicial ler a URL original — sem isso, a primeira
@@ -164,7 +177,9 @@ export default function App() {
     if (!initialized) return;
     const path = pathForScreen(screen, viewUser);
     if (window.location.pathname !== path) {
-      window.history.pushState({ screen }, "", path);
+      // Saindo de uma tela de acesso já com a conta aberta, ela sai do histórico: o "voltar" não pode cair no login de novo.
+      const leavingAuth = AUTH_SCREENS.has(screenFromPath(window.location.pathname).screen) && !AUTH_SCREENS.has(screen) && screen !== "landing" && screen !== "account";
+      window.history[leavingAuth ? "replaceState" : "pushState"]({ screen }, "", path);
       // Tela nova começa sempre no topo (ex.: Contratar consultoria → checkout).
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     }
@@ -191,9 +206,22 @@ export default function App() {
   // perderia tudo que já tinha preenchido e voltaria pro início.
   useEffect(() => {
     if (screen !== "landing") {
-      localStorage.setItem("tripsz_state", JSON.stringify({ screen, answers }));
+      // As telas de acesso não são um passo a retomar: reabrir o site volta pra página inicial, não pro login.
+      localStorage.setItem("tripsz_state", JSON.stringify({ screen: AUTH_SCREENS.has(screen) ? "landing" : screen, answers }));
     }
   }, [screen, answers]);
+
+  // Quem já tem sessão e cai numa tela de acesso (link direto, botão voltar) segue pra conta.
+  useEffect(() => {
+    if (!initialized || !AUTH_SCREENS.has(screen)) return undefined;
+    let cancelled = false;
+    supabaseBrowser().auth.getSession().then(({ data }) => {
+      if (cancelled || !data?.session) return;
+      const target = readAndClearPostLoginTarget() || accountHome();
+      setScreen((current) => (AUTH_SCREENS.has(current) ? target : current)); // o aviso de login pode ter chegado antes
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [screen, initialized]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -207,6 +235,8 @@ export default function App() {
     }
     const payStatus = params.get("status");
     if (window.location.pathname === "/checkout" && (payStatus === "failed" || payStatus === "pending")) setPaymentNotice(payStatus);
+
+    try { setAuthEmailState(sessionStorage.getItem("tripsz_auth_email") || ""); } catch { /* sem armazenamento */ }
 
     // Restaura as respostas salvas (sempre — mesmo se a URL mandar num
     // passo diferente, a pessoa não pode perder o que já preencheu).
@@ -265,7 +295,10 @@ export default function App() {
       if (event === "SIGNED_IN" && session?.user) {
         setAnswers((a) => ({ ...a, userId: session.user.id }));
         const target = readAndClearPostLoginTarget();
-        if (target) setScreen((current) => (current === "account" || current === "landing" ? target : current));
+        setScreen((current) => {
+          if (AUTH_SCREENS.has(current)) return target || accountHome();
+          return target && (current === "account" || current === "landing") ? target : current;
+        });
       }
     });
 
@@ -427,7 +460,7 @@ export default function App() {
       {screen === "landing" && native === true && (
         <Onboarding
           onCreateAccount={() => { setPostLoginTarget("feed"); setScreen("criarconta"); }}
-          onLogin={() => { setPostLoginTarget("feed"); setShowGlobalLoginModal(true); }}
+          onLogin={() => { setPostLoginTarget("feed"); setScreen("entrar"); }}
         />
       )}
       {screen === "landing" && native !== true && (
@@ -462,19 +495,34 @@ export default function App() {
               return;
             }
             setPostLoginTarget("roteiros");
-            setShowGlobalLoginModal(true);
+            setScreen("entrar");
           }}
+        />
+      )}
+      {screen === "entrar" && (
+        <Entrar
+          onBeforeLogin={ensurePostLoginTarget}
+          onCreateAccount={() => setScreen("criarconta")}
+          onForgot={(email) => { setAuthEmail(email); setScreen("esqueci"); }}
+          onUnconfirmed={(email) => { setAuthEmail(email); setScreen("verifique"); }}
+          onBack={authBack}
+          onHome={() => setScreen("landing")}
         />
       )}
       {screen === "criarconta" && (
         <CriarConta
-          onDone={() => setScreen(readAndClearPostLoginTarget() || "roteiros")}
-          onLogin={() => setShowGlobalLoginModal(true)}
-          onHome={restart}
+          draft={signupDraft}
+          onBeforeLogin={ensurePostLoginTarget}
+          onConfirmEmail={(email, draft) => { setAuthEmail(email); setSignupDraft(draft); setScreen("verifique"); }}
+          onLogin={() => setScreen("entrar")}
+          onBack={authBack}
+          onHome={() => setScreen("landing")}
         />
       )}
+      {screen === "esqueci" && <EsqueciSenha initialEmail={authEmail} onLogin={() => setScreen("entrar")} onBack={authBack} onHome={() => setScreen("landing")} />}
+      {screen === "verifique" && <VerifiqueEmail email={authEmail} onOther={() => setScreen("criarconta")} onLogin={() => setScreen("entrar")} />}
       {screen === "assinar" && <AssinarStandalone onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />}
-      {screen === "account" && <StepAccount answers={answers} setAnswers={setAnswers} onNext={() => setScreen(readAndClearPostLoginTarget() || "destino")} onBack={restart} />}
+      {screen === "account" && <StepAccount answers={answers} setAnswers={setAnswers} onNext={() => setScreen(readAndClearPostLoginTarget() || "destino")} onBack={restart} onLogin={() => { setPostLoginTarget("destino"); setScreen("entrar"); }} />}
       {screen === "destino" && <StepDestino answers={answers} setAnswers={setAnswers} onNext={() => setScreen("times")} onBack={() => setScreen(stepOffset === 1 ? "roteiros" : "account")} onHome={restart} stepOffset={stepOffset} />}
       {screen === "times" && <StepTimesFavoritos answers={answers} setAnswers={setAnswers} onNext={() => setScreen("datas")} onBack={() => setScreen("destino")} onHome={restart} stepOffset={stepOffset} />}
       {screen === "datas" && <StepDatas answers={answers} setAnswers={setAnswers} onNext={() => setScreen("pessoas")} onBack={() => setScreen("times")} onHome={restart} stepOffset={stepOffset} />}
@@ -576,13 +624,6 @@ export default function App() {
       {screen === "perfil-dados" && (native ? <EditarPerfilSocial onNavigate={goTo} onLogout={handleLogout} /> : <MeuPerfil onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />)}
       {screen === "assinatura" && <MinhaAssinatura onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />}
       {screen === "ranking" && <RankingTorcedores embedded={nativeBack} onNavigate={(key) => setScreen(key)} onLogout={handleLogout} />}
-      {showGlobalLoginModal && (
-        <LoginModal
-          fullScreen={native === true}
-          onClose={() => setShowGlobalLoginModal(false)}
-          onCreateAccount={() => { setShowGlobalLoginModal(false); setScreen("criarconta"); }}
-        />
-      )}
       {native === true && TAB_SCREENS.has(screen) && <BottomTabBar screen={screen} onNavigate={(key) => setScreen(key)} />}
       {native === true && TAB_SCREENS.has(screen) && <CheckinPopup onNavigate={(key) => setScreen(key)} />}
       <AchievementWatcher active={TAB_SCREENS.has(screen)} />

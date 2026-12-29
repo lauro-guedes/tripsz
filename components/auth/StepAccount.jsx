@@ -8,13 +8,12 @@ import { Icon } from "../ui/Icon";
 import { Spinner } from "../ui/Spinner";
 import { Wordmark } from "../ui/Wordmark";
 import { useIsMobile } from "../ui/useIsMobile";
-import { CriteriaDot } from "./CriarConta";
-import { LoginModal } from "./LoginModal";
+import { CriteriaDot } from "./AuthUi";
 import { useGoogleLoading } from "./useGoogleLoading";
 import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-export function StepAccount({ answers, setAnswers, onNext, onBack, openLogin }) {
+export function StepAccount({ answers, setAnswers, onNext, onBack, onLogin }) {
   const set = (k, v) => setAnswers((a) => ({ ...a, [k]: v }));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -51,7 +50,6 @@ export function StepAccount({ answers, setAnswers, onNext, onBack, openLogin }) 
   const whatsappDigits = (answers.whatsapp || "").replace(/\D/g, "");
   const whatsappValid = whatsappDigits.length === 10 || whatsappDigits.length === 11;
 
-  const [showLoginModal, setShowLoginModal] = useState(!!openLogin);
   const isMobile = useIsMobile();
 
   const google = useGoogleLoading();
@@ -179,7 +177,7 @@ export function StepAccount({ answers, setAnswers, onNext, onBack, openLogin }) 
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "center", width: "100%" }}>
             <p style={{ fontFamily: FONT_DISPLAY, fontSize: isMobile ? 12 : 14, color: MUTED, margin: 0 }}>Já tem conta?</p>
-            <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 12 : 14, color: GREEN, margin: 0, cursor: "pointer" }} onClick={() => { setShowLoginModal(true); }}>Entrar</p>
+            <button type="button" style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 12 : 14, color: GREEN, margin: 0, cursor: "pointer", background: "none", border: "none", padding: "12px 0" }} onClick={onLogin}>Entrar</button>
           </div>
           {error && (
             <p ref={messageRef} role="alert" style={{ fontFamily: FONT_DISPLAY, fontSize: 13, color: "#dc2626", margin: 0, width: "100%" }}>{error}</p>
@@ -290,8 +288,6 @@ export function StepAccount({ answers, setAnswers, onNext, onBack, openLogin }) 
           </div>
         </div>
       </div>
-
-      {showLoginModal && <LoginModal onClose={() => setShowLoginModal(false)} />}
 
       <WizardBottomBar onBack={onBack} onNext={handleContinue} loading={loading} nextLabel={loading ? "Criando conta..." : "Continuar"} />
     </div>

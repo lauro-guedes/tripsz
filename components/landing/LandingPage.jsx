@@ -97,12 +97,11 @@ export function LandingPage({ onStart, onSubscribe, onLogin }) {
   const desktop = bp === "desktop";
 
   // Quem veio do menu ou do rodapé de outra página chega com um alvo guardado:
-  // uma seção para rolar até ela, ou "entrar" para abrir o login.
+  // uma seção para rolar até ela, ou "roteiro" para começar um roteiro.
   useEffect(() => {
     const target = sessionStorage.getItem(SCROLL_TARGET_KEY);
     if (!target) return;
     sessionStorage.removeItem(SCROLL_TARGET_KEY);
-    if (target === "entrar") { onLogin?.(); return; }
     if (target === "roteiro") { onStart?.(); return; }
     // Pequeno atraso pra garantir que a seção já foi renderizada.
     setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth" }), 100);

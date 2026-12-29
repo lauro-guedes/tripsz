@@ -54,7 +54,6 @@ export function TopNavPublic({ active, onLogin, onHome, onNavItem }) {
   const login = (e) => {
     setOpen(false);
     if (onLogin) { e.preventDefault(); onLogin(); }
-    else rememberTarget("entrar");
   };
   const home = (e) => { if (onHome) { e.preventDefault(); onHome(); } };
   const linkStyle = (label) => ({ fontFamily: FONT_DISPLAY, fontSize: 15, fontWeight: label === active ? 700 : 500, color: label === active ? TEXT : BODY, textDecoration: "none", whiteSpace: "nowrap" });
@@ -71,7 +70,7 @@ export function TopNavPublic({ active, onLogin, onHome, onNavItem }) {
           {items.map(([label, id, href]) => <a key={label} href={href || "/"} onClick={follow(id)} aria-current={label === active && href ? "page" : undefined} style={linkStyle(label)}>{label}</a>)}
         </nav>
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-          <a href="/" onClick={login} className="vda-nav-entrar" style={entrar}>Entrar</a>
+          <a href="/entrar" onClick={login} className="vda-nav-entrar" style={entrar}>Entrar</a>
           <span className="vda-nav-long"><DownloadButton small /></span>
           <span className="vda-nav-short"><DownloadButton small label="Baixar" /></span>
           <button ref={toggleRef} type="button" className="vda-nav-menu" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} aria-controls="menu-publico" onClick={() => setOpen((v) => !v)} style={{ width: 44, height: 44, marginRight: -8, alignItems: "center", justifyContent: "center", background: "none", border: "none", padding: 0, cursor: "pointer" }}>
@@ -82,7 +81,7 @@ export function TopNavPublic({ active, onLogin, onHome, onNavItem }) {
       {open && (
         <nav ref={panelRef} id="menu-publico" aria-label="Menu" className="vda-nav-panel" style={{ position: "absolute", top: "100%", left: 0, right: 0, background: "#fff", borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}`, padding: "8px 16px 20px", display: "flex", flexDirection: "column" }}>
           {items.map(([label, id, href]) => <a key={label} href={href || "/"} onClick={follow(id)} aria-current={label === active && href ? "page" : undefined} style={{ ...linkStyle(label), fontSize: 16, padding: "14px 4px", borderBottom: `1px solid ${BORDER}` }}>{label}</a>)}
-          <a href="/" onClick={login} style={{ ...entrar, minHeight: 45, fontSize: 14, marginTop: 16 }}>Entrar</a>
+          <a href="/entrar" onClick={login} style={{ ...entrar, minHeight: 45, fontSize: 14, marginTop: 16 }}>Entrar</a>
         </nav>
       )}
     </header>
