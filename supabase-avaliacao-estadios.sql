@@ -1,5 +1,5 @@
 -- Avaliação de estádios pelos torcedores: cinco itens, de 1 a 5 estrelas. É grátis para todo mundo.
--- Rode UMA vez no SQL Editor do Supabase. Só cria coisas novas (não muda nenhuma tabela que já existe) e é seguro rodar de novo.
+-- Aplicado no Supabase em 29/12/2026 (migração avaliacao_estadios). Só cria coisas novas e é seguro rodar de novo.
 -- A tabela fica com RLS LIGADO e SEM política: só o servidor (service_role) lê e grava. Ele confere, antes de gravar,
 -- se a pessoa tem um jogo ou check-in naquele estádio.
 
