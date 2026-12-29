@@ -5,8 +5,8 @@ import { timeAgo } from "../../lib/social";
 import { BORDER, FONT_DISPLAY, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import { Avatar } from "./ui";
 
-const VIS = { public: "Público", friends: "Seguidores", private: "Só eu" };
-const dmy = (iso) => (/^\d{4}-\d{2}-\d{2}/.test(iso || "") ? String(iso).slice(0, 10).split("-").reverse().join("/") : "");
+export const VIS = { public: "Público", friends: "Seguidores", private: "Só eu" };
+export const dmy = (iso) => (/^\d{4}-\d{2}-\d{2}/.test(iso || "") ? String(iso).slice(0, 10).split("-").reverse().join("/") : "");
 
 /** Fotos do post: 1 grande; 2 lado a lado; 3 uma grande e duas; 4 em grade. */
 export function PhotoGrid({ photos }) {

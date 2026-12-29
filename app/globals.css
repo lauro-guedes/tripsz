@@ -35,3 +35,6 @@ summary:focus-visible,
 [tabindex]:focus-visible { outline: 3px solid #168026; outline-offset: 2px; border-radius: 4px; }
 .site-dark a:focus-visible,
 .site-dark button:focus-visible { outline-color: #53E750; }
+
+/* Texto só para leitores de tela. */
+.vda-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

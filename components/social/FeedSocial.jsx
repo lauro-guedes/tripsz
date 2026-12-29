@@ -8,7 +8,10 @@ import { isNativeApp } from "../../lib/nativeApp";
 import { getFeed, getTodayCheckins } from "../../lib/socialClient";
 import { BORDER, FONT_DISPLAY, GREEN, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import { OndeAssistir } from "../jogos/OndeAssistir";
+import { Button } from "../ui/Button";
+import { press } from "../ui/press";
 import { AoVivo } from "./AoVivo";
+import { FeedSite, FeedVazio } from "./FeedSite";
 import { PostList } from "./PostList";
 import { Avatar, BrandHeader, EmptyState, SmallBtn, SocialShell } from "./ui";
 
@@ -32,7 +35,7 @@ function TodayCheckins({ games, onSeeAll }) {
     <div style={{ padding: "0 16px 6px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", margin: "4px 0 10px" }}>
         <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 18, color: TEXT, margin: 0 }}>Mais check-ins hoje</p>
-        <p role="button" aria-label="Ver jogos" onClick={onSeeAll} style={{ ...text(13, GREEN_DARK, { fontWeight: 700 }), cursor: "pointer" }}>Ver jogos</p>
+        <p {...press(onSeeAll)} aria-label="Ver jogos" style={{ ...text(13, GREEN_DARK, { fontWeight: 700 }), cursor: "pointer" }}>Ver jogos</p>
       </div>
       <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 4 }}>
         {games.map((g) => (
@@ -84,9 +87,35 @@ export function FeedSocial({ onNavigate, onLogout, onCreateTrip }) {
   };
   const target = cleanUsername(handle);
 
+  if (!isNativeApp()) {
+    return (
+      <FeedSite
+        me={me}
+        onNavigate={onNavigate}
+        onLogout={onLogout}
+        onCreateTrip={onCreateTrip}
+        scope={scope}
+        setScope={setScope}
+        today={<TodayCheckins games={today} onSeeAll={() => onNavigate("buscar")} />}
+        hasToday={today.length > 0}
+      >
+        {scope === "aovivo" ? <AoVivo /> : (
+          <>
+            <Message msg={error} />
+            {status === "loading" && <EmptyState title="Carregando o Início..." />}
+            {status === "error" && <Button variant="outline" onClick={() => load(scope)} style={{ alignSelf: "center" }}>Tentar de novo</Button>}
+            {status === "ready" && posts.length === 0 && <FeedVazio scope={scope} onNavigate={onNavigate} onSeeAll={() => setScope("todos")} />}
+            <PostList posts={posts} setPosts={setPosts} onNavigate={onNavigate} />
+            {status === "ready" && page.hasMore && <Button variant="outline" onClick={more} style={{ alignSelf: "center" }}>Ver mais</Button>}
+          </>
+        )}
+      </FeedSite>
+    );
+  }
+
   return (
     <SocialShell onNavigate={onNavigate} onLogout={onLogout}>
-      {isNativeApp() && <BrandHeader onBell={() => onNavigate("notificacoes")} />}
+      <BrandHeader onBell={() => onNavigate("notificacoes")} />
       <div style={{ padding: "14px 16px 8px" }}>
         <p style={text(13, MUTED)}>{todayLabel()}</p>
         <h1 style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 26, color: TEXT, margin: "4px 0 0" }}>O futebol acontece aqui.</h1>

@@ -3,7 +3,9 @@ import { useRef, useState } from "react";
 import { Message } from "../convite/ConviteUi";
 import { likePost, unlikePost } from "../../lib/socialClient";
 import { Comentarios } from "./Comentarios";
+import { isNativeApp } from "../../lib/nativeApp";
 import { PostCard } from "./PostCard";
+import { PostCardSite } from "./PostCardSite";
 import { PostMenu } from "./PostMenu";
 
 /**
@@ -35,11 +37,12 @@ export function PostList({ posts, setPosts, onNavigate }) {
     }
   };
 
+  const Card = isNativeApp() ? PostCard : PostCardSite;
   return (
     <>
       <Message msg={error} />
       {posts.map((p) => (
-        <PostCard key={p.id} post={p} onLike={toggleLike} onComments={setCommentsFor} onMenu={setMenuFor} onOpenProfile={(u) => onNavigate("usuario", u)} />
+        <Card key={p.id} post={p} onLike={toggleLike} onComments={setCommentsFor} onMenu={setMenuFor} onOpenProfile={(u) => onNavigate("usuario", u)} />
       ))}
       {commentsFor && <Comentarios post={commentsFor} onClose={() => setCommentsFor(null)} onCount={(n) => patch(commentsFor.id, { comments: n })} />}
       {menuFor && <PostMenu post={menuFor} onClose={() => setMenuFor(null)} onDeleted={(id) => { setPosts((list) => list.filter((p) => p.id !== id)); setMenuFor(null); }} />}
