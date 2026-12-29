@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase";
 import { TOURNAMENTS, hasMainTournament, hasWomenGame, isWomenGame } from "@/lib/competitionBadges";
+import { stampsFromGames } from "@/lib/stamps";
 import { countryKey, continentOf, sameCountry } from "@/lib/countries";
 
 // Essa rota SEMPRE precisa rodar de verdade (consulta o banco a cada
@@ -253,6 +254,7 @@ export async function GET(request, { params }) {
       stadiums: stadiums.size,
       countries: countries.size,
       games: totalGames,
+      stamps: stampsFromGames(games), // estádio + data do primeiro jogo nele
       competitions: competitions.size,
       activationYear: user.created_at ? new Date(user.created_at).getFullYear() : new Date().getFullYear(),
       shortId: profile.user_id.replace(/-/g, "").slice(0, 4).toUpperCase() + "-" + profile.user_id.replace(/-/g, "").slice(4, 6).toUpperCase(),
