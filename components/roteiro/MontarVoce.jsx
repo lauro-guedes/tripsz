@@ -2,52 +2,14 @@
 /**
  * Opção A — "Monte do seu jeito". A pessoa vê todos os jogos possíveis, dia a dia, e marca os que quer; o dia a dia
  * da viagem é montado na hora com os jogos marcados. Ao escolher, os jogos ficam salvos no plano (plan.custom.games,
- * ver handleChooseOption em TripszApp.jsx) e a opção vira a base da consultoria, como a B.
+ * ver handleChooseOption em TripszApp.jsx). Visual do app; no site é o ResultadoSite.
  */
-import { useEffect, useMemo, useState } from "react";
 import { WIZARD_COUNTRIES } from "../../lib/calendarCore";
-import { haversineKm } from "../../lib/citiesCore";
-import { teamLabel } from "../../lib/textUtils";
 import { BG, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GOLD_BG, GOLD_BORDER, GREEN, GREEN_BG, MUTED, TEXT } from "../../lib/tokens";
-import { buildDayPlan, formatDateLabel } from "../../lib/tripOptions";
-import { requiredGap } from "../../lib/tripPlanner";
 import TeamBadge from "../TeamBadge";
+import { cityOf, title, useMontar, weekdayLabel } from "./useMontar";
 
 const ACCENT = "#1E3A5F"; // azul-marinho: a identidade da opção A
-const DAY_MS = 86400000;
-const dayNum = (d) => {
-  const [y, m, dd] = d.split("-").map(Number);
-  return Math.round(Date.UTC(y, m - 1, dd) / DAY_MS);
-};
-const byTime = (a, b) => (a.matchDate + (a.kickoff || "")).localeCompare(b.matchDate + (b.kickoff || ""));
-const cityOf = (g) => g.venue?.city || g.venue?.name || "";
-const title = (g) => `${teamLabel(g.home?.name || "")} x ${teamLabel(g.away?.name || "")}`;
-const weekdayLabel = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short", timeZone: "UTC" }).replace(".", "").toUpperCase();
-
-/** Por que `g` não cabe junto dos jogos já marcados? (devolve o texto, ou null se cabe) */
-function conflictReason(g, picked) {
-  for (const s of picked) {
-    const [a, b] = byTime(s, g) <= 0 ? [s, g] : [g, s];
-    const need = requiredGap(a, b, 0); // só o deslocamento: o ritmo é escolha da pessoa
-    const gap = Math.abs(dayNum(g.matchDate) - dayNum(s.matchDate));
-    if (gap < need) {
-      const km = Math.round(haversineKm(a.lat, a.lon, b.lat, b.lon));
-      return gap === 0 ? `Mesmo dia de ${title(s)}` : `Precisa de ${need} ${need === 1 ? "dia" : "dias"} desde ${cityOf(s)} (${Number.isFinite(km) ? `${km} km` : "distância"})`;
-    }
-  }
-  return null;
-}
-
-/** O roteiro, em ordem de data, volta a um país que já deixou? (devolve o país, ou null) */
-function backtrackCountry(sorted) {
-  const left = new Set();
-  for (let i = 1; i < sorted.length; i++) {
-    if (sorted[i - 1].country !== sorted[i].country) left.add(sorted[i - 1].country);
-    if (left.has(sorted[i].country)) return sorted[i].country;
-  }
-  return null;
-}
-
 function LeaguePill({ children }) {
   return <span style={{ background: "#1E3A5F", borderRadius: 4, padding: "3px 8px", display: "inline-flex", fontFamily: FONT_MONO, fontWeight: 700, fontSize: 10, color: "#fff", whiteSpace: "nowrap" }}>{children}</span>;
 }
@@ -76,68 +38,10 @@ function FilterLabel({ children }) {
 }
 
 export function MontarVoce({ trip, suggested, saved, chosen, onConfirm, onLoadAll, isMobile }) {
-  // Plano salvo não traz todos os jogos possíveis: pede o resto uma vez (os já marcados nunca somem da lista).
-  const [loadingAll, setLoadingAll] = useState(!!trip.gamesPossibleLimited && !!onLoadAll);
-  useEffect(() => {
-    if (!trip.gamesPossibleLimited || !onLoadAll) return;
-    let alive = true;
-    Promise.resolve(onLoadAll()).finally(() => alive && setLoadingAll(false));
-    return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const all = useMemo(() => {
-    const byId = new Map();
-    for (const g of [...(trip.gamesPossible || []), ...((saved && saved.games) || [])]) byId.set(g.id, g);
-    return [...byId.values()].filter((g) => g.matchDate && g.lat != null && g.lon != null).sort(byTime);
-  }, [trip.gamesPossible, saved]);
-  const countries = useMemo(() => [...new Set(all.map((g) => g.country).filter(Boolean))], [all]);
-  const [picked, setPicked] = useState(() => new Set((saved && saved.custom && saved.gameIds) || []));
-  const [country, setCountry] = useState("");
-  const [leagueSel, setLeagueSel] = useState(() => new Set());
-  const [onlyFav, setOnlyFav] = useState(false);
-
-  const pickedGames = all.filter((g) => picked.has(g.id));
-  const blocked = (g) => (picked.has(g.id) ? null : conflictReason(g, pickedGames));
-  const inCountry = all.filter((g) => !country || g.country === country);
-  // ligas do país escolhido (ou do único país), da que tem mais jogos pra que tem menos
-  const leagueList = useMemo(() => {
-    const count = new Map();
-    for (const g of inCountry) if (g.competition?.name) count.set(g.competition.name, (count.get(g.competition.name) || 0) + 1);
-    return [...count.entries()].sort((x, y) => y[1] - x[1]);
-  }, [inCountry]);
-  const showLeagues = (country || countries.length === 1) && leagueList.length > 1;
-  const pickCountry = (c) => { setCountry(country === c ? "" : c); setLeagueSel(new Set()); };
-  const toggleLeague = (name) => setLeagueSel((prev) => { const n = new Set(prev); if (n.has(name)) n.delete(name); else n.add(name); return n; });
-  const shown = inCountry.filter((g) => (leagueSel.size === 0 || leagueSel.has(g.competition?.name) || picked.has(g.id)) && (!onlyFav || g.favorite || g.rivalry || picked.has(g.id)));
-  const hasFav = all.some((g) => g.favorite || g.rivalry);
-
-  const toggle = (g) => {
-    if (blocked(g)) return;
-    setPicked((prev) => {
-      const next = new Set(prev);
-      if (next.has(g.id)) next.delete(g.id);
-      else next.add(g.id);
-      return next;
-    });
-  };
-  const useSuggested = () => suggested && setPicked(new Set(suggested.gameIds.filter((id) => all.some((g) => g.id === id))));
-  const savedIds = (saved && saved.custom && saved.gameIds) || [];
-  const unchanged = savedIds.length === picked.size && savedIds.every((id) => picked.has(id));
-  const confirmed = chosen && unchanged && picked.size > 0;
-
-  // dia a dia do que foi marcado
-  const items = pickedGames.length > 0 ? buildDayPlan(pickedGames) : [];
-  const cities = [...new Set(pickedGames.map(cityOf))].filter(Boolean);
-  const days = items.length ? dayNum(items[items.length - 1].date) - dayNum(items[0].date) + 1 : 0;
-  const back = backtrackCountry(pickedGames);
-
-  // jogos agrupados por dia
-  const groups = [];
-  for (const g of shown) {
-    const last = groups[groups.length - 1];
-    if (last && last.date === g.matchDate) last.games.push(g);
-    else groups.push({ date: g.matchDate, games: [g] });
-  }
+  const {
+    all, shown, groups, countries, country, pickCountry, allCountries, leagueList, leagueSel, showLeagues, toggleLeague, hasFav, onlyFav, setOnlyFav,
+    picked, pickedGames, blocked, toggle, applySuggested, clear, confirmed, items, cities, days, back, loadingAll,
+  } = useMontar({ trip, suggested, saved, chosen, onLoadAll });
 
   const pad = isMobile ? 16 : 24;
   return (
@@ -167,7 +71,7 @@ export function MontarVoce({ trip, suggested, saved, chosen, onConfirm, onLoadAl
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <FilterLabel>País</FilterLabel>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <Chip active={!country} onClick={() => { setCountry(""); setLeagueSel(new Set()); }}>Todos</Chip>
+                <Chip active={!country} onClick={allCountries}>Todos</Chip>
                 {countries.map((c) => (
                   <Chip key={c} flag={c} active={country === c} count={all.filter((g) => g.country === c).length} onClick={() => pickCountry(c)}>{c}</Chip>
                 ))}
@@ -187,8 +91,8 @@ export function MontarVoce({ trip, suggested, saved, chosen, onConfirm, onLoadAl
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {hasFav && <Chip small active={onlyFav} onClick={() => setOnlyFav(!onlyFav)}>★ Favoritos e clássicos</Chip>}
-              {suggested && <Chip small onClick={useSuggested}>Partir do sugerido</Chip>}
-              {picked.size > 0 && <Chip small onClick={() => setPicked(new Set())}>Limpar marcados</Chip>}
+              {suggested && <Chip small onClick={applySuggested}>Partir do sugerido</Chip>}
+              {picked.size > 0 && <Chip small onClick={clear}>Limpar marcados</Chip>}
             </div>
             <p style={{ fontFamily: FONT_MONO, fontSize: 11, color: MUTED, margin: 0 }}>{shown.length} de {all.length} jogos</p>
           </div>

@@ -2,7 +2,6 @@
 import { supabaseBrowser } from "../../lib/supabase";
 import { teamLabel } from "../../lib/textUtils";
 import { BG, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GOLD_BG, GOLD_BORDER, GREEN, GREEN_BG, MUTED, TEXT } from "../../lib/tokens";
-import { consultingAvailable } from "../../lib/calendarCore";
 import { durationRange } from "../../lib/tripOptions";
 import TeamBadge from "../TeamBadge";
 import { AuthedFooter } from "../nav/AuthedFooter";
@@ -159,60 +158,6 @@ export function OptionCard({ opt, chosen, onChoose, isMobile, gamesById }) {
   );
 }
 
-/** Cartão da consultoria (fica na lateral no computador e depois das opções no celular).
- *  O botão só funciona depois de escolher uma das opções A / B. */
-export function ConsultoriaCard({ chosenOpt, needChoice, onHire, onNeedChoice, isMobile, unavailable = false }) {
-  if (unavailable) {
-    return (
-      <div style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 16, padding: isMobile ? 20 : 24, display: "flex", flexDirection: "column", gap: 8 }}>
-        <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: MUTED, textTransform: "uppercase", margin: 0 }}>Consultoria</p>
-        <p style={{ fontFamily: FONT_BODY, fontSize: 13, lineHeight: 1.45, color: BODY, margin: 0 }}>Ainda não oferecemos consultoria para os destinos deste roteiro (fora da Europa e da América do Sul). O roteiro de jogos continua valendo normalmente.</p>
-      </div>
-    );
-  }
-  const enabled = !!chosenOpt;
-  return (
-    <div style={{ background: "#fff", border: `1.5px solid ${GREEN}`, borderRadius: 16, padding: isMobile ? 20 : 24, display: "flex", flexDirection: "column", gap: 14 }}>
-      <div>
-        <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: GREEN, textTransform: "uppercase", margin: 0 }}>Consultoria opcional</p>
-        <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 28, color: TEXT, margin: "4px 0" }}>R$ 149,90</p>
-        <p style={{ fontFamily: FONT_BODY, fontSize: 13, lineHeight: 1.45, color: BODY, margin: 0 }}>Acompanhamento humano para completar voos, hotéis, ingressos e outros detalhes da viagem.</p>
-      </div>
-      <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: GREEN, textTransform: "uppercase", margin: 0 }}>O que você recebe</p>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {["Ajuste de voos, hotéis e deslocamentos com base no seu roteiro.", "Sugestões de hospedagem, transporte e dicas práticas para a viagem.", "Ajuda para organizar ingressos, check-in e outros detalhes operacionais."].map((l) => (
-          <div key={l} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-            <div style={{ width: 6, height: 6, borderRadius: 3, background: GREEN, marginTop: 6, flexShrink: 0 }} />
-            <p style={{ fontFamily: FONT_BODY, fontSize: 13, lineHeight: 1.4, color: BODY, margin: 0 }}>{l}</p>
-          </div>
-        ))}
-      </div>
-      <div style={{ height: 1, background: BORDER }} />
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {[["Valor", "R$ 149,90"], ["Pagamento", "1x"], ["Agenda", "1 conversa"]].map(([l, v]) => (
-          <div key={l} style={{ display: "flex", justifyContent: "space-between" }}>
-            <p style={{ fontFamily: FONT_DISPLAY, fontSize: 12, color: MUTED, margin: 0 }}>{l}</p>
-            <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 12, color: TEXT, margin: 0 }}>{v}</p>
-          </div>
-        ))}
-      </div>
-      {enabled ? (
-        <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: GREEN, margin: 0 }}>✓ Baseada na Opção {chosenOpt.key} — {chosenOpt.title}</p>
-      ) : (
-        <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 12, lineHeight: 1.4, color: needChoice ? GOLD : MUTED, margin: 0 }}>
-          Escolha uma das opções de roteiro (A ou B) para contratar a consultoria.
-        </p>
-      )}
-      <div
-        onClick={enabled ? onHire : onNeedChoice}
-        style={{ background: GREEN, opacity: enabled ? 1 : 0.45, padding: "14px 24px", borderRadius: 8, cursor: enabled ? "pointer" : "not-allowed", textAlign: "center" }}
-      >
-        <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 13, color: "#fff", textTransform: "uppercase", margin: 0 }}>Contratar e agendar conversa</p>
-      </div>
-    </div>
-  );
-}
-
 /** Avisos do roteiro (sem listar jogo por jogo o que ficou de fora). */
 export function restrictionBullets(trip, options) {
   const bullets = [];
@@ -238,14 +183,13 @@ export function restrictionBullets(trip, options) {
   return bullets;
 }
 
-/** Tela do roteiro: usada logo depois do questionário (Resultado) e ao abrir um roteiro salvo (Detalhe). */
-export function RoteiroView({ answers, trip, options, chosenOption, onChooseOption, onLoadAllGames, planLoading, planError, onRetryPlan, onHireConsultoria, onNavigate, onLogout, onBack }) {
+/** Tela do roteiro no app (no site é o ResultadoSite): usada logo depois do questionário (Resultado) e ao abrir um roteiro salvo (Detalhe). */
+export function RoteiroView({ answers, trip, options, chosenOption, onChooseOption, onLoadAllGames, planLoading, planError, onRetryPlan, onNavigate, onLogout, onBack }) {
   const isMobile = useIsMobile();
   const px = isMobile ? "16px" : "80px";
   const [userName, setUserName] = useState("");
   const [userAvatar, setUserAvatar] = useState(null);
   const [viewKey, setViewKey] = useState("A"); // abre na A (monte do seu jeito)
-  const [needChoice, setNeedChoice] = useState(false);
   const [showRestrictions, setShowRestrictions] = useState(false); // aviso começa minimizado
 
   useEffect(() => {
@@ -262,7 +206,6 @@ export function RoteiroView({ answers, trip, options, chosenOption, onChooseOpti
     if (chosenOption) setViewKey(chosenOption);
   }, [chosenOption]);
 
-  const chosenOpt = options.find((o) => o.key === chosenOption) || null;
   const visibleKey = options.some((o) => o.key === viewKey) ? viewKey : options[0]?.key;
   const hasContent = !planLoading && !planError && trip.games.length > 0 && options.length > 0;
   const duration = durationRange(options);
@@ -285,20 +228,6 @@ export function RoteiroView({ answers, trip, options, chosenOption, onChooseOpti
       ].filter(Boolean)
     : [];
   const leagues = [...new Set(trip.games.map((g) => g.competition).filter(Boolean))];
-
-  const handleChoose = (key, extra) => {
-    setNeedChoice(false);
-    onChooseOption(key, extra);
-  };
-  const handleNeedChoice = () => {
-    setNeedChoice(true);
-    const el = typeof document !== "undefined" ? document.getElementById("opcoes-roteiro") : null;
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const consultoria = (
-    <ConsultoriaCard chosenOpt={chosenOpt} needChoice={needChoice} onHire={onHireConsultoria} onNeedChoice={handleNeedChoice} isMobile={isMobile} unavailable={!consultingAvailable(answers.countries)} />
-  );
 
   const summary = (
     <div style={{ background: "#fff", border: `1.5px solid ${GREEN}`, borderRadius: 16, padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
@@ -423,22 +352,20 @@ export function RoteiroView({ answers, trip, options, chosenOption, onChooseOpti
                   .filter((o) => o.key === visibleKey)
                   .map((o) =>
                     o.key === "A" ? (
-                      <MontarVoce key={o.key} trip={trip} suggested={options.find((x) => x.key === "B")} saved={o} chosen={chosenOption === "A"} onConfirm={(games) => handleChoose("A", games)} onLoadAll={onLoadAllGames} isMobile={isMobile} />
+                      <MontarVoce key={o.key} trip={trip} suggested={options.find((x) => x.key === "B")} saved={o} chosen={chosenOption === "A"} onConfirm={(games) => onChooseOption("A", games)} onLoadAll={onLoadAllGames} isMobile={isMobile} />
                     ) : (
-                      <OptionCard key={o.key} opt={o} chosen={chosenOption === o.key} onChoose={handleChoose} isMobile={isMobile} gamesById={gamesById} />
+                      <OptionCard key={o.key} opt={o} chosen={chosenOption === o.key} onChoose={onChooseOption} isMobile={isMobile} gamesById={gamesById} />
                     )
                   )}
               </div>
             </>
           )}
 
-          {isMobile && hasContent && consultoria}
         </div>
 
         {!isMobile && hasContent && (
           <div style={{ width: 360, flexShrink: 0, display: "flex", flexDirection: "column", gap: 20, position: "sticky", top: 24 }}>
             {summary}
-            {consultoria}
           </div>
         )}
       </div>
@@ -455,7 +382,7 @@ export function RoteiroView({ answers, trip, options, chosenOption, onChooseOpti
 }
 
 /** Logo depois do questionário. */
-export function ResultadoRoteiro({ answers, trip, options, chosenOption, onChooseOption, onLoadAllGames, planLoading, planError, onRetryPlan, onHireConsultoria, onNavigate, onLogout }) {
+export function ResultadoRoteiro({ answers, trip, options, chosenOption, onChooseOption, onLoadAllGames, planLoading, planError, onRetryPlan, onNavigate, onLogout }) {
   return (
     <RoteiroView
       answers={answers}
@@ -467,7 +394,6 @@ export function ResultadoRoteiro({ answers, trip, options, chosenOption, onChoos
       planLoading={planLoading}
       planError={planError}
       onRetryPlan={onRetryPlan}
-      onHireConsultoria={onHireConsultoria}
       onNavigate={onNavigate}
       onLogout={onLogout}
       onBack={() => onNavigate("roteiros")}
@@ -476,7 +402,7 @@ export function ResultadoRoteiro({ answers, trip, options, chosenOption, onChoos
 }
 
 /** Roteiro salvo, aberto pela Biblioteca. */
-export function RoteiroDetalhe({ answers, trip, options, chosenOption, onChooseOption, onLoadAllGames, planLoading, planError, onRetryPlan, onNavigate, onLogout, onBackToRoteiros, onHireConsultoria }) {
+export function RoteiroDetalhe({ answers, trip, options, chosenOption, onChooseOption, onLoadAllGames, planLoading, planError, onRetryPlan, onNavigate, onLogout, onBackToRoteiros }) {
   return (
     <RoteiroView
       answers={answers}
@@ -488,7 +414,6 @@ export function RoteiroDetalhe({ answers, trip, options, chosenOption, onChooseO
       planLoading={planLoading}
       planError={planError}
       onRetryPlan={onRetryPlan}
-      onHireConsultoria={onHireConsultoria}
       onNavigate={onNavigate}
       onLogout={onLogout}
       onBack={onBackToRoteiros}

@@ -4,15 +4,13 @@ import { BG, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_BG, 
 import { MobileProgress, WIZARD_TOTAL, WizardBottomBar, WizardTopBar } from "../nav/WizardChrome";
 import { useIsMobile } from "../ui/useIsMobile";
 import { Check } from "lucide-react";
+import { MODALITIES, PACES, PRIORITIES } from "./wizardOptions";
 
 export function StepPreferencias({ answers, setAnswers, onNext, onBack, onHome, stepOffset = 0 }) {
   const isMobile = useIsMobile();
   const priority = answers.priority || "classics";
   const pace = answers.pace || "spaced";
   const modality = answers.modality || "men";
-  const MODALITIES = [["men", "Masculino"], ["women", "Feminino"], ["both", "Ambos"]];
-  const PRIORITIES = [["maxgames", "Máximo de jogos"], ["stadiums", "Mais estádios"], ["classics", "Clássicos prioritários"], ["international", "Competições internacionais"]];
-  const PACES = [["compact", "Mais compacto"], ["balanced", "Equilibrado"], ["spaced", "Mais espaçado"], ["relaxed", "Mais relaxado"]];
 
   return (
     <div style={{ background: BG, minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>

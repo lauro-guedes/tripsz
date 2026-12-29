@@ -3,37 +3,14 @@ import { BG, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_BG, 
 import { MobileProgress, WIZARD_TOTAL, WizardBottomBar, WizardTopBar } from "../nav/WizardChrome";
 import { maxSearchDate, todayInSaoPaulo } from "../../lib/calendarUtils";
 import { useIsMobile } from "../ui/useIsMobile";
-import { useState } from "react";
 import { CampoData } from "./CampoData";
+import { FLEX_OPTS, useDatas } from "./wizardOptions";
 
 export function StepDatas({ answers, setAnswers, onNext, onBack, onHome, stepOffset = 0 }) {
   const isMobile = useIsMobile();
   const flexLevel = answers.flexLevel || "fixed";
-  const FLEX_OPTS = [{ id: "fixed", label: "Datas fixas" }, { id: "some", label: "Posso variar alguns dias" }, { id: "flex", label: "Bastante flexibilidade" }];
-  const [error, setError] = useState(null);
-  const [notice, setNotice] = useState(null); // aviso quando a volta é limpa porque a ida passou dela
-
-  const TOO_FAR = "Só dá pra montar viagens dos próximos 6 meses — os calendários além disso ainda não foram divulgados.";
-  // Valida de verdade: o atributo max do campo de data não impede de digitar.
-  const checkDates = (start, end) => {
-    const today = todayInSaoPaulo();
-    const max = maxSearchDate();
-    if (!start || !end) return "Escolha a data de ida e a data de volta antes de continuar.";
-    if (start < today || end < today) return "Escolha datas de hoje em diante.";
-    if (start > max || end > max) return TOO_FAR;
-    if (end < start) return "A data de volta não pode ser antes da ida.";
-    return null;
-  };
-
-  const handleNext = () => {
-    const problem = checkDates(answers.dateStart, answers.dateEnd);
-    if (problem) {
-      setError(problem);
-      return;
-    }
-    setError(null);
-    onNext();
-  };
+  const { error, notice, pickStart, pickEnd, check } = useDatas(answers, setAnswers);
+  const handleNext = () => check() && onNext();
 
   return (
     <div style={{ background: BG, minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
@@ -55,19 +32,7 @@ export function StepDatas({ answers, setAnswers, onNext, onBack, onHome, stepOff
                 min={todayInSaoPaulo()}
                 max={maxSearchDate()}
                 isMobile={isMobile}
-                onChange={(newStart) => {
-                  if (newStart && (newStart > maxSearchDate() || newStart < todayInSaoPaulo())) {
-                    setError(newStart > maxSearchDate() ? TOO_FAR : "Escolha datas de hoje em diante.");
-                    setAnswers((a) => ({ ...a, dateStart: "", dateEnd: "" }));
-                    return;
-                  }
-                  setError(null);
-                  // A volta NUNCA é preenchida sozinha: continua como "Data de Volta" até a pessoa escolher.
-                  // Só é limpa se ficou antes da nova ida.
-                  const cleared = !!answers.dateEnd && answers.dateEnd < newStart;
-                  setNotice(cleared ? "A data de volta ficava antes da nova ida, então escolha a volta de novo." : null);
-                  setAnswers((a) => ({ ...a, dateStart: newStart, dateEnd: a.dateEnd && a.dateEnd >= newStart ? a.dateEnd : "" }));
-                }}
+                onChange={pickStart}
               />
             </div>
             <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
@@ -79,16 +44,7 @@ export function StepDatas({ answers, setAnswers, onNext, onBack, onHome, stepOff
                 max={maxSearchDate()}
                 anchor={answers.dateStart}
                 isMobile={isMobile}
-                onChange={(newEnd) => {
-                  if (newEnd && (newEnd > maxSearchDate() || newEnd < (answers.dateStart || todayInSaoPaulo()))) {
-                    setError(newEnd > maxSearchDate() ? TOO_FAR : "A data de volta não pode ser antes da ida.");
-                    setAnswers((a) => ({ ...a, dateEnd: "" }));
-                    return;
-                  }
-                  setError(null);
-                  setNotice(null);
-                  setAnswers((a) => ({ ...a, dateEnd: newEnd }));
-                }}
+                onChange={pickEnd}
               />
               {notice && <p style={{ fontFamily: FONT_BODY, fontSize: 12, color: GREEN, margin: 0 }}>{notice}</p>}
               {answers.dateStart && (

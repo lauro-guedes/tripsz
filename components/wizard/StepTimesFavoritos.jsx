@@ -6,7 +6,8 @@ import { MobileProgress, WIZARD_TOTAL, WizardBottomBar, WizardTopBar } from "../
 import { Icon } from "../ui/Icon";
 import { useIsMobile } from "../ui/useIsMobile";
 import { Check, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useTeamSuggest } from "./wizardOptions";
 
 // Times por liga/país — usa os mesmos nomes de time que já têm escudo
 // mapeado (TEAM_LOGO_IDS), pra garantir que os logos apareçam certinho.
@@ -31,9 +32,8 @@ export function StepTimesFavoritos({ answers, setAnswers, onNext, onBack, onHome
   const isMobile = useIsMobile();
   const favoriteTeams = answers.favoriteTeams || [];
   const [search, setSearch] = useState("");
-  const [suggestions, setSuggestions] = useState([]);
+  const { suggestions, loading: loadingSuggestions } = useTeamSuggest(search);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
 
   const noFavorites = !!answers.noFavorites;
 
@@ -47,34 +47,10 @@ export function StepTimesFavoritos({ answers, setAnswers, onNext, onBack, onHome
   // "Não tenho clubes favoritos": limpa a lista e o roteiro é montado com jogos de vários clubes.
   const toggleNoFavorites = () => setAnswers((a) => ({ ...a, noFavorites: !a.noFavorites, favoriteTeams: a.noFavorites ? a.favoriteTeams || [] : [] }));
 
-  // Autocomplete de verdade: busca times reais na API (não só os ~30 já
-  // conhecidos), com debounce pra não gastar cota a cada tecla.
-  useEffect(() => {
-    if (search.trim().length < 3) {
-      setSuggestions([]);
-      return;
-    }
-    setLoadingSuggestions(true);
-    const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/teams/suggest?q=${encodeURIComponent(search)}`);
-        const data = await res.json();
-        setSuggestions(data.suggestions || []);
-        setShowSuggestions(true);
-      } catch {
-        setSuggestions([]);
-      } finally {
-        setLoadingSuggestions(false);
-      }
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [search]);
-
   const pickSuggestion = (name) => {
     toggleTeam(name);
     setSearch("");
     setShowSuggestions(false);
-    setSuggestions([]);
   };
 
   // A grade de times por liga fica sempre visível (times pré-conhecidos
@@ -98,7 +74,7 @@ export function StepTimesFavoritos({ answers, setAnswers, onNext, onBack, onHome
           <div style={{ background: "#fff", border: `1px solid ${BORDER}`, display: "flex", gap: 12, alignItems: "center", padding: 12, borderRadius: 8 }}>
             <input
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => { setSearch(e.target.value); setShowSuggestions(true); }}
               onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
               placeholder="Buscar qualquer time (ex: Fiorentina)..."
               style={{ flex: 1, border: "none", outline: "none", background: "transparent", fontFamily: FONT_DISPLAY, fontSize: 14, color: TEXT }}

@@ -1,5 +1,4 @@
 "use client";
-import { supabaseBrowser } from "../../lib/supabase";
 import { teamLabel } from "../../lib/textUtils";
 import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GOLD_BG, GREEN, GREEN_BG, MUTED, TEXT } from "../../lib/tokens";
 import { planToTrip } from "../../lib/tripPlanClient";
@@ -12,90 +11,12 @@ import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { Loading } from "../ui/Loading";
 import { useIsMobile } from "../ui/useIsMobile";
-import { useEffect, useState } from "react";
+import { hasConsultoria, rowToAnswers, tripStatus, useRoteiros } from "./useRoteiros";
 
-/* --- Meus Roteiros: lista de verdade, lida do Supabase --- */
+/** Meus roteiros no app. No site é o RoteirosSite. */
 export function MeusRoteiros({ onNavigate, onLogout, onOpenTrip, onEditTrip, onCreateNew, embedded = false }) {
   const isMobile = useIsMobile();
-  const [trips, setTrips] = useState(null); // null = carregando
-  const [userName, setUserName] = useState("");
-  const [userAvatar, setUserAvatar] = useState(null);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [error, setError] = useState(null);
-
-  const loadTrips = async () => {
-    const supabase = supabaseBrowser();
-    const { data: userData } = await supabase.auth.getUser();
-    setUserName(userData.user?.user_metadata?.name || userData.user?.email || "");
-    setUserAvatar(userData.user?.user_metadata?.avatar_url || null);
-
-    // RLS já garante que só voltam as viagens do próprio usuário — não
-    // precisa (nem pode) filtrar por user_id manualmente aqui.
-    const { data, error: fetchError } = await supabase
-      .from("trip_answers")
-      .select("*, orders(status, paid_at, item_type)")
-      .order("created_at", { ascending: false });
-
-    if (fetchError) {
-      setError(fetchError.message);
-      setTrips([]);
-      return;
-    }
-    setTrips(data || []);
-  };
-
-  useEffect(() => {
-    loadTrips();
-  }, []);
-
-  // O roteiro em si nunca fica bloqueado por pagamento — o status aqui
-  // reflete só o andamento da viagem. Pedidos em `orders` agora são só
-  // consultorias humanas opcionais, então viram um indicador à parte
-  // (hasConsultoria), não um portão de acesso.
-  const deriveStatus = (row) => {
-    if (row.date_end && new Date(row.date_end) < new Date()) return "Concluído";
-    if (row.date_start) return "Ativo";
-    return "Rascunho";
-  };
-  const hasConsultoria = (row) => row.orders?.some((o) => o.status === "paid" && o.item_type === "consultoria");
-
-  const rowToAnswers = (row) => ({
-    tripAnswersId: row.id,
-    countries: row.countries || [],
-    dateStart: row.date_start,
-    dateEnd: row.date_end,
-    flexLevel: row.flex_level,
-    adults: row.adults,
-    kids: row.kids,
-    budget: row.budget,
-    packageType: row.package_type,
-    priority: row.priority,
-    pace: row.pace,
-    modality: (row.plan && row.plan.modality) || "men",
-    favoriteTeams: row.favorite_teams || [],
-  });
-
-  const handleDelete = async (row) => {
-    if (!window.confirm(`Excluir o roteiro de ${row.countries?.join(" & ") || "viagem"}? Essa ação não pode ser desfeita.`)) return;
-    const supabase = supabaseBrowser();
-    const { error: delError } = await supabase.from("trip_answers").delete().eq("id", row.id);
-    if (delError) {
-      alert("Não foi possível excluir: " + delError.message);
-      return;
-    }
-    setTrips((t) => t.filter((r) => r.id !== row.id));
-  };
-
-  const filtered = (trips || []).filter((row) => {
-    const status = deriveStatus(row);
-    if (statusFilter !== "all" && status !== statusFilter) return false;
-    if (search) {
-      const haystack = (row.countries || []).join(" ").toLowerCase();
-      if (!haystack.includes(search.toLowerCase())) return false;
-    }
-    return true;
-  });
+  const { trips, filtered, error, search, setSearch, statusFilter, setStatusFilter, userName, userAvatar, remove: handleDelete } = useRoteiros();
 
   const px = isMobile ? "16px" : "80px";
 
@@ -160,7 +81,7 @@ export function MeusRoteiros({ onNavigate, onLogout, onOpenTrip, onEditTrip, onC
         )}
         <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(auto-fill, minmax(340px, 1fr))", gap: 24 }}>
           {filtered.map((row) => {
-            const status = deriveStatus(row);
+            const status = tripStatus(row);
             const preview = planToTrip(row.plan, row.countries);
             const days = row.date_start && row.date_end ? Math.max(1, Math.round((new Date(row.date_end) - new Date(row.date_start)) / 86400000)) : preview.days;
             const statusColor = status === "Ativo" ? GREEN : MUTED;

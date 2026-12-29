@@ -4,6 +4,7 @@ import { MobileProgress, WIZARD_TOTAL, WizardBottomBar, WizardTopBar } from "../
 import { PACKAGE_TYPES } from "../../lib/packageTypes";
 import { useIsMobile } from "../ui/useIsMobile";
 import { useState } from "react";
+import { BUDGETS } from "./wizardOptions";
 
 export function Counter({ label, value, onChange }) {
   return (
@@ -27,7 +28,6 @@ export function StepPessoasOrcamento({ answers, setAnswers, onNext, onBack, onHo
   const adults = answers.adults ?? 2;
   const kids = answers.kids ?? 0;
   const budget = answers.budget;
-  const budgetOpts = ["R$ 5.000", "R$ 10.000", "R$ 20.000", "R$ 30.000+"];
   const [error, setError] = useState(null);
 
   const handleNext = () => {
@@ -82,7 +82,7 @@ export function StepPessoasOrcamento({ answers, setAnswers, onNext, onBack, onHo
         <div style={{ display: "flex", flexDirection: "column", gap: isMobile ? 12 : 20, alignItems: isMobile ? "flex-start" : "center", width: "100%" }}>
           <p style={{ fontFamily: FONT_MONO, fontSize: isMobile ? 11 : 14, color: GREEN, textTransform: "uppercase", margin: 0 }}>Orçamento total da viagem</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: isMobile ? "flex-start" : "center", width: isMobile ? "100%" : 800 }}>
-            {budgetOpts.map((o) => (
+            {BUDGETS.map((o) => (
               <div key={o} onClick={() => setAnswers((a) => ({ ...a, budget: o, budgetCustom: "" }))} style={{ background: "#fff", border: `1px solid ${budget === o ? GREEN : BORDER}`, padding: "12px 16px", borderRadius: 999, cursor: "pointer" }}>
                 <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: budget === o ? GREEN : TEXT, margin: 0 }}>{o}</p>
               </div>
