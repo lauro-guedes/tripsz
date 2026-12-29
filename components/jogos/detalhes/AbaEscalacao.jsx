@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import { hasCaptain, layoutLineup, pitchLabel, pitchRowTops, shortName } from "../../../lib/gameDetailsCore";
 import { teamLabel } from "../../../lib/textUtils";
 import { BG_ALT, BODY, BORDER, FONT_DISPLAY, FONT_MONO, GREEN_DARK, MUTED, TEXT } from "../../../lib/tokens";
+import { isNativeApp } from "../../../lib/nativeApp";
+import { press } from "../../ui/press";
 import { EmptyNote } from "./ui";
 
 const PITCH_BG = "#f0f8f2";
@@ -88,7 +90,7 @@ export function AbaEscalacao({ details, isMobile }) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <div role="group" aria-label="Escolher o time" style={{ background: BG_ALT, borderRadius: 8, padding: 4, display: "flex", gap: 4 }}>
           {[["home", "Mandante"], ["away", "Visitante"]].map(([side, label]) => (
-            <div key={side} onClick={() => go(side)} role="button" aria-pressed={focus === side} style={{ background: focus === side ? "#fff" : "transparent", borderRadius: 6, padding: "7px 12px", cursor: "pointer" }}>
+            <div key={side} {...press(() => go(side))} aria-pressed={focus === side} style={{ background: focus === side ? "#fff" : "transparent", borderRadius: 6, padding: isNativeApp() ? "7px 12px" : "12px 16px", cursor: "pointer" }}>
               <p style={{ fontFamily: FONT_DISPLAY, fontWeight: focus === side ? 700 : 400, fontSize: 12, lineHeight: 1.4, color: focus === side ? GREEN_DARK : MUTED, margin: 0, whiteSpace: "nowrap" }}>{label}</p>
             </div>
           ))}

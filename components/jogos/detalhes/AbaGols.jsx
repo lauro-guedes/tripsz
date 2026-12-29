@@ -3,7 +3,9 @@ import { ArrowLeftRight, CornerDownLeft, RectangleVertical, Target, Tv } from "l
 import { useState } from "react";
 import { buildTimeline, formatMinute, goalsHeadline } from "../../../lib/gameDetailsCore";
 import { BG, BG_ALT, BODY, BORDER, FONT_DISPLAY, FONT_MONO, GREEN_DARK, GREEN_SOFT, MUTED, TEXT } from "../../../lib/tokens";
+import { isNativeApp } from "../../../lib/nativeApp";
 import { Icon } from "../../ui/Icon";
+import { press } from "../../ui/press";
 import { EmptyNote } from "./ui";
 
 /** Ícone de cada tipo de acontecimento: bola do projeto pro gol; o resto, ícones simples. */
@@ -81,7 +83,7 @@ export function AbaGols({ details, isMobile }) {
         <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 18, lineHeight: 1.4, color: TEXT, margin: 0 }}>Linha do tempo</p>
         <div role="group" aria-label="Filtro de eventos" style={{ background: BG_ALT, borderRadius: 8, padding: 3, display: "flex" }}>
           {[["gols", "Só gols"], ["tudo", "Tudo"]].map(([id, label]) => (
-            <div key={id} onClick={() => setFilter(id)} role="button" aria-pressed={filter === id} style={{ background: filter === id ? "#fff" : "transparent", borderRadius: 6, padding: "7px 10px", cursor: "pointer" }}>
+            <div key={id} {...press(() => setFilter(id))} aria-pressed={filter === id} style={{ background: filter === id ? "#fff" : "transparent", borderRadius: 6, padding: isNativeApp() ? "7px 10px" : "12px 14px", cursor: "pointer" }}>
               <p style={{ fontFamily: FONT_DISPLAY, fontWeight: filter === id ? 700 : 400, fontSize: 11, lineHeight: 1.4, color: filter === id ? GREEN_DARK : MUTED, margin: 0, whiteSpace: "nowrap" }}>{label}</p>
             </div>
           ))}

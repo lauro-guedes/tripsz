@@ -6,9 +6,13 @@ import { formatShortDate, formatTimeBrasilia, statusLabel } from "../../../lib/g
 import { dateOnly } from "../../../lib/dateOnly";
 import { getVenuePhoto } from "../../../lib/venuePhoto";
 import { teamLabel } from "../../../lib/textUtils";
-import { BG_ALT, BODY, BORDER, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_DARK, GREEN_SOFT, MUTED, TEXT } from "../../../lib/tokens";
+import { BG_ALT, BODY, BORDER, BRAND_DARK, BRAND_LIME, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_DARK, GREEN_SOFT, MUTED, TEXT } from "../../../lib/tokens";
 import TeamBadge from "../../TeamBadge";
 import { Icon } from "../../ui/Icon";
+import { countryPt } from "../../../lib/countryPt";
+import { isNativeApp } from "../../../lib/nativeApp";
+import { SiteTabs } from "../../social/SiteTabs";
+import { Janela } from "../../ui/Janela";
 import { useIsMobile } from "../../ui/useIsMobile";
 import { AbaEscalacao } from "./AbaEscalacao";
 import { AbaEstadio } from "./AbaEstadio";
@@ -79,6 +83,7 @@ export function DetalhesExperienciaModal({ game, xp, totalXp, visits, isFirstVis
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
+    if (!isNativeApp()) return undefined; // no site, a Janela cuida do Esc e da trava
     const onKey = (e) => e.key === "Escape" && closeRef.current();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -87,6 +92,7 @@ export function DetalhesExperienciaModal({ game, xp, totalXp, visits, isFirstVis
   // Trava a página de trás de verdade (no iPhone, overflow:hidden sozinho não
   // basta): congela o body na posição atual e devolve a rolagem ao fechar.
   useEffect(() => {
+    if (!isNativeApp()) return undefined;
     const y = window.scrollY;
     const b = document.body.style;
     const prev = { position: b.position, top: b.top, left: b.left, right: b.right, width: b.width, overflow: b.overflow };
@@ -151,7 +157,7 @@ export function DetalhesExperienciaModal({ game, xp, totalXp, visits, isFirstVis
   const when = [formatShortDate(game.match_date) || dateOnly(game.match_date).toLocaleDateString("pt-BR"), details && formatTimeBrasilia(details.kickoff) ? `${formatTimeBrasilia(details.kickoff)} BRT` : null].filter(Boolean).join(" · ");
   // A cidade certa vem do cadastro do estádio (o texto do jogo às vezes erra: "Bello Harisanta").
   // Enquanto carrega, mostra só o país pra não piscar a cidade errada.
-  const place = [state === "loading" ? null : (venue && venue.city) || game.city, game.country].filter(Boolean).join(", ");
+  const place = [state === "loading" ? null : (venue && venue.city) || game.city, isNativeApp() ? game.country : countryPt(game.country)].filter(Boolean).join(", ");
   const status = details ? statusLabel(details.status.short) : score ? "ENCERRADO" : null;
   const penalty = details && details.penalty ? `(${details.penalty.home}–${details.penalty.away} pên.)` : null;
 
@@ -171,6 +177,19 @@ export function DetalhesExperienciaModal({ game, xp, totalXp, visits, isFirstVis
   else if (tab === "escalacao") content = <AbaEscalacao details={details} isMobile={isMobile} />;
   else if (tab === "gols") content = <AbaGols details={details} isMobile={isMobile} />;
   else content = <AbaEstatisticas details={details} isMobile={isMobile} />;
+
+  if (!isNativeApp()) {
+    const mid = score ? `${score.home} × ${score.away}` : "×";
+    return (
+      <Janela sheet width={760} title={`${teamLabel(game.home_team)} ${mid} ${teamLabel(game.away_team)}`} onClose={onClose} right={xp && <span title="XP que este jogo gerou" style={{ background: BRAND_LIME, color: BRAND_DARK, borderRadius: 999, padding: "6px 12px", fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, whiteSpace: "nowrap" }}>+{xp.total} XP</span>}>
+        <style>{"@keyframes tripszShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}} .vda-det .vda-stabs { gap: 4px; justify-content: space-between; } @media (max-width: 420px) { .vda-det .vda-stabs button { padding: 0 4px; font-size: 13px; } }"}</style>
+        <p style={{ fontSize: 13, lineHeight: 1.5, color: MUTED, margin: "-6px 0 0" }}>{[(venue && venue.name) || game.stadium, place, when, competition, penalty].filter(Boolean).join(" · ")}</p>
+        <div className="vda-det" style={{ position: "sticky", top: -8, zIndex: 2, background: "#fff" }}><SiteTabs label="Detalhes do jogo" value={tab} onChange={setTab} tabs={TABS.map((t) => [t.id, t.label])} /></div>
+        <div role="tabpanel" aria-label={TABS.find((t) => t.id === tab).label} style={{ minHeight: 360 }}>{content}</div>
+        <p style={{ fontSize: 12, lineHeight: 1.4, color: MUTED, margin: 0 }}>{game.api_fixture_id ? "Dados da partida" : game.source === "csv" ? "Jogo importado de um arquivo" : "Jogo registrado manualmente"}</p>
+      </Janela>
+    );
+  }
 
   const pad = isMobile ? 24 : 28;
   const note = game.api_fixture_id ? "Dados da partida" : "Jogo registrado manualmente";

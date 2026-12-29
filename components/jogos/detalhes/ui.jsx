@@ -1,5 +1,6 @@
 "use client";
 import { AlertCircle, RotateCw } from "lucide-react";
+import { press } from "../../ui/press";
 import { BG, BG_ALT, BODY, BORDER, FONT_DISPLAY, GREEN_DARK, MUTED, TEXT } from "../../../lib/tokens";
 
 /** Bloco cinza que "brilha" enquanto os dados carregam (o @keyframes mora no modal). */
@@ -43,7 +44,7 @@ export function EmptyNote({ title, text, onRetry }) {
       <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: TEXT, margin: 0 }}>{title}</p>
       {text && <p style={{ fontFamily: FONT_DISPLAY, fontSize: 13, lineHeight: 1.5, color: BODY, margin: 0, maxWidth: 420 }}>{text}</p>}
       {onRetry && (
-        <div onClick={onRetry} role="button" style={{ display: "flex", gap: 6, alignItems: "center", cursor: "pointer", marginTop: 4 }}>
+        <div {...press(onRetry)} style={{ display: "flex", gap: 6, alignItems: "center", cursor: "pointer", marginTop: 4 }}>
           <RotateCw size={14} color={GREEN_DARK} />
           <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 13, color: GREEN_DARK, margin: 0 }}>Tentar de novo</p>
         </div>

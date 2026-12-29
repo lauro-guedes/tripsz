@@ -1,7 +1,8 @@
 "use client";
 import { cardsNote, statRows } from "../../../lib/gameDetailsCore";
 import { teamLabel } from "../../../lib/textUtils";
-import { BODY, BORDER, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_DARK, MUTED, SLATE, TEXT } from "../../../lib/tokens";
+import { isNativeApp } from "../../../lib/nativeApp";
+import { BODY, BORDER, BRAND_LIME, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_DARK, MUTED, SLATE, TEXT } from "../../../lib/tokens";
 import { EmptyNote, SectionTitle } from "./ui";
 
 /** Barras proporcionais: cada lado ocupa a fatia do valor dele; lado zerado some; os dois zerados ficam iguais. */
@@ -16,8 +17,8 @@ function Bars({ home, away }) {
         </>
       ) : (
         <>
-          {home > 0 && <div data-bar="home" style={{ background: GREEN, height: 7, borderRadius: 999, flex: `${home} 1 0` }} />}
-          {away > 0 && <div data-bar="away" style={{ background: SLATE, height: 7, borderRadius: 999, flex: `${away} 1 0` }} />}
+          {home > 0 && <div data-bar="home" style={{ background: isNativeApp() ? GREEN : BRAND_LIME, height: 7, borderRadius: 999, flex: `${home} 1 0` }} />}
+          {away > 0 && <div data-bar="away" style={{ background: isNativeApp() ? SLATE : MUTED, height: 7, borderRadius: 999, flex: `${away} 1 0` }} />}
         </>
       )}
     </div>
@@ -42,14 +43,14 @@ export function AbaEstatisticas({ details, isMobile }) {
         <SectionTitle title="O jogo em números" subtitle="Comparativo dos 90 minutos e acréscimos." />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-            <Dot color={GREEN} />
+            <Dot color={isNativeApp() ? GREEN : BRAND_LIME} />
             <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 12, lineHeight: 1.4, color: TEXT, margin: 0 }}>{home}</p>
             <p style={{ fontFamily: FONT_DISPLAY, fontSize: 10, lineHeight: 1.4, color: MUTED, margin: 0 }}>Mandante</p>
           </div>
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
             <p style={{ fontFamily: FONT_DISPLAY, fontSize: 10, lineHeight: 1.4, color: MUTED, margin: 0 }}>Visitante</p>
             <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 12, lineHeight: 1.4, color: TEXT, margin: 0 }}>{away}</p>
-            <Dot color={SLATE} />
+            <Dot color={isNativeApp() ? SLATE : MUTED} />
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>

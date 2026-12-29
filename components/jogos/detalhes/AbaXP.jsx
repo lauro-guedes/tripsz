@@ -5,6 +5,8 @@ import { XP_TIERS, computeTier } from "../../../lib/fanLevels";
 import { formatInt } from "../../../lib/gameDetailsCore";
 import { teamLabel } from "../../../lib/textUtils";
 import { BG, BG_ALT, BODY, BORDER, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_DARK, GREEN_SOFT, GREEN_SOFT_BORDER, MUTED, TEXT } from "../../../lib/tokens";
+import { isNativeApp } from "../../../lib/nativeApp";
+import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
 
 /* Conquistas que dão XP (as mesmas de "Minhas Conquistas"). */
@@ -123,6 +125,35 @@ export function AbaXP({ game, xp, totalXp, isMobile }) {
   const cards = achievements.length > 0 && <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>{achievements.map((p) => <AchievementCard key={p.key} part={p} />)}</div>;
 
   const shareLabel = shareState === "copied" ? "Texto copiado!" : shareState === "failed" ? "Não foi possível compartilhar" : "Compartilhar este jogo";
+  if (!isNativeApp()) {
+    const card = { background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, padding: 16, boxSizing: "border-box" };
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ ...card, textAlign: "center" }}>
+          <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, lineHeight: 1.4, color: MUTED, margin: 0 }}>ESTA EXPERIÊNCIA RENDEU</p>
+          <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 32, lineHeight: 1.3, color: GREEN, margin: 0 }}>+{xp ? xp.total : 0} XP</p>
+          <p style={{ fontFamily: FONT_DISPLAY, fontSize: 13, lineHeight: 1.4, color: MUTED, margin: 0 }}>Cada jogo faz sua história crescer.</p>
+        </div>
+        {(xp ? xp.parts : []).map((p) => {
+          const { icon, title, desc } = rowInfo(p, game);
+          return (
+            <div key={p.key} style={{ ...card, display: "flex", gap: 12, alignItems: "center" }}>
+              <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 20, flexShrink: 0, background: GREEN_SOFT, display: "flex", alignItems: "center", justifyContent: "center" }}>{icon}</span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 15, lineHeight: 1.35, color: TEXT, margin: 0 }}>{title}</p>
+                <p style={{ fontFamily: FONT_DISPLAY, fontSize: 13, lineHeight: 1.45, color: MUTED, margin: 0 }}>{desc}</p>
+              </div>
+              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: GREEN, margin: 0 }}>+{p.xp}</p>
+            </div>
+          );
+        })}
+        <NextTier totalXp={totalXp} />
+        <p style={{ fontFamily: FONT_DISPLAY, fontSize: 12, lineHeight: 1.5, color: MUTED, margin: 0 }}>XP calculado na data do jogo. Visitas posteriores não alteram os bônus já recebidos.</p>
+        <Button fullWidth onClick={onShare} icon={<Share2 size={18} aria-hidden="true" />} style={{ flexDirection: "row-reverse" }}>{shareLabel}</Button>
+      </div>
+    );
+  }
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24, width: "100%" }}>
       {isMobile ? (

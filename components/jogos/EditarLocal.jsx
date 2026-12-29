@@ -1,6 +1,8 @@
 "use client";
 import { supabaseBrowser } from "../../lib/supabase";
 import { BG, BORDER, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { isNativeApp } from "../../lib/nativeApp";
+import { Button } from "../ui/Button";
 import { press } from "../ui/press";
 import { useEffect, useRef, useState } from "react";
 
@@ -68,6 +70,7 @@ export function EditarLocal({ game, onSaved }) {
     setOpen(false);
   };
 
+  if (!open && !isNativeApp()) return <Button variant="secondaryMuted" fullWidth onClick={start}>Editar local</Button>;
   if (!open) return <p {...press(start)} style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 13, color: GREEN_DARK, margin: 0, cursor: "pointer", textDecoration: "underline", width: "fit-content" }}>Editar local</p>;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -98,12 +101,17 @@ export function EditarLocal({ game, onSaved }) {
         </div>
       ))}
       {editError && <p style={{ fontFamily: FONT_DISPLAY, fontSize: 13, color: "#dc2626", margin: 0 }}>{editError}</p>}
-      <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+      {!isNativeApp() ? (
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+          <Button onClick={save} disabled={editSaving}>{editSaving ? "Salvando..." : "Salvar"}</Button>
+          <Button variant="secondaryMuted" onClick={() => setOpen(false)}>Cancelar</Button>
+        </div>
+      ) : <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
         <div {...press(editSaving ? undefined : save)} style={{ background: GREEN, opacity: editSaving ? 0.6 : 1, borderRadius: 8, padding: "10px 18px", cursor: editSaving ? "default" : "pointer" }}>
           <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 13, color: "#fff", margin: 0 }}>{editSaving ? "Salvando..." : "Salvar"}</p>
         </div>
         <p {...press(() => setOpen(false))} style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 13, color: MUTED, margin: 0, cursor: "pointer" }}>Cancelar</p>
-      </div>
+      </div>}
     </div>
   );
 }

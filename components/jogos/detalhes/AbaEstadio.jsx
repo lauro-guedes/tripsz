@@ -5,6 +5,8 @@ import { getVenuePhoto, peekVenuePhoto } from "../../../lib/venuePhoto";
 import { flagEmoji, formatInt, formatShortDate } from "../../../lib/gameDetailsCore";
 import { teamLabel } from "../../../lib/textUtils";
 import { BG_ALT, BODY, BORDER, FONT_DISPLAY, FONT_MONO, GREEN_DARK, GREEN_SOFT, MUTED, TEXT } from "../../../lib/tokens";
+import { countryPt } from "../../../lib/countryPt";
+import { isNativeApp } from "../../../lib/nativeApp";
 import { Icon } from "../../ui/Icon";
 import { SectionTitle } from "./ui";
 
@@ -91,7 +93,7 @@ export function AbaEstadio({ game, venue, visits, isFirstVisit, isMobile, editLo
   const name = (venue && venue.name) || game.stadium || "Estádio não informado";
   const city = (venue && venue.city) || game.city || null;
   const country = (venue && venue.country) || game.country || null;
-  const place = [city, country].filter(Boolean).join(", ");
+  const place = [city, isNativeApp() ? country : countryPt(country)].filter(Boolean).join(", ");
   const flag = venue && venue.cc ? flagEmoji(venue.cc) : "";
   const wikiState = useWikiVenue(name !== "Estádio não informado" ? name : null, city);
   const capacity = (venue && venue.capacity) || (wikiState.value && wikiState.value.capacity) || null;
@@ -126,6 +128,27 @@ export function AbaEstadio({ game, venue, visits, isFirstVisit, isMobile, editLo
       </p>
     </div>
   );
+
+  if (!isNativeApp()) {
+    const stat = (value, label) => (
+      <div style={{ flex: "1 1 140px", background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, padding: 16 }}>
+        <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 24, lineHeight: 1.25, color: GREEN_DARK, margin: 0 }}>{value}</p>
+        <p style={{ fontFamily: FONT_DISPLAY, fontSize: 13, lineHeight: 1.45, color: MUTED, margin: 0 }}>{label}</p>
+      </div>
+    );
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <StadiumPhoto venue={venue} wikiState={wikiState} isMobile={isMobile} />
+        <SectionTitle title={name} subtitle={[`Onde você acompanhou ${teamLabel(game.home_team)} × ${teamLabel(game.away_team)}.`, place && `${place}.`].filter(Boolean).join(" ")} />
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+          {capacity && stat(formatInt(capacity), "lugares · capacidade total")}
+          {visits.count > 0 && stat(visits.count, `${visits.count === 1 ? "visita sua" : "visitas suas"}${first ? ` · primeira em ${first}` : ""}`)}
+        </div>
+        {visits.count > 0 && <p style={{ fontFamily: FONT_DISPLAY, fontSize: 14, lineHeight: 1.5, color: BODY, margin: 0 }}>{isFirstVisit ? "Este jogo foi sua primeira visita: o bônus de estádio novo foi ganho nele." : `O bônus de estádio novo já tinha sido ganho na primeira visita${first ? `, em ${first}` : ""}.`}</p>}
+        {editLocalSlot}
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20, width: "100%" }}>
