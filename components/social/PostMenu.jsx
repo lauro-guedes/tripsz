@@ -4,6 +4,10 @@ import { useRef, useState } from "react";
 import { Message, PrimaryBtn, SecondaryBtn, text } from "../convite/ConviteUi";
 import { deletePost, reportPost } from "../../lib/socialClient";
 import { BORDER, FONT_DISPLAY, TEXT } from "../../lib/tokens";
+import { isNativeApp } from "../../lib/nativeApp";
+import { Button } from "../ui/Button";
+import { Confirmar } from "./Confirmar";
+import { Opcao } from "./Opcao";
 import { ReportSheet } from "./ProfileMenu";
 import { Sheet } from "./ui";
 
@@ -44,6 +48,17 @@ export function PostMenu({ post, onClose, onDeleted }) {
         onClose={onClose}
         doneBody="Obrigado por avisar. Vamos analisar a publicação."
       />
+    );
+  if (!isNativeApp())
+    return step === "delete" ? (
+      <Confirmar title="Apagar publicação?" text="A publicação some do seu perfil e do feed de quem te segue, junto com as curtidas e os comentários. Não dá para desfazer." action={busy ? "Apagando..." : "Apagar"} busy={busy} error={error?.text} onConfirm={remove} onClose={onClose} />
+    ) : (
+      <Sheet title="Publicação" onClose={onClose}>
+        {post.mine
+          ? <Opcao danger title="Apagar publicação" sub="Some do seu perfil e do feed." onClick={() => setStep("delete")} />
+          : <Opcao title="Denunciar publicação" sub="Quem publicou não saberá que foi você." onClick={() => setStep("report")} />}
+        <Button variant="secondaryMuted" fullWidth onClick={onClose}>Cancelar</Button>
+      </Sheet>
     );
   if (step === "delete")
     return (

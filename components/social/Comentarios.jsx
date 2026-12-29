@@ -5,7 +5,9 @@ import { Message, text } from "../convite/ConviteUi";
 import { COMMENT_MAX } from "../../lib/socialPostRules";
 import { timeAgo } from "../../lib/social";
 import { addComment, getComments, removeComment, reportComment } from "../../lib/socialClient";
-import { BORDER, FONT_DISPLAY, GREEN, MUTED, TEXT } from "../../lib/tokens";
+import { isNativeApp } from "../../lib/nativeApp";
+import { BG, BG_ALT, BORDER, BRAND_DARK, BRAND_LIME, FEEDBACK_ERROR_TEXT, FONT_DISPLAY, GREEN, MUTED, TEXT } from "../../lib/tokens";
+import { Loading } from "../ui/Loading";
 import { ReportSheet } from "./ProfileMenu";
 import { Avatar, Sheet } from "./ui";
 
@@ -63,6 +65,39 @@ export function Comentarios({ post, onClose, onCount }) {
         onClose={() => setReporting(null)}
         doneBody="Obrigado por avisar. Vamos analisar o comentário."
       />
+    );
+  if (!isNativeApp())
+    return (
+      <Sheet
+        title="Comentários"
+        onClose={onClose}
+        footer={
+          <form onSubmit={(e) => { e.preventDefault(); send(); }} style={{ display: "flex", gap: 8, alignItems: "center", width: "100%" }}>
+            <input value={draft} onChange={(e) => setDraft(e.target.value.slice(0, COMMENT_MAX))} placeholder="Escreva um comentário..." enterKeyHint="send" aria-label="Escreva um comentário" style={{ flex: 1, minWidth: 0, height: 48, boxSizing: "border-box", border: `1px solid ${BORDER}`, borderRadius: 24, padding: "0 18px", fontSize: 16, fontFamily: FONT_DISPLAY, color: TEXT, background: BG }} />
+            <button type="submit" aria-label="Enviar comentário" disabled={!draft.trim() || sending} style={{ width: 48, height: 48, flexShrink: 0, padding: 0, border: "none", borderRadius: 24, background: draft.trim() && !sending ? BRAND_LIME : BG_ALT, display: "flex", alignItems: "center", justifyContent: "center", cursor: draft.trim() ? "pointer" : "default" }}><Send size={20} color={draft.trim() && !sending ? BRAND_DARK : MUTED} aria-hidden="true" /></button>
+          </form>
+        }
+      >
+        {list === null && <Loading compact />}
+        {list && list.length === 0 && !error && <p style={text(14, MUTED)}>Ninguém comentou ainda. Comece a conversa.</p>}
+        {(list || []).length > 0 && (
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
+            {list.map((c) => (
+              <li key={c.id} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                <Avatar url={c.author.avatarUrl} name={c.author.displayName} size={36} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ background: BG_ALT, borderRadius: 12, padding: "10px 14px" }}>
+                    <p style={text(13, TEXT, { fontWeight: 700 })}>{c.author.displayName} <span style={{ fontWeight: 400, fontSize: 12, color: MUTED }}>{timeAgo(c.createdAt)}</span></p>
+                    <p style={{ ...text(14, TEXT, { lineHeight: 1.5 }), whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{c.body}</p>
+                  </div>
+                  <button type="button" onClick={() => (c.canDelete ? remove(c) : setReporting(c))} aria-label={`${c.canDelete ? "Apagar" : "Denunciar"} comentário de @${c.author.username}`} style={{ minHeight: 40, padding: "0 14px", border: "none", background: "none", cursor: "pointer", fontFamily: FONT_DISPLAY, fontSize: 12, fontWeight: 600, color: c.canDelete ? FEEDBACK_ERROR_TEXT : MUTED }}>{c.canDelete ? "Apagar" : "Denunciar"}</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Message msg={error} />
+      </Sheet>
     );
   return (
     <Sheet title="Comentários" onClose={onClose}>

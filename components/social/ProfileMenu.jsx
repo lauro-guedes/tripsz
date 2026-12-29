@@ -1,10 +1,15 @@
 "use client";
 import { Flag, ShieldOff } from "lucide-react";
 import { useRef, useState } from "react";
-import { Message, PrimaryBtn, SecondaryBtn, text } from "../convite/ConviteUi";
+import { Message, text } from "../convite/ConviteUi";
+import { isNativeApp } from "../../lib/nativeApp";
+import { PrimaryBtn, SecondaryBtn } from "../ui/Acoes";
+import { Button } from "../ui/Button";
+import { Confirmar } from "./Confirmar";
+import { Opcao } from "./Opcao";
 import { REPORT_REASONS } from "../../lib/social";
 import { reportProfile } from "../../lib/socialClient";
-import { BORDER, FONT_DISPLAY, GREEN, GREEN_BG, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, FONT_DISPLAY, GREEN, GREEN_BG, GREEN_SOFT, MUTED, TEXT } from "../../lib/tokens";
 import { Sheet } from "./ui";
 
 const row = (icon, label, onClick, danger = false) => (
@@ -55,6 +60,13 @@ export function ReportSheet({ title, intro, send, onClose, doneTitle = "Denúnci
       <div role="radiogroup" aria-label="Motivo da denúncia" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {REPORT_REASONS.map((r) => {
           const on = reason === r.id;
+          if (!isNativeApp())
+            return (
+              <label key={r.id} style={{ display: "flex", gap: 12, alignItems: "center", minHeight: 48, padding: "0 16px", boxSizing: "border-box", border: `1px solid ${on ? GREEN : BORDER}`, background: on ? GREEN_SOFT : "#fff", borderRadius: 12, cursor: "pointer" }}>
+                <input type="radio" name="motivo-denuncia" checked={on} onChange={() => setReason(r.id)} style={{ width: 20, height: 20, margin: 0, flexShrink: 0, accentColor: GREEN }} />
+                <span style={text(14, TEXT, { fontWeight: 600 })}>{r.label}</span>
+              </label>
+            );
           return (
             <div key={r.id} role="radio" aria-checked={on} onClick={() => setReason(r.id)} style={{ border: `1px solid ${on ? GREEN : BORDER}`, background: on ? GREEN_BG : "#fff", borderRadius: 12, padding: "12px 14px", cursor: "pointer" }}>
               <p style={text(14, TEXT, { fontWeight: on ? 700 : 500 })}>{r.label}</p>
@@ -62,7 +74,7 @@ export function ReportSheet({ title, intro, send, onClose, doneTitle = "Denúnci
           );
         })}
       </div>
-      <textarea value={details} onChange={(e) => setDetails(e.target.value.slice(0, 500))} placeholder="Quer contar mais? (opcional)" aria-label="Detalhes da denúncia" rows={3} style={{ border: `1px solid ${BORDER}`, borderRadius: 12, padding: 12, fontSize: 14, fontFamily: FONT_DISPLAY, resize: "none", outline: "none" }} />
+      <textarea value={details} onChange={(e) => setDetails(e.target.value.slice(0, 500))} placeholder="Quer contar mais? (opcional)" aria-label="Detalhes da denúncia" rows={3} style={{ border: `1px solid ${BORDER}`, borderRadius: 12, padding: 12, fontSize: 14, fontFamily: FONT_DISPLAY, resize: "none", outline: isNativeApp() ? "none" : undefined }} />
       <Message msg={error} />
       <PrimaryBtn onClick={submit} disabled={!reason || sending}>{sending ? "Enviando..." : "Enviar denúncia"}</PrimaryBtn>
       <SecondaryBtn onClick={onClose}>Cancelar</SecondaryBtn>
@@ -74,6 +86,14 @@ export function ReportSheet({ title, intro, send, onClose, doneTitle = "Denúnci
 export function ProfileMenu({ username, displayName, onClose, onBlock }) {
   const [step, setStep] = useState("menu"); // menu | report | block
 
+  if (step === "menu" && !isNativeApp())
+    return (
+      <Sheet title={`@${username}`} onClose={onClose}>
+        <Opcao title="Denunciar perfil" sub="Quem for denunciado não saberá que foi você." onClick={() => setStep("report")} />
+        <Opcao danger title={`Bloquear @${username}`} sub="Vocês deixam de se seguir e de se ver." onClick={() => setStep("block")} />
+        <Button variant="secondaryMuted" fullWidth onClick={onClose}>Cancelar</Button>
+      </Sheet>
+    );
   if (step === "menu")
     return (
       <Sheet title={`@${username}`} onClose={onClose}>
@@ -96,6 +116,7 @@ export function ProfileMenu({ username, displayName, onClose, onBlock }) {
       />
     );
 
+  if (!isNativeApp()) return <Confirmar title={`Bloquear @${username}?`} text={`${displayName} não poderá mais ver o seu perfil nem te seguir, e vocês deixam de se seguir. Você pode desbloquear quando quiser em Editar perfil.`} action="Bloquear" onConfirm={onBlock} onClose={onClose} />;
   return (
     <Sheet title={`Bloquear @${username}?`} onClose={onClose}>
       <p style={text(14, TEXT)}>{displayName} não poderá mais ver o seu perfil nem te seguir, e vocês deixam de se seguir. Você pode desbloquear quando quiser em Editar perfil.</p>
