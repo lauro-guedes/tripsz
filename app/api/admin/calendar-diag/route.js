@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/serverAuth";
+import { adminGate } from "@/lib/adminAuth";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -9,7 +9,8 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
  * eventuais erros e a cota que sobra no dia. Serve pra descobrir ID errado ou limite estourado.
  */
 export async function GET(request) {
-  if (!(await requireAdmin(request))) return Response.json({ error: "Acesso não autorizado." }, { status: 403, headers: NO_STORE });
+  const gate = await adminGate(request, "jogos");
+  if (gate.response) return gate.response;
   const q = new URL(request.url).searchParams;
   const league = Number(q.get("league"));
   const season = Number(q.get("season")) || new Date().getFullYear();

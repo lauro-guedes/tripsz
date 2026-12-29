@@ -223,7 +223,9 @@ Abre em http://localhost:3000
 
 ## Segurança das rotas
 
-As rotas de assinatura, checkout, perfil e do painel admin **não confiam** em `userId`/e-mail enviados pelo navegador. O navegador manda o token de login (`lib/authFetch.js`) e o servidor o confere com o Supabase (`lib/serverAuth.js`): o usuário vem do token, e o admin é quem está logado **e** com e-mail em `ADMIN_EMAILS`. Ao criar uma rota nova que depende de quem é a pessoa, use `authUser(request)` ou `requireAdmin(request)`.
+As rotas de assinatura, checkout, perfil e do painel admin **não confiam** em `userId`/e-mail enviados pelo navegador. O navegador manda o token de login (`lib/authFetch.js`) e o servidor o confere com o Supabase (`lib/serverAuth.js`): o usuário vem do token, e quem está em `ADMIN_EMAILS` é sempre Admin do painel. Ao criar uma rota nova que depende de quem é a pessoa, use `authUser(request)`.
+
+No painel (`/admin`), as outras pessoas da equipe ficam na tabela `admin_team`, com um papel cada. O que cada papel acessa está em `lib/adminModules.js`; quem barra é o servidor (`adminRoute`, em `lib/adminRoute.js`), que também exige o segundo fator. Toda gravação passa por `audited()` (`lib/adminAudit.js`): sem registro na auditoria, a ação não acontece. SQL do painel: `supabase-admin-equipe-auditoria.sql` e depois `supabase-admin-modulos.sql`. Em Authentication → URL Configuration, o Supabase precisa aceitar `/admin` e `/admin/senha` como destino.
 
 ## Pendências conhecidas
 
