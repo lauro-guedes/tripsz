@@ -31,6 +31,8 @@ import { CheckinPopup } from "./app/CheckinPopup";
 import { AchievementWatcher } from "./conquistas/AchievementUnlock";
 import { isNativeApp } from "../lib/nativeApp";
 import { LoadingScreen } from "./wizard/LoadingScreen";
+import { DatasSite, DestinoSite, PessoasSite, PreferenciasSite, TimesSite } from "./wizard/PassosSite";
+import { WIZARD_TOTAL } from "./nav/WizardChrome";
 import { StepDatas } from "./wizard/StepDatas";
 import { StepDestino } from "./wizard/StepDestino";
 import { StepPessoasOrcamento } from "./wizard/StepPessoasOrcamento";
@@ -39,6 +41,8 @@ import { StepTimesFavoritos } from "./wizard/StepTimesFavoritos";
 import { JornadaHeader } from "./jornada/JornadaHeader";
 import { ScreenHeader } from "./social/ui";
 import { MeusRoteiros } from "./roteiro/MeusRoteiros";
+import { ResultadoSite } from "./roteiro/ResultadoSite";
+import { RoteirosSite } from "./roteiro/RoteirosSite";
 import { ResultadoRoteiro, RoteiroDetalhe } from "./roteiro/RoteiroView";
 import { fetchPlan, planToTrip, slimPlan } from "../lib/tripPlanClient";
 import { Checkout } from "./checkout/Checkout";
@@ -146,7 +150,6 @@ export default function App() {
   const trip = useMemo(() => planToTrip(plan, answers.countries), [plan, answers.countries]);
   // Opções A / B montadas a partir dos jogos do plano (vale também pra roteiros já salvos).
   const options = useMemo(() => buildOptions(plan), [plan]);
-  // A opção escolhida libera a contratação da consultoria.
   const [chosenOptionRaw, setChosenOption] = useState(null);
   // Roteiros antigos tinham A/B/C (A = o que sugerimos; B e C = variações dele). Hoje: A = do seu jeito, B = sugerido.
   const chosenOption = chosenOptionRaw === "C" || (chosenOptionRaw === "A" && !(plan?.custom?.games?.length > 0)) ? "B" : chosenOptionRaw;
@@ -187,7 +190,7 @@ export default function App() {
       // Saindo de uma tela de acesso já com a conta aberta, ela sai do histórico: o "voltar" não pode cair no login de novo.
       const leavingAuth = AUTH_SCREENS.has(screenFromPath(window.location.pathname).screen) && !AUTH_SCREENS.has(screen) && screen !== "landing" && screen !== "account";
       window.history[leavingAuth ? "replaceState" : "pushState"]({ screen }, "", path);
-      // Tela nova começa sempre no topo (ex.: Contratar consultoria → checkout).
+      // Tela nova começa sempre no topo (ex.: um passo do questionário para o outro).
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     }
   }, [screen, viewUser, initialized]);
@@ -229,6 +232,19 @@ export default function App() {
     }).catch(() => {});
     return () => { cancelled = true; };
   }, [screen, initialized]);
+
+  // No site, quem já tem conta não passa pelo cadastro: os passos contam a partir do destino, e /comecar leva direto a ele.
+  const onAccount = screen === "account";
+  useEffect(() => {
+    if (!initialized || isNativeApp()) return undefined;
+    let cancelled = false;
+    supabaseBrowser().auth.getSession().then(({ data }) => {
+      if (cancelled || !data?.session) return;
+      setStepOffset(1);
+      setScreen((current) => (current === "account" ? "destino" : current));
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [onAccount, initialized]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -315,8 +331,7 @@ export default function App() {
   // Monta o roteiro com jogos REAIS (/api/trip/plan) e salva as respostas junto
   // com a "foto" desse roteiro (coluna plan) — assim, quando a pessoa reabre o
   // roteiro depois, ela vê o que foi gerado, e não um recálculo com jogos que
-  // podem ter mudado. O roteiro continua gratuito e já nasce desbloqueado; o que
-  // pode ser vendido à parte é a consultoria humana (ver handleHireConsultoria).
+  // podem ter mudado. O roteiro é gratuito.
   // Devolve a próxima tela ("account" se não há sessão, senão "resultado").
   const handleSaveTrip = async () => {
     const supabase = supabaseBrowser();
@@ -382,8 +397,7 @@ export default function App() {
     }
   };
 
-  // A pessoa escolheu a opção A (montou do seu jeito) ou B (sugerida por nós). Guarda no roteiro: é isso que libera a consultoria
-  // (o servidor confere de novo em /api/checkout antes de gerar o pagamento).
+  // A pessoa escolheu a opção A (montou do seu jeito) ou B (sugerida por nós). Fica guardada no roteiro.
   // `customGames` (só na opção A, "monte do seu jeito"): os jogos que a pessoa marcou, guardados dentro do plano.
   const handleChooseOption = async (key, customGames) => {
     setChosenOption(key);
@@ -461,6 +475,13 @@ export default function App() {
     };
   }, [screen, initialized, chosenOption, answers.tripAnswersId]);
 
+  const RoteirosView = isNativeApp() ? MeusRoteiros : RoteirosSite;
+  // O que todo passo do questionário do site recebe. `n`: o passo contando o cadastro, que quem já tem conta pula.
+  const wizard = (n) => ({
+    answers, setAnswers, step: n - stepOffset, total: WIZARD_TOTAL - stepOffset,
+    onExit: (logged) => (logged ? setScreen("roteiros") : restart()), onHome: restart, onNavigate: goTo, onLogout: handleLogout,
+  });
+
   return (
     <div style={{ width: "100%", minHeight: "100vh", paddingBottom: native && TAB_SCREENS.has(screen) ? "calc(60px + env(safe-area-inset-bottom))" : 0 }}>
       <FontImports />
@@ -529,16 +550,48 @@ export default function App() {
       {screen === "esqueci" && <EsqueciSenha initialEmail={authEmail} onLogin={() => setScreen("entrar")} onBack={authBack} onHome={() => setScreen("landing")} />}
       {screen === "verifique" && <VerifiqueEmail email={authEmail} onOther={() => setScreen("criarconta")} onLogin={() => setScreen("entrar")} />}
       {screen === "assinar" && <AssinarStandalone onNavigate={goTo} onLogout={handleLogout} />}
-      {screen === "account" && <StepAccount answers={answers} setAnswers={setAnswers} onNext={() => setScreen(readAndClearPostLoginTarget() || "destino")} onBack={restart} onLogin={() => { setPostLoginTarget("destino"); setScreen("entrar"); }} />}
-      {screen === "destino" && <StepDestino answers={answers} setAnswers={setAnswers} onNext={() => setScreen("times")} onBack={() => setScreen(stepOffset === 1 ? "roteiros" : "account")} onHome={restart} stepOffset={stepOffset} />}
-      {screen === "times" && <StepTimesFavoritos answers={answers} setAnswers={setAnswers} onNext={() => setScreen("datas")} onBack={() => setScreen("destino")} onHome={restart} stepOffset={stepOffset} />}
-      {screen === "datas" && <StepDatas answers={answers} setAnswers={setAnswers} onNext={() => setScreen("pessoas")} onBack={() => setScreen("times")} onHome={restart} stepOffset={stepOffset} />}
-      {screen === "pessoas" && <StepPessoasOrcamento answers={answers} setAnswers={setAnswers} onNext={() => setScreen("preferencias")} onBack={() => setScreen("datas")} onHome={restart} stepOffset={stepOffset} />}
-      {screen === "preferencias" && <StepPreferencias answers={answers} setAnswers={setAnswers} onNext={() => setScreen("loading")} onBack={() => setScreen("pessoas")} onHome={restart} stepOffset={stepOffset} />}
-      {screen === "loading" && <LoadingScreen onWork={handleSaveTrip} onDone={(next) => setScreen(next || "resultado")} />}
-      {screen === "resultado" && <ResultadoRoteiro answers={answers} trip={trip} options={options} chosenOption={chosenOption} onChooseOption={handleChooseOption} onLoadAllGames={handleLoadAllGames} planLoading={planLoading} planError={planError} onRetryPlan={() => loadPlan()} onHireConsultoria={() => { if (chosenOption) setScreen("checkout"); }} onNavigate={goTo} onLogout={handleLogout} />}
+      {isNativeApp() && screen === "account" && <StepAccount answers={answers} setAnswers={setAnswers} onNext={() => setScreen(readAndClearPostLoginTarget() || "destino")} onBack={restart} onLogin={() => { setPostLoginTarget("destino"); setScreen("entrar"); }} />}
+      {isNativeApp() && screen === "destino" && <StepDestino answers={answers} setAnswers={setAnswers} onNext={() => setScreen("times")} onBack={() => setScreen(stepOffset === 1 ? "roteiros" : "account")} onHome={restart} stepOffset={stepOffset} />}
+      {isNativeApp() && screen === "times" && <StepTimesFavoritos answers={answers} setAnswers={setAnswers} onNext={() => setScreen("datas")} onBack={() => setScreen("destino")} onHome={restart} stepOffset={stepOffset} />}
+      {isNativeApp() && screen === "datas" && <StepDatas answers={answers} setAnswers={setAnswers} onNext={() => setScreen("pessoas")} onBack={() => setScreen("times")} onHome={restart} stepOffset={stepOffset} />}
+      {isNativeApp() && screen === "pessoas" && <StepPessoasOrcamento answers={answers} setAnswers={setAnswers} onNext={() => setScreen("preferencias")} onBack={() => setScreen("datas")} onHome={restart} stepOffset={stepOffset} />}
+      {isNativeApp() && screen === "preferencias" && <StepPreferencias answers={answers} setAnswers={setAnswers} onNext={() => setScreen("loading")} onBack={() => setScreen("pessoas")} onHome={restart} stepOffset={stepOffset} />}
+      {!isNativeApp() && screen === "account" && (
+        <CriarConta
+          texts={{ step: `Passo 1 de ${WIZARD_TOTAL}`, top: "Novo roteiro", title: "Crie sua conta para começar", subtitle: "Seu roteiro fica salvo nela. É grátis e leva menos de um minuto." }}
+          draft={signupDraft}
+          onBeforeLogin={() => setPostLoginTarget("destino")}
+          onConfirmEmail={(email, draft) => { setAuthEmail(email); setSignupDraft(draft); setScreen("verifique"); }}
+          onLogin={() => { setPostLoginTarget("destino"); setScreen("entrar"); }}
+          onBack={restart}
+          onHome={restart}
+        />
+      )}
+      {!isNativeApp() && screen === "destino" && <DestinoSite {...wizard(2)} onNext={() => setScreen("times")} onBack={() => setScreen(stepOffset === 1 ? "roteiros" : "account")} />}
+      {!isNativeApp() && screen === "times" && <TimesSite {...wizard(3)} onNext={() => setScreen("datas")} onBack={() => setScreen("destino")} />}
+      {!isNativeApp() && screen === "datas" && <DatasSite {...wizard(4)} onNext={() => setScreen("pessoas")} onBack={() => setScreen("times")} />}
+      {!isNativeApp() && screen === "pessoas" && <PessoasSite {...wizard(5)} onNext={() => setScreen("preferencias")} onBack={() => setScreen("datas")} />}
+      {!isNativeApp() && screen === "preferencias" && <PreferenciasSite {...wizard(6)} onNext={() => setScreen("loading")} onBack={() => setScreen("pessoas")} />}
+      {screen === "loading" && <LoadingScreen site={!isNativeApp()} onWork={handleSaveTrip} onDone={(next) => setScreen(next || "resultado")} />}
+      {!isNativeApp() && (screen === "resultado" || screen === "roteiro") && (
+        <ResultadoSite
+          answers={answers}
+          trip={trip}
+          plan={plan}
+          options={options}
+          chosenOption={chosenOption}
+          onChooseOption={handleChooseOption}
+          onLoadAllGames={handleLoadAllGames}
+          planLoading={planLoading}
+          planError={planError}
+          onRetryPlan={() => loadPlan()}
+          onNavigate={goTo}
+          onLogout={handleLogout}
+        />
+      )}
+      {isNativeApp() && screen === "resultado" && <ResultadoRoteiro answers={answers} trip={trip} options={options} chosenOption={chosenOption} onChooseOption={handleChooseOption} onLoadAllGames={handleLoadAllGames} planLoading={planLoading} planError={planError} onRetryPlan={() => loadPlan()} onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "checkout" && <Checkout answers={answers} selectedOption={chosenOption} paymentNotice={paymentNotice} onBack={() => setScreen("resultado")} onDone={() => setScreen("roteiro")} onNavigate={goTo} onLogout={handleLogout} />}
-      {screen === "roteiro" && (
+      {isNativeApp() && screen === "roteiro" && (
         <RoteiroDetalhe
           answers={answers}
           trip={trip}
@@ -552,12 +605,11 @@ export default function App() {
           onNavigate={goTo}
           onLogout={handleLogout}
           onBackToRoteiros={() => setScreen("roteiros")}
-          onHireConsultoria={() => { if (chosenOption) setScreen("checkout"); }}
         />
       )}
       {jornadaTab && <JornadaHeader tab={jornadaTab} onTab={(key) => setScreen(key)} onNavigate={goTo} />}
       {screen === "roteiros" && (
-        <MeusRoteiros
+        <RoteirosView
           embedded={!!jornadaTab}
           onNavigate={goTo}
           onLogout={handleLogout}
