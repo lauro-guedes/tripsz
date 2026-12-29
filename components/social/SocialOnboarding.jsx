@@ -5,7 +5,7 @@ import { UsernameEditField } from "../conta/UsernameEditField";
 import { Message, PrimaryBtn, text } from "../convite/ConviteUi";
 import { BIO_MAX, DISPLAY_NAME_MAX, PROFILE_KINDS, cleanDisplayName } from "../../lib/social";
 import { saveMyProfile, updateUsername } from "../../lib/socialClient";
-import { BG, BORDER, FONT_DISPLAY, GREEN, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { BG, BORDER, FONT_DISPLAY, GREEN, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import { AvatarPicker } from "./AvatarPicker";
 import { MAX_W, Avatar, Chip } from "./ui";
 import { useMyId } from "./useMyId";
@@ -64,7 +64,7 @@ export function SocialOnboarding({ me, onDone }) {
           <div role="button" aria-label="Voltar" onClick={() => step > 0 && setStep(step - 1)} style={{ width: 40, height: 40, borderRadius: 999, background: "#fff", border: `1px solid ${BORDER}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", visibility: step > 0 ? "visible" : "hidden" }}>
             <ArrowLeft size={20} color={TEXT} />
           </div>
-          <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 11, color: GREEN_DARK, background: "rgba(0,200,83,0.12)", borderRadius: 999, padding: "5px 12px", margin: 0, textTransform: "uppercase" }}>Passo {step + 1} de 3</p>
+          <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 11, color: GREEN_DARK, background: GREEN_BG, borderRadius: 999, padding: "5px 12px", margin: 0, textTransform: "uppercase" }}>Passo {step + 1} de 3</p>
         </div>
         <div style={{ display: "flex", gap: 6 }} aria-hidden="true">
           {STEPS.map((_, i) => <div key={i} style={{ flex: 1, height: 4, borderRadius: 4, background: i <= step ? GREEN : BORDER }} />)}

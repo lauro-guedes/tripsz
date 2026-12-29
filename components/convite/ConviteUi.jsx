@@ -1,7 +1,7 @@
 "use client";
 import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
-import { BORDER, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, FONT_DISPLAY, FONT_MONO, GREEN_BUTTON, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import { Icon } from "../ui/Icon";
 import { Spinner } from "../ui/Spinner";
 
@@ -46,7 +46,7 @@ export function Field({ label, value, onChange, type = "text", autoComplete, pla
 
 export function PrimaryBtn({ children, onClick, disabled }) {
   return (
-    <div role="button" aria-disabled={disabled} onClick={disabled ? undefined : onClick} style={{ background: GREEN, border: `1px solid ${GREEN}`, borderRadius: 12, height: 48, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 16px", boxSizing: "border-box", opacity: disabled ? 0.6 : 1, cursor: disabled ? "default" : "pointer" }}>
+    <div role="button" aria-disabled={disabled} onClick={disabled ? undefined : onClick} style={{ background: GREEN_BUTTON, border: `1px solid ${GREEN_BUTTON}`, borderRadius: 12, height: 48, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 16px", boxSizing: "border-box", opacity: disabled ? 0.6 : 1, cursor: disabled ? "default" : "pointer" }}>
       <p style={text(13, TEXT, { fontWeight: 700, lineHeight: "normal" })}>{children}</p>
     </div>
   );

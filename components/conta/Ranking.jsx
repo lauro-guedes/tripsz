@@ -11,9 +11,9 @@ import { useIsMobile } from "../ui/useIsMobile";
 import { Award } from "lucide-react";
 import { useEffect, useState } from "react";
 
-export const TIER_MEDAL_COLORS = { 1: GOLD || "#b78103", 2: "#6b7280", 3: "#cd7f32" };
+export const TIER_MEDAL_COLORS = { 1: GOLD || GOLD, 2: "#6b7280", 3: "#cd7f32" };
 
-export const TIER_MEDAL_BG = { 1: "#fff9e6", 2: "#f1f5f9", 3: "#fdf4e5" };
+export const TIER_MEDAL_BG = { 1: GOLD_BG, 2: "#f1f5f9", 3: "#fdf4e5" };
 
 export function PodiumSpot({ entry, position }) {
   const isMobile = useIsMobile();
@@ -58,7 +58,7 @@ export function RankingRow({ entry, highlighted, isMobile }) {
 
   if (isMobile) {
     return (
-      <div style={{ background: highlighted ? "rgba(0,200,83,0.03)" : "#fff", border: highlighted ? `2px solid ${GREEN}` : "none", borderBottom: highlighted ? "none" : `1px solid ${BORDER}`, borderRadius: highlighted ? 12 : 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: 16 }}>
+      <div style={{ background: highlighted ? GREEN_BG : "#fff", border: highlighted ? `2px solid ${GREEN}` : "none", borderBottom: highlighted ? "none" : `1px solid ${BORDER}`, borderRadius: highlighted ? 12 : 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: 16 }}>
         <div style={{ display: "flex", gap: 12, alignItems: "center", minWidth: 0 }}>
           <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 13, color: highlighted ? GREEN : MUTED, margin: 0, width: 28 }}>#{entry.position}</p>
           <AvatarCircle url={highlighted ? entry.avatarUrl : null} name={entry.name} size={highlighted ? 32 : 24} fontSize={11} />
@@ -76,7 +76,7 @@ export function RankingRow({ entry, highlighted, isMobile }) {
   }
 
   return (
-    <div style={{ background: highlighted ? "rgba(0,200,83,0.03)" : "transparent", border: highlighted ? `2px solid ${GREEN}` : "none", borderRadius: highlighted ? 12 : 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 24px" }}>
+    <div style={{ background: highlighted ? GREEN_BG : "transparent", border: highlighted ? `2px solid ${GREEN}` : "none", borderRadius: highlighted ? 12 : 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 24px" }}>
       <div style={{ display: "flex", gap: 24, alignItems: "center", width: 300 }}>
         <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: highlighted ? 16 : 15, color: highlighted ? GREEN : MUTED, margin: 0 }}>#{entry.position}</p>
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>

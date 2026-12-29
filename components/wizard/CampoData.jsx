@@ -3,10 +3,10 @@ import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { WEEKDAYS_PT, addMonths, inBetween, initialMonth, isDisabled, longDate, monthCells, monthIndex, monthOf, monthTitle, shortDate } from "../../lib/calendarGrid";
 import { todayInSaoPaulo } from "../../lib/calendarUtils";
-import { BORDER, FONT_BODY, FONT_DISPLAY, GREEN, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, FONT_BODY, FONT_DISPLAY, GREEN, GREEN_BG, MUTED, TEXT } from "../../lib/tokens";
 
 const SLATE = "#cbd5e1";
-const TINT = "rgba(0,200,83,0.16)"; // dia da ida e dias entre a ida e a volta
+const TINT = GREEN_BG; // dia da ida e dias entre a ida e a volta
 
 /**
  * Campo de data com calendário PRÓPRIO (em vez do nativo, que só abre no mês certo se o campo já tiver valor).
@@ -75,7 +75,7 @@ export function CampoData({ label, value, min, max, anchor, onChange, isMobile }
           const isToday = c.iso === today;
           return (
             <div key={i} role="button" aria-label={`${longDate(c.iso)}${isAnchor ? ", dia da ida" : ""}`} aria-disabled={disabled} aria-pressed={selected} onClick={() => pick(c.iso)} style={{ height: cell, display: "flex", alignItems: "center", justifyContent: "center", cursor: disabled ? "default" : "pointer" }}>
-              <span style={{ width: cell - 4, height: cell - 4, borderRadius: 999, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_DISPLAY, fontSize: 14, fontWeight: selected || isToday ? 700 : 500, background: selected ? GREEN : isAnchor || between ? TINT : "transparent", border: isAnchor ? `1.5px solid ${GREEN}` : isToday && !selected ? `1px solid ${BORDER}` : "1px solid transparent", color: disabled ? SLATE : TEXT, textDecoration: disabled ? "line-through" : "none" }}>{c.day}</span>
+              <span style={{ width: cell - 4, height: cell - 4, borderRadius: 999, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_DISPLAY, fontSize: 14, fontWeight: selected || isToday ? 700 : 500, background: selected ? GREEN : isAnchor || between ? TINT : "transparent", border: isAnchor ? `1.5px solid ${GREEN}` : isToday && !selected ? `1px solid ${BORDER}` : "1px solid transparent", color: disabled ? SLATE : selected ? "#fff" : TEXT, textDecoration: disabled ? "line-through" : "none" }}>{c.day}</span>
             </div>
           );
         })}

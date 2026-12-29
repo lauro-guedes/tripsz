@@ -6,7 +6,7 @@ import { formatShortDate } from "../../lib/gameDetailsCore";
 import { clearWelcome, readWelcome } from "../../lib/pendingInvite";
 import { supabaseBrowser } from "../../lib/supabase";
 import { teamLabel } from "../../lib/textUtils";
-import { BG, BORDER, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { BG, BORDER, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_BUTTON, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import { AuthedFooter } from "../nav/AuthedFooter";
 import { AuthedNav } from "../nav/AuthedNav";
 import { useIsMobile } from "../ui/useIsMobile";
@@ -111,7 +111,7 @@ export function BoasVindasConvite({ onNavigate, onLogout }) {
   );
   const buttons = (
     <div style={{ display: "flex", flexDirection: "column", gap: 12, width: isMobile ? "100%" : 360, alignSelf: isMobile ? "stretch" : "flex-end" }}>
-      <div role="button" onClick={() => go("jogos")} style={{ background: GREEN, border: `1px solid ${GREEN}`, borderRadius: 12, height: 48, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+      <div role="button" onClick={() => go("jogos")} style={{ background: GREEN_BUTTON, border: `1px solid ${GREEN_BUTTON}`, borderRadius: 12, height: 48, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
         <p style={t(13, TEXT, { fontWeight: 700, lineHeight: "normal" })}>{isFirst ? "Ver meu primeiro jogo" : "Ver meus jogos"}</p>
       </div>
       <div role="button" onClick={() => go("registrar-jogo")} style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, height: 48, display: "flex", gap: 8, alignItems: "center", justifyContent: "center", cursor: "pointer" }}>

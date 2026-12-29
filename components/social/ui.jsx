@@ -13,7 +13,7 @@ import { fetchCompanionRequests } from "../../lib/companionsClient";
 import { getSocialNotifications } from "../../lib/socialClient";
 import { text } from "../convite/ConviteUi";
 import { initialsOf } from "../../lib/social";
-import { BG, BORDER, FONT_DISPLAY, GREEN, GREEN_BUTTON2, MUTED, TEXT } from "../../lib/tokens";
+import { BG, BORDER, FONT_DISPLAY, GREEN, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 
 export const MAX_W = 480; // largura das telas sociais (desenhadas pro celular); no computador ficam centralizadas
 
@@ -35,7 +35,7 @@ export function SocialShell({ onNavigate, onLogout, children }) {
 
 /** Foto da pessoa; sem foto, as iniciais num círculo verde. */
 export function Avatar({ url, name, size = 44, ring = false }) {
-  const base = { width: size, height: size, borderRadius: 999, flexShrink: 0, overflow: "hidden", background: GREEN_BUTTON2, display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", border: ring ? "4px solid #fff" : "none" };
+  const base = { width: size, height: size, borderRadius: 999, flexShrink: 0, overflow: "hidden", background: GREEN, display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", border: ring ? "4px solid #fff" : "none" };
   return (
     <div style={base} data-testid="avatar">
       {url ? <img src={url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: Math.round(size * 0.36), color: "#fff", margin: 0, lineHeight: 1 }}>{initialsOf(name)}</p>}
@@ -64,16 +64,16 @@ export function SmallBtn({ kind = "solid", onClick, disabled, children, label })
   const solid = kind === "solid";
   const soft = kind === "soft"; // verde claro, sem borda
   return (
-    <div role="button" aria-label={label} aria-disabled={!!disabled} onClick={disabled ? undefined : onClick} style={{ background: solid ? GREEN : soft ? "rgba(0,200,83,0.12)" : "#fff", border: `1px solid ${solid ? GREEN : soft ? "transparent" : BORDER}`, borderRadius: 999, padding: "9px 20px", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.6 : 1, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 6 }}>
-      <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 13, color: solid ? "#fff" : soft ? "#008a3a" : TEXT, margin: 0 }}>{children}</p>
+    <div role="button" aria-label={label} aria-disabled={!!disabled} onClick={disabled ? undefined : onClick} style={{ background: solid ? GREEN : soft ? GREEN_BG : "#fff", border: `1px solid ${solid ? GREEN : soft ? "transparent" : BORDER}`, borderRadius: 999, padding: "9px 20px", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.6 : 1, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 6 }}>
+      <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 13, color: solid ? "#fff" : soft ? GREEN_DARK : TEXT, margin: 0 }}>{children}</p>
     </div>
   );
 }
 
 export function Chip({ on, onClick, children }) {
   return (
-    <div role="button" aria-pressed={!!on} onClick={onClick} style={{ border: `1px solid ${on ? GREEN : BORDER}`, background: on ? "rgba(0,200,83,0.1)" : "#fff", borderRadius: 999, padding: "9px 16px", cursor: "pointer" }}>
-      <p style={{ fontFamily: FONT_DISPLAY, fontWeight: on ? 700 : 500, fontSize: 13, color: on ? "#008a3a" : TEXT, margin: 0 }}>{children}</p>
+    <div role="button" aria-pressed={!!on} onClick={onClick} style={{ border: `1px solid ${on ? GREEN : BORDER}`, background: on ? GREEN_BG : "#fff", borderRadius: 999, padding: "9px 16px", cursor: "pointer" }}>
+      <p style={{ fontFamily: FONT_DISPLAY, fontWeight: on ? 700 : 500, fontSize: 13, color: on ? GREEN_DARK : TEXT, margin: 0 }}>{children}</p>
     </div>
   );
 }

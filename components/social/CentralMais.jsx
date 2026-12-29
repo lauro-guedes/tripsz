@@ -1,7 +1,7 @@
 "use client";
 import { ChevronRight, History, MapPin, SquarePen } from "lucide-react";
 import { text } from "../convite/ConviteUi";
-import { BORDER, FONT_DISPLAY, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, FONT_DISPLAY, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import { ScreenHeader, SocialShell } from "./ui";
 
 const OPTIONS = [
@@ -22,11 +22,11 @@ export function CentralMais({ onNavigate, onLogout }) {
         </div>
         {OPTIONS.map(({ key, title, body, tag, icon: Icon }) => (
           <div key={key} role="button" aria-label={title} onClick={() => onNavigate(key)} style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 18, padding: 16, display: "flex", gap: 14, cursor: "pointer" }}>
-            <div style={{ width: 48, height: 48, borderRadius: 14, background: "rgba(0,200,83,0.12)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Icon size={24} color={GREEN_DARK} /></div>
+            <div style={{ width: 48, height: 48, borderRadius: 14, background: GREEN_BG, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Icon size={24} color={GREEN_DARK} /></div>
             <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
               <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 17, color: TEXT, margin: 0 }}>{title}</p>
               <p style={text(13, MUTED)}>{body}</p>
-              <span style={{ alignSelf: "flex-start", background: "rgba(0,200,83,0.12)", color: GREEN_DARK, borderRadius: 999, padding: "5px 12px", fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 11 }}>{tag}</span>
+              <span style={{ alignSelf: "flex-start", background: GREEN_BG, color: GREEN_DARK, borderRadius: 999, padding: "5px 12px", fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 11 }}>{tag}</span>
             </div>
             <ChevronRight size={20} color={MUTED} style={{ alignSelf: "center" }} />
           </div>

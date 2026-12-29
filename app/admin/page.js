@@ -1,4 +1,5 @@
 "use client";
+import { GOLD, GOLD_BG } from "../../lib/tokens";
 import { useState, useEffect } from "react";
 import { Tv, LayoutDashboard, Users, Map, CalendarDays, CreditCard, Landmark, Trophy, Settings2, Search, HelpCircle, Bell, Download, Calendar as CalendarIcon, MoreHorizontal, X, Menu, LogOut, Eye, EyeOff, ShieldAlert } from "lucide-react";
 import { useIsMobile } from "@/components/ui/useIsMobile";
@@ -54,13 +55,13 @@ function IndicatorCard({ label, value, hint, growth }) {
 
 function StatusBadge({ label }) {
   const colors = {
-    "Ativo": { bg: "rgba(0,200,83,0.08)", text: GREEN },
+    "Ativo": { bg: GREEN_BG, text: GREEN },
     "Cancelado": { bg: "rgba(239,68,68,0.08)", text: "#ef4444" },
     "Pendente": { bg: "rgba(234,179,8,0.1)", text: "#b48200" },
     "Legado (grátis)": { bg: "rgba(100,116,139,0.1)", text: MUTED },
     "Nunca assinou": { bg: "rgba(100,116,139,0.08)", text: MUTED },
     "Pausado": { bg: "rgba(234,179,8,0.1)", text: "#b48200" },
-    "Pago": { bg: "rgba(0,200,83,0.08)", text: GREEN },
+    "Pago": { bg: GREEN_BG, text: GREEN },
   };
   const c = colors[label] || colors["Nunca assinou"];
   return (
@@ -321,10 +322,10 @@ function UserDetailPanel({ email, userId, onClose }) {
               ) : resetStatus === "error" ? (
                 <p style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: "#dc2626", margin: 0 }}>Não foi possível enviar — tenta de novo.</p>
               ) : resetStatus === "confirming" ? (
-                <div style={{ background: "#fff9e6", border: "1px solid #b78103", borderRadius: 8, padding: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+                <div style={{ background: GOLD_BG, border: `1px solid ${GOLD}`, borderRadius: 8, padding: 12, display: "flex", flexDirection: "column", gap: 10 }}>
                   <p style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: "#92400e", margin: 0 }}>Isso envia um e-mail de redefinição de senha pra {data.email}. Confirma?</p>
                   <div style={{ display: "flex", gap: 8 }}>
-                    <div onClick={handleResetPassword} style={{ background: "#b78103", borderRadius: 6, padding: "8px 14px", cursor: "pointer" }}>
+                    <div onClick={handleResetPassword} style={{ background: GOLD, borderRadius: 6, padding: "8px 14px", cursor: "pointer" }}>
                       <p style={{ fontFamily: "Inter, sans-serif", fontWeight: 700, fontSize: 11, color: "#fff", margin: 0 }}>Confirmar envio</p>
                     </div>
                     <div onClick={() => setResetStatus("idle")} style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 6, padding: "8px 14px", cursor: "pointer" }}>

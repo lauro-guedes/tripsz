@@ -1,7 +1,7 @@
 "use client";
 import { authFetch } from "../../lib/authFetch";
 import { supabaseBrowser } from "../../lib/supabase";
-import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GOLD_BG, GOLD_BORDER, GREEN, GREEN_BUTTON2, MUTED, TEXT } from "../../lib/tokens";
+import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GOLD_BG, GOLD_BORDER, GREEN, MUTED, TEXT } from "../../lib/tokens";
 import { checkPassportAccess } from "../../lib/passportAccess";
 import { AuthedNav } from "../nav/AuthedNav";
 import { PagamentoModal } from "../pagamento/PagamentoModal";
@@ -177,7 +177,7 @@ export function Checkout({ answers, selectedOption, paymentNotice, onBack, onDon
                   {availableDays.map((d, i) => {
                     const active = i === selectedDayIdx;
                     return (
-                      <div key={i} onClick={() => setSelectedDayIdx(i)} style={{ background: active ? GREEN_BUTTON2 : "#fff", border: `1px solid ${active ? GREEN_BUTTON2 : BORDER}`, borderRadius: 10, padding: isMobile ? 8 : 12, width: isMobile ? "calc(25% - 9px)" : 96, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, cursor: "pointer" }}>
+                      <div key={i} onClick={() => setSelectedDayIdx(i)} style={{ background: active ? GREEN : "#fff", border: `1px solid ${active ? GREEN : BORDER}`, borderRadius: 10, padding: isMobile ? 8 : 12, width: isMobile ? "calc(25% - 9px)" : 96, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, cursor: "pointer" }}>
                         <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 12, color: active ? "#fff" : MUTED, margin: 0, textTransform: "capitalize" }}>{d.label}</p>
                         <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 18, color: active ? "#fff" : TEXT, margin: 0 }}>{d.day}</p>
                       </div>
@@ -199,7 +199,7 @@ export function Checkout({ answers, selectedOption, paymentNotice, onBack, onDon
                         <div
                           key={s.time}
                           onClick={() => s.available && setSelectedTime(s.time)}
-                          style={{ background: active ? GREEN_BUTTON2 : "#fff", border: `1px solid ${active ? GREEN_BUTTON2 : BORDER}`, borderRadius: 8, padding: "10px 14px", cursor: s.available ? "pointer" : "default", opacity: s.available ? 1 : 0.4 }}
+                          style={{ background: active ? GREEN : "#fff", border: `1px solid ${active ? GREEN : BORDER}`, borderRadius: 8, padding: "10px 14px", cursor: s.available ? "pointer" : "default", opacity: s.available ? 1 : 0.4 }}
                         >
                           <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: active ? "#fff" : TEXT, margin: 0, textDecoration: s.available ? "none" : "line-through" }}>{s.time}</p>
                         </div>

@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Message, PrimaryBtn, SecondaryBtn, text } from "../convite/ConviteUi";
 import { REPORT_REASONS } from "../../lib/social";
 import { reportProfile } from "../../lib/socialClient";
-import { BORDER, FONT_DISPLAY, GREEN, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, FONT_DISPLAY, GREEN, GREEN_BG, MUTED, TEXT } from "../../lib/tokens";
 import { Sheet } from "./ui";
 
 const row = (icon, label, onClick, danger = false) => (
@@ -56,7 +56,7 @@ export function ReportSheet({ title, intro, send, onClose, doneTitle = "Denúnci
         {REPORT_REASONS.map((r) => {
           const on = reason === r.id;
           return (
-            <div key={r.id} role="radio" aria-checked={on} onClick={() => setReason(r.id)} style={{ border: `1px solid ${on ? GREEN : BORDER}`, background: on ? "rgba(0,200,83,0.08)" : "#fff", borderRadius: 12, padding: "12px 14px", cursor: "pointer" }}>
+            <div key={r.id} role="radio" aria-checked={on} onClick={() => setReason(r.id)} style={{ border: `1px solid ${on ? GREEN : BORDER}`, background: on ? GREEN_BG : "#fff", borderRadius: 12, padding: "12px 14px", cursor: "pointer" }}>
               <p style={text(14, TEXT, { fontWeight: on ? 700 : 500 })}>{r.label}</p>
             </div>
           );

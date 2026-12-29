@@ -4,7 +4,7 @@ import { fetchCompanionRequests } from "../../lib/companionsClient";
 import { getSocialNotifications } from "../../lib/socialClient";
 import { supabaseBrowser } from "../../lib/supabase";
 import { initials } from "../../lib/textUtils";
-import { BORDER, FONT_DISPLAY, FONT_MONO, GOLD, GOLD_BG, GREEN, GREEN_BG, GREEN_BUTTON2, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, FONT_DISPLAY, FONT_MONO, GOLD, GOLD_BG, GREEN, GREEN_BG, MUTED, TEXT } from "../../lib/tokens";
 import { Icon } from "../ui/Icon";
 import { Wordmark } from "../ui/Wordmark";
 import { useIsMobile } from "../ui/useIsMobile";
@@ -27,7 +27,7 @@ export function AvatarCircle({ url, name, size = 36, fontSize }) {
     );
   }
   return (
-    <div style={{ background: GREEN_BUTTON2, width: size, height: size, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+    <div style={{ background: GREEN, width: size, height: size, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
       <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: fontSize || size * 0.4, color: "#fff", margin: 0 }}>{initials(name)}</p>
     </div>
   );

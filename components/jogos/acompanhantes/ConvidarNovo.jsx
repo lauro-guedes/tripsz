@@ -1,7 +1,7 @@
 "use client";
 import { Link2, Mail, MessageCircle, Pencil, Share2, ShieldCheck } from "lucide-react";
 import { canShare } from "../../../lib/inviteDelivery";
-import { BORDER, FONT_DISPLAY, GREEN, GREEN_DARK, MUTED, TEXT } from "../../../lib/tokens";
+import { BORDER, FONT_DISPLAY, GREEN, GREEN_BUTTON, GREEN_DARK, MUTED, TEXT } from "../../../lib/tokens";
 import { Field, GREEN_TINT, Message, text } from "../../convite/ConviteUi";
 import { mono } from "./ui";
 import { useConvidar } from "./useConvidar";
@@ -23,7 +23,7 @@ const DONE_TEXT = {
 
 function ActionBtn({ primary, icon: Icon, children, onClick, disabled }) {
   return (
-    <div role="button" aria-disabled={disabled} onClick={disabled ? undefined : onClick} style={{ background: primary ? GREEN : "#fff", border: `1px solid ${primary ? GREEN : BORDER}`, borderRadius: 12, height: 48, padding: "0 16px", boxSizing: "border-box", display: "flex", gap: 8, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.6 : 1, cursor: disabled ? "default" : "pointer", flex: 1, minWidth: 0 }}>
+    <div role="button" aria-disabled={disabled} onClick={disabled ? undefined : onClick} style={{ background: primary ? GREEN_BUTTON : "#fff", border: `1px solid ${primary ? GREEN_BUTTON : BORDER}`, borderRadius: 12, height: 48, padding: "0 16px", boxSizing: "border-box", display: "flex", gap: 8, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.6 : 1, cursor: disabled ? "default" : "pointer", flex: 1, minWidth: 0 }}>
       {Icon && <Icon size={16} color={TEXT} />}
       <p style={text(13, TEXT, { fontWeight: 700, lineHeight: "normal" })}>{children}</p>
     </div>

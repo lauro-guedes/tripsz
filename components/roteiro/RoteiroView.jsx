@@ -1,7 +1,7 @@
 "use client";
 import { supabaseBrowser } from "../../lib/supabase";
 import { teamLabel } from "../../lib/textUtils";
-import { BG, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GOLD_BG, GOLD_BORDER, GREEN, GREEN_BG, GREEN_BUTTON2, MUTED, TEXT } from "../../lib/tokens";
+import { BG, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GOLD_BG, GOLD_BORDER, GREEN, GREEN_BG, MUTED, TEXT } from "../../lib/tokens";
 import { consultingAvailable } from "../../lib/calendarCore";
 import { durationRange } from "../../lib/tripOptions";
 import TeamBadge from "../TeamBadge";
@@ -148,7 +148,7 @@ export function OptionCard({ opt, chosen, onChoose, isMobile, gamesById }) {
         </div>
         <div
           onClick={chosen ? undefined : () => onChoose(opt.key)}
-          style={{ background: chosen ? "#fff" : GREEN_BUTTON2, border: `1.5px solid ${chosen ? GREEN : GREEN_BUTTON2}`, borderRadius: 8, padding: "13px 24px", textAlign: "center", cursor: chosen ? "default" : "pointer" }}
+          style={{ background: chosen ? "#fff" : GREEN, border: `1.5px solid ${chosen ? GREEN : GREEN}`, borderRadius: 8, padding: "13px 24px", textAlign: "center", cursor: chosen ? "default" : "pointer" }}
         >
           <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 13, color: chosen ? GREEN : "#fff", textTransform: "uppercase", margin: 0 }}>
             {chosen ? `✓ Opção ${opt.key} escolhida` : `Escolher opção ${opt.key}`}
@@ -205,7 +205,7 @@ export function ConsultoriaCard({ chosenOpt, needChoice, onHire, onNeedChoice, i
       )}
       <div
         onClick={enabled ? onHire : onNeedChoice}
-        style={{ background: GREEN_BUTTON2, opacity: enabled ? 1 : 0.45, padding: "14px 24px", borderRadius: 8, cursor: enabled ? "pointer" : "not-allowed", textAlign: "center" }}
+        style={{ background: GREEN, opacity: enabled ? 1 : 0.45, padding: "14px 24px", borderRadius: 8, cursor: enabled ? "pointer" : "not-allowed", textAlign: "center" }}
       >
         <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 13, color: "#fff", textTransform: "uppercase", margin: 0 }}>Contratar e agendar conversa</p>
       </div>

@@ -1,15 +1,13 @@
 "use client";
+import { GREEN, GREEN_BG, GREEN_BUTTON, MUTED } from "../../lib/tokens";
 import { useState, useEffect } from "react";
 import { Eye, EyeOff, Check } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase";
 
-const GREEN = "#00c853";
-const GREEN_BUTTON = "#00e676";
 const BG = "#f8fafc";
 const BORDER = "#e2e8f0";
 const TEXT = "#0f172a";
 const BODY = "#334155";
-const MUTED = "#64748b";
 
 function CriteriaDot({ met, label }) {
   return (
@@ -111,7 +109,7 @@ export default function RedefinirSenhaPage() {
 
         {status === "success" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ width: 48, height: 48, borderRadius: 24, background: "rgba(0,200,83,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 48, height: 48, borderRadius: 24, background: GREEN_BG, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Check size={24} color={GREEN} />
             </div>
             <p style={{ fontWeight: 700, fontSize: 18, color: TEXT, margin: 0 }}>Senha atualizada com sucesso</p>

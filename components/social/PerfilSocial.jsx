@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { checkPassportAccess } from "../../lib/passportAccess";
 import { Message, text } from "../convite/ConviteUi";
 import { shareProfile } from "../../lib/profileShare";
-import { BORDER, FONT_DISPLAY, GREEN, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, FONT_DISPLAY, GREEN, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import TeamBadge from "../TeamBadge";
 import { ClubePicker } from "./ClubePicker";
 import { ConquistasTab } from "./ConquistasTab";
@@ -126,7 +126,7 @@ export function PerfilSocial({ username = null, onNavigate, onLogout, onBack }) 
     const shareBtn = <SmallBtn kind="soft" onClick={share} label="Compartilhar perfil">Compartilhar perfil</SmallBtn>;
     const club = pr.heartClub;
     const clubBtn = club ? (
-      <div role="button" aria-label="Clube do coração: trocar" onClick={() => setClubOpen(true)} style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(0,200,83,0.1)", borderRadius: 999, padding: "6px 14px 6px 8px", cursor: "pointer" }}>
+      <div role="button" aria-label="Clube do coração: trocar" onClick={() => setClubOpen(true)} style={{ display: "inline-flex", alignItems: "center", gap: 8, background: GREEN_BG, borderRadius: 999, padding: "6px 14px 6px 8px", cursor: "pointer" }}>
         <TeamBadge name={club.name} url={club.logo} size={24} />
         <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 13, color: GREEN_DARK }}>{club.name}</span>
       </div>

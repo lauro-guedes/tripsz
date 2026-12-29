@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Message } from "../convite/ConviteUi";
 import { initialsOf } from "../../lib/social";
 import { ACCEPT, uploadSocialImage } from "../../lib/socialMedia";
-import { BORDER, FONT_DISPLAY, GREEN, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, FONT_DISPLAY, GREEN, GREEN_BG, MUTED, TEXT } from "../../lib/tokens";
 import { Avatar } from "./ui";
 
 /** Foto de perfil: tirar agora, escolher da galeria ou ficar com as iniciais (monograma). */
@@ -51,7 +51,7 @@ export function AvatarPicker({ value, name, coverUrl, onChange, userId }) {
       <input ref={gallery} type="file" accept={ACCEPT} onChange={pick} style={{ display: "none" }} aria-label="Escolher foto de perfil da galeria" />
       <div>
         <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 11, color: MUTED, textTransform: "uppercase", margin: "0 0 8px" }}>Ou escolha um monograma</p>
-        <div role="button" aria-label={`Usar monograma ${mono}`} aria-pressed={!value} onClick={() => onChange(null)} style={{ width: 52, height: 52, borderRadius: 999, border: `2px solid ${!value ? GREEN : BORDER}`, background: !value ? "rgba(0,200,83,0.1)" : "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+        <div role="button" aria-label={`Usar monograma ${mono}`} aria-pressed={!value} onClick={() => onChange(null)} style={{ width: 52, height: 52, borderRadius: 999, border: `2px solid ${!value ? GREEN : BORDER}`, background: !value ? GREEN_BG : "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
           <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 15, color: TEXT, margin: 0 }}>{mono}</p>
         </div>
       </div>

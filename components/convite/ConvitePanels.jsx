@@ -1,6 +1,6 @@
 "use client";
 import { Clock, MailCheck, Ticket } from "lucide-react";
-import { BORDER, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, GOLD, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import { Reassurance } from "./ConviteParts";
 import { Card, Field, GoogleButton, LinkBtn, Message, Notice, OrDivider, PrimaryBtn, SecondaryBtn, smallText } from "./ConviteUi";
 
@@ -70,7 +70,7 @@ export function ExpiredPanel({ inviterName, msg, onRequest, onSkip }) {
   return (
     <>
       <Card>
-        <Notice tone="amber" icon={<Clock size={24} color="#b78103" />} title="Este convite expirou">
+        <Notice tone="amber" icon={<Clock size={24} color={GOLD} />} title="Este convite expirou">
           Este link não pode mais guardar a partida no seu Passaporte. Peça um novo convite a {inviterName} ou crie sua conta sem este jogo.
         </Notice>
         <p style={{ ...smallText(15, TEXT), fontWeight: 700 }}>Continue do seu jeito</p>
@@ -110,7 +110,7 @@ export function ConfirmEmailPanel({ email, onLogin }) {
   return (
     <>
       <Card>
-        <Notice icon={<MailCheck size={24} color="#008a3a" />} title="Quase lá! Confirme seu e-mail">
+        <Notice icon={<MailCheck size={24} color={GREEN_DARK} />} title="Quase lá! Confirme seu e-mail">
           Enviamos um link de confirmação para {email}. Depois de confirmar e entrar, esse jogo entra no seu Passaporte automaticamente.
         </Notice>
         <SecondaryBtn onClick={onLogin}>Já confirmei · Entrar</SecondaryBtn>

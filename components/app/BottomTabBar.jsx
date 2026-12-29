@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { PanelLeft, Plus, Route } from "lucide-react";
 import { supabaseBrowser } from "../../lib/supabase";
-import { BORDER, FONT_DISPLAY, GREEN } from "../../lib/tokens";
+import { BORDER, FONT_DISPLAY, GREEN, GREEN_BG, GREEN_DARK, GREEN_SHADOW } from "../../lib/tokens";
 import { initials } from "../../lib/textUtils";
 import { Icon } from "../ui/Icon";
 
@@ -32,10 +32,10 @@ export function BottomTabBar({ screen, onNavigate }) {
   }, []);
 
   const item = (on, label, target, icon) => {
-    const color = on ? "#008a3a" : "#63738c";
+    const color = on ? GREEN_DARK : "#63738c";
     return (
       <div role="button" aria-label={label} aria-current={on ? "page" : undefined} onClick={() => onNavigate(target)} style={{ height: TAB_BAR_HEIGHT, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, cursor: "pointer" }}>
-        <div style={{ width: 56, height: 30, borderRadius: 15, background: on ? "rgba(0,200,83,0.14)" : "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>{icon(color)}</div>
+        <div style={{ width: 56, height: 30, borderRadius: 15, background: on ? GREEN_BG : "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>{icon(color)}</div>
         <p style={{ fontFamily: FONT_DISPLAY, fontWeight: on ? 700 : 500, fontSize: 10.5, color, margin: 0 }}>{label}</p>
       </div>
     );
@@ -46,7 +46,7 @@ export function BottomTabBar({ screen, onNavigate }) {
       {item(HOME.includes(screen), "Início", "feed", (c) => <PanelLeft size={22} color={c} strokeWidth={2} />)}
       {item(STADIUMS.includes(screen), "Estádios", "estadios", (c) => <Icon name="stadium" size={22} color={c} />)}
       <div onClick={() => onNavigate("central")} role="button" aria-label="Adicionar" style={{ height: TAB_BAR_HEIGHT, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
-        <div style={{ width: 48, height: 48, borderRadius: 24, background: GREEN, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: ADD.includes(screen) ? "0 0 0 4px rgba(0,200,83,0.2)" : "0 4px 10px rgba(0,200,83,0.3)" }}>
+        <div style={{ width: 48, height: 48, borderRadius: 24, background: GREEN, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: ADD.includes(screen) ? `0 0 0 4px ${GREEN_BG}` : `0 4px 10px ${GREEN_SHADOW}` }}>
           <Plus size={26} color="#fff" strokeWidth={2.6} />
         </div>
       </div>

@@ -2,7 +2,7 @@
 import { RADIUS_OPTIONS, cityShortName, cityWithoutCountry, formatLongDate, kickoffParts, maxSearchDate, todayInSaoPaulo } from "../../lib/calendarUtils";
 import { supabaseBrowser } from "../../lib/supabase";
 import { teamLabel } from "../../lib/textUtils";
-import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GOLD_BG, GREEN, MUTED, TEXT } from "../../lib/tokens";
+import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GOLD_BG, GREEN, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import TeamBadge from "../TeamBadge";
 import { GAME_CARD_STYLE, GameDateLine, GameLeagueLine, GameRemoveLink, GameTag } from "./GameCardParts";
 import { OndeAssistir } from "./OndeAssistir";
@@ -310,8 +310,8 @@ export function BuscarJogos({ onNavigate, onLogout, embedded = false }) {
           {saved ? (
             <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
               <div style={{ background: "#eafbf1", borderRadius: 8, padding: "10px 16px", display: "flex", gap: 8, alignItems: "center" }}>
-                <Check size={16} color="#008a3a" />
-                <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 13, color: "#008a3a", margin: 0, whiteSpace: "nowrap" }}>No meu calendário</p>
+                <Check size={16} color={GREEN_DARK} />
+                <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 13, color: GREEN_DARK, margin: 0, whiteSpace: "nowrap" }}>No meu calendário</p>
               </div>
               <GameRemoveLink onClick={() => handleRemove(g)} disabled={addingId === g.id}>{addingId === g.id ? "Removendo..." : "Remover do calendário"}</GameRemoveLink>
             </div>
@@ -333,7 +333,7 @@ export function BuscarJogos({ onNavigate, onLogout, embedded = false }) {
       <div style={{ background: "linear-gradient(180deg, #e6f5ec 0%, #f8fafc 100%)", padding: isMobile ? `32px ${px}` : `56px ${px}`, display: "flex", flexDirection: isMobile ? "column" : "row", alignItems: isMobile ? "flex-start" : "center", justifyContent: "space-between", gap: 24 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 1 }}>
           <div style={{ background: "#eafbf1", padding: "6px 12px", borderRadius: 4, width: "fit-content" }}>
-            <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: "#008a3a", margin: 0 }}>FUTEBOL PELO CAMINHO</p>
+            <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: GREEN_DARK, margin: 0 }}>FUTEBOL PELO CAMINHO</p>
           </div>
           <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 36 : 56, lineHeight: 1.05, color: TEXT, margin: 0 }}>Buscar jogos</p>
           <p style={{ fontFamily: FONT_BODY, fontSize: isMobile ? 16 : 18, lineHeight: 1.5, color: BODY, margin: 0 }}>Escolha uma data e uma cidade. Encontre sua próxima experiência de arquibancada.</p>
@@ -476,7 +476,7 @@ export function BuscarJogos({ onNavigate, onLogout, embedded = false }) {
               <Check size={13} color="#fff" />
             </div>
             <p style={{ fontFamily: FONT_DISPLAY, fontSize: 14, color: BODY, margin: 0, flex: 1, minWidth: 200 }}>{lastAdded} foi adicionado ao seu calendário.</p>
-            <p onClick={() => onNavigate("calendario")} style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: "#008a3a", margin: 0, cursor: "pointer", whiteSpace: "nowrap" }}>Ver Meu calendário →</p>
+            <p onClick={() => onNavigate("calendario")} style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: GREEN_DARK, margin: 0, cursor: "pointer", whiteSpace: "nowrap" }}>Ver Meu calendário →</p>
           </div>
         )}
 

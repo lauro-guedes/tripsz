@@ -38,7 +38,7 @@ export function BroadcastsView({ email }) {
       else setRes(d);
     } catch { setErr("Não foi possível concluir agora."); } finally { busyRef.current = false; setBusy(null); }
   };
-  const btn = (primary) => ({ fontFamily: "Inter, sans-serif", fontSize: 12, fontWeight: 600, borderRadius: 8, padding: "9px 14px", cursor: "pointer", border: `1px solid ${primary ? GREEN : BORDER}`, background: primary ? GREEN : "#fff", color: primary ? "#04361c" : TEXT, opacity: busy ? 0.6 : 1 });
+  const btn = (primary) => ({ fontFamily: "Inter, sans-serif", fontSize: 12, fontWeight: 600, borderRadius: 8, padding: "9px 14px", cursor: "pointer", border: `1px solid ${primary ? GREEN : BORDER}`, background: primary ? GREEN : "#fff", color: primary ? "#fff" : TEXT, opacity: busy ? 0.6 : 1 });
   const d = res && res.details;
   const channelsOf = (g) => (res.items && res.items[g.id] ? res.items[g.id].channels.map((c) => (c.note ? `${c.name} (${c.note})` : c.name)).join(" · ") : null);
   const rejectionOf = (g) => { const r = (res.rejected || []).find((x) => Number(x.id) === g.id); return r ? r.reason : "o Gemini não respondeu este jogo"; };

@@ -2,7 +2,7 @@
 import { WEEKDAY_HEADERS, buildMonthGrid, kickoffParts, monthName, monthTitle, shiftMonth, todayInSaoPaulo } from "../../lib/calendarUtils";
 import { supabaseBrowser } from "../../lib/supabase";
 import { teamLabel } from "../../lib/textUtils";
-import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GREEN, MUTED, TEXT } from "../../lib/tokens";
+import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import TeamBadge from "../TeamBadge";
 import { OndeAssistir } from "./OndeAssistir";
 import { GAME_CARD_STYLE, GameDateLine, GameLeagueLine, GameRemoveLink, GameTag } from "./GameCardParts";
@@ -92,7 +92,7 @@ export function MeuCalendario({ onNavigate, onLogout, embedded = false }) {
         {!embedded && (
         <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 1 }}>
           <div style={{ background: "#eafbf1", padding: "6px 12px", borderRadius: 4, width: "fit-content" }}>
-            <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: "#008a3a", margin: 0 }}>SUA PRÓXIMA ARQUIBANCADA</p>
+            <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: GREEN_DARK, margin: 0 }}>SUA PRÓXIMA ARQUIBANCADA</p>
           </div>
           <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 36 : 56, lineHeight: 1.05, color: TEXT, margin: 0 }}>Meu calendário</p>
           <p style={{ fontFamily: FONT_BODY, fontSize: isMobile ? 16 : 18, lineHeight: 1.5, color: BODY, margin: 0 }}>Os jogos que você quer viver, organizados em um só lugar.</p>
@@ -143,7 +143,7 @@ export function MeuCalendario({ onNavigate, onLogout, embedded = false }) {
                     const marked = daysWithGames.has(cell.dateKey);
                     return (
                       <div key={cell.dateKey} style={{ flex: 1, minWidth: 0, height: isMobile ? 48 : 76, borderRadius: 8, background: marked ? "#eafbf1" : cell.inMonth ? BG : "#fff", display: "flex", flexDirection: "column", gap: 8, alignItems: "center", justifyContent: "center" }}>
-                        <p style={{ fontFamily: FONT_DISPLAY, fontWeight: marked ? 700 : 400, fontSize: 15, color: marked ? "#008a3a" : cell.inMonth ? TEXT : "#94a3b8", margin: 0 }}>{cell.day}</p>
+                        <p style={{ fontFamily: FONT_DISPLAY, fontWeight: marked ? 700 : 400, fontSize: 15, color: marked ? GREEN_DARK : cell.inMonth ? TEXT : "#94a3b8", margin: 0 }}>{cell.day}</p>
                         {marked && <div style={{ width: 6, height: 6, borderRadius: 3, background: GREEN }} />}
                       </div>
                     );

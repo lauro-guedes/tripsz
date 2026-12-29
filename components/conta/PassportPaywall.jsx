@@ -1,7 +1,7 @@
 "use client";
 import { FAN_LEVEL_TEXTS } from "../../lib/fanLevels";
 import { initials } from "../../lib/textUtils";
-import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GREEN, GREEN_BG, GREEN_BUTTON, GREEN_BUTTON2, MUTED, TEXT } from "../../lib/tokens";
+import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GREEN, GREEN_BG, GREEN_BUTTON, GREEN_SHADOW, MUTED, TEXT } from "../../lib/tokens";
 import { PassportCheckout } from "../pagamento/PassportCheckout";
 import { Badge } from "../ui/Badge";
 import { useIsMobile } from "../ui/useIsMobile";
@@ -41,13 +41,13 @@ export function PassportPaywall({ userId, userEmail, userName, userAvatar, onCre
         </div>
           )}
         {!hidePassCard && (
-        <div style={{ position: "relative", background: "#fff", border: `2px solid ${GREEN}`, boxShadow: "0px 12px 24px rgba(0,200,83,0.08)", borderRadius: 16, padding: isMobile ? 20 : 32, width: isMobile ? "calc(100% - 32px)" : 420, maxWidth: "100%", boxSizing: "border-box", alignSelf: isMobile ? "center" : undefined, flexShrink: 0, display: "flex", flexDirection: "column", gap: 24 }}>
+        <div style={{ position: "relative", background: "#fff", border: `2px solid ${GREEN}`, boxShadow: `0px 12px 24px ${GREEN_SHADOW}`, borderRadius: 16, padding: isMobile ? 20 : 32, width: isMobile ? "calc(100% - 32px)" : 420, maxWidth: "100%", boxSizing: "border-box", alignSelf: isMobile ? "center" : undefined, flexShrink: 0, display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 16, color: TEXT, margin: 0 }}>PASSAPORTE DE ESTÁDIOS</p>
             <Award size={22} color={GREEN} />
           </div>
           <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-            <div style={{ width: 80, height: 100, borderRadius: 8, border: `1px solid ${BORDER}`, overflow: "hidden", flexShrink: 0, background: GREEN_BUTTON2, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 80, height: 100, borderRadius: 8, border: `1px solid ${BORDER}`, overflow: "hidden", flexShrink: 0, background: GREEN, display: "flex", alignItems: "center", justifyContent: "center" }}>
               {userAvatar ? <img src={userAvatar} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 24, color: "#fff", margin: 0 }}>{initials(userName)}</p>}
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

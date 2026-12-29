@@ -1,3 +1,4 @@
+import { MUTED } from "../../lib/tokens";
 export const metadata = {
   title: "Termos de Uso — Vou de Arquibancada",
   alternates: { canonical: "/termos" },
@@ -6,7 +7,7 @@ export const metadata = {
 const S = {
   page: { maxWidth: 800, margin: "0 auto", padding: "64px 24px", fontFamily: "'Inter', sans-serif", color: "#0f172a", lineHeight: 1.6 },
   h1: { fontSize: 32, fontWeight: 700, marginBottom: 8 },
-  updated: { fontSize: 13, color: "#64748b", marginBottom: 40 },
+  updated: { fontSize: 13, color: MUTED, marginBottom: 40 },
   h2: { fontSize: 20, fontWeight: 700, marginTop: 40, marginBottom: 12 },
   p: { fontSize: 15, color: "#334155", marginBottom: 16 },
   li: { fontSize: 15, color: "#334155", marginBottom: 8 },

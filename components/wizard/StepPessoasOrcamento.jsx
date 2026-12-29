@@ -1,5 +1,5 @@
 "use client";
-import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GREEN, MUTED, TEXT } from "../../lib/tokens";
+import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_BG, MUTED, TEXT } from "../../lib/tokens";
 import { MobileProgress, WIZARD_TOTAL, WizardBottomBar, WizardTopBar } from "../nav/WizardChrome";
 import { PACKAGE_TYPES } from "../../lib/packageTypes";
 import { useIsMobile } from "../ui/useIsMobile";
@@ -58,7 +58,7 @@ export function StepPessoasOrcamento({ answers, setAnswers, onNext, onBack, onHo
             {PACKAGE_TYPES.map((p) => {
               const on = answers.packageType === p.id;
               return (
-                <div key={p.id} onClick={() => { setError(null); setAnswers((a) => ({ ...a, packageType: p.id })); }} role="radio" aria-checked={on} style={{ background: on ? "rgba(0,200,83,0.06)" : "#fff", border: `1.5px solid ${on ? GREEN : BORDER}`, borderRadius: 12, padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}>
+                <div key={p.id} onClick={() => { setError(null); setAnswers((a) => ({ ...a, packageType: p.id })); }} role="radio" aria-checked={on} style={{ background: on ? GREEN_BG : "#fff", border: `1.5px solid ${on ? GREEN : BORDER}`, borderRadius: 12, padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}>
                   <div style={{ width: 20, height: 20, borderRadius: 10, border: `2px solid ${on ? GREEN : BORDER}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     {on && <div style={{ width: 10, height: 10, borderRadius: 5, background: GREEN }} />}
                   </div>

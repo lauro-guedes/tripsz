@@ -2,7 +2,7 @@
 import { Heart, MessageCircle, MoreHorizontal } from "lucide-react";
 import { text } from "../convite/ConviteUi";
 import { timeAgo } from "../../lib/social";
-import { BORDER, FONT_DISPLAY, GREEN, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, FONT_DISPLAY, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import { Avatar } from "./ui";
 
 const VIS = { public: "Público", friends: "Seguidores", private: "Só eu" };
@@ -33,7 +33,7 @@ export function PostCard({ post, onLike, onComments, onMenu, onOpenProfile }) {
             <p style={text(12, MUTED)}>@{p.author.username} · {timeAgo(p.createdAt)} · {VIS[p.visibility] || "Público"}</p>
           </div>
         </div>
-        {p.kind === "checkin" && <span style={{ background: "rgba(0,200,83,0.12)", color: GREEN_DARK, borderRadius: 999, padding: "4px 10px", fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 11 }}>Check-in</span>}
+        {p.kind === "checkin" && <span style={{ background: GREEN_BG, color: GREEN_DARK, borderRadius: 999, padding: "4px 10px", fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 11 }}>Check-in</span>}
         <div role="button" aria-label="Mais opções da publicação" onClick={() => onMenu(p)} style={{ cursor: "pointer", display: "flex", padding: 4 }}><MoreHorizontal size={20} color={MUTED} /></div>
       </div>
       {p.body && <p style={{ ...text(14, TEXT), whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{p.body}</p>}

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { text } from "../convite/ConviteUi";
 import { XP_TIERS, computeTier } from "../../lib/fanLevels";
 import { supabaseBrowser } from "../../lib/supabase";
-import { BORDER, FONT_DISPLAY, GREEN, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, FONT_DISPLAY, GREEN, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import { ScreenHeader } from "../social/ui";
 
 /** As abas da Jornada. A chave é a própria tela (assim cada aba tem o seu endereço e o botão voltar funciona). */
@@ -49,7 +49,7 @@ function VoceCard({ onNavigate }) {
   return (
     <div role="button" aria-label="Ver ranking" onClick={() => onNavigate("ranking")} style={{ ...box, cursor: "pointer", display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span style={{ background: "rgba(0,200,83,0.12)", color: GREEN_DARK, borderRadius: 999, padding: "4px 10px", fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 11 }}>VOCÊ</span>
+        <span style={{ background: GREEN_BG, color: GREEN_DARK, borderRadius: 999, padding: "4px 10px", fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 11 }}>VOCÊ</span>
         <span role="button" aria-label="Ver meu nível" onClick={(e) => { e.stopPropagation(); onNavigate("nivel"); }} style={{ display: "inline-flex", alignItems: "center", gap: 2, cursor: "pointer", padding: "4px 0 4px 8px" }}><span style={text(12, GREEN_DARK, { fontWeight: 700 })}>Ver meu nível</span><ChevronRight size={16} color={GREEN_DARK} /></span>
       </div>
       <div>

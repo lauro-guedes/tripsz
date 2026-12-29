@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Message, SecondaryBtn, text } from "../convite/ConviteUi";
 import { saveMyProfile } from "../../lib/socialClient";
 import TeamBadge from "../TeamBadge";
-import { BORDER, FONT_DISPLAY, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, FONT_DISPLAY, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import { Sheet } from "./ui";
 
 /** Escolha do Clube do coração: busca o time (API-Football), toca e pronto. Com um clube já escolhido, dá pra trocar ou remover. */
@@ -64,7 +64,7 @@ export function ClubePicker({ current, onClose, onSaved }) {
         ))}
       </div>
       {current && (
-        <div style={{ display: "flex", alignItems: "center", gap: 12, background: "rgba(0,200,83,0.08)", borderRadius: 14, padding: "10px 12px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, background: GREEN_BG, borderRadius: 14, padding: "10px 12px" }}>
           <TeamBadge name={current.name} url={current.logo} size={36} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={text(11, GREEN_DARK, { fontWeight: 800 })}>SEU CLUBE DO CORAÇÃO</p>

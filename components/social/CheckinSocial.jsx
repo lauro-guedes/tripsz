@@ -8,7 +8,7 @@ import { getPosition } from "../../lib/devicePosition";
 import { POST_BODY_MAX } from "../../lib/socialPostRules";
 import { nearbyStadiums, publishPost, setPostVisibility } from "../../lib/socialClient";
 import { getVenuePhoto } from "../../lib/venuePhoto";
-import { BORDER, FONT_DISPLAY, GREEN, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { BORDER, FONT_DISPLAY, GREEN, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import { kickoffLabel } from "./FeedSocial";
 import { PhotoPicker, VisibilityPicker } from "./PhotoPicker";
 import { EmptyState, ScreenHeader, SmallBtn, SocialShell } from "./ui";
@@ -73,7 +73,7 @@ function Concluido({ done, onNavigate }) {
       <ScreenHeader title="Presença registrada" onBack={() => onNavigate("feed")} />
       <div style={{ padding: "8px 16px 28px", display: "flex", flexDirection: "column", gap: 16, alignItems: "stretch" }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, padding: "10px 0" }}>
-          <div style={{ width: 84, height: 84, borderRadius: 42, background: "rgba(0,200,83,0.12)", display: "flex", alignItems: "center", justifyContent: "center" }}><Check size={40} color={GREEN} /></div>
+          <div style={{ width: 84, height: 84, borderRadius: 42, background: GREEN_BG, display: "flex", alignItems: "center", justifyContent: "center" }}><Check size={40} color={GREEN} /></div>
           <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 26, color: TEXT, margin: 0, textAlign: "center" }}>{game ? "Você está no jogo!" : "Check-in feito!"}</h2>
           <p style={{ ...text(14, MUTED), textAlign: "center" }}>{note}</p>
         </div>
@@ -82,7 +82,7 @@ function Concluido({ done, onNavigate }) {
           <p style={text(17, TEXT, { fontWeight: 800 })}>{game ? `${game.home} × ${game.away}` : stadium.name}</p>
           <p style={text(13, MUTED)}>{[game && game.competition, stadium.name].filter(Boolean).join(" · ")}</p>
           <p style={text(13, GREEN_DARK, { fontWeight: 700 })}>📍 Seu check-in está registrado</p>
-          <span style={{ alignSelf: "flex-start", background: "rgba(0,200,83,0.12)", color: GREEN_DARK, borderRadius: 999, padding: "5px 12px", fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 12 }}>{VIS[visibility] || "Público"} · Presença atual</span>
+          <span style={{ alignSelf: "flex-start", background: GREEN_BG, color: GREEN_DARK, borderRadius: 999, padding: "5px 12px", fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 12 }}>{VIS[visibility] || "Público"} · Presença atual</span>
         </div>
         <Message msg={error} />
         {registered && <PrimaryBtn onClick={companions}>Quem foi com você?</PrimaryBtn>}
@@ -167,7 +167,7 @@ export function CheckinSocial({ onNavigate, onLogout }) {
     <SocialShell onNavigate={onNavigate} onLogout={onLogout}>
       <ScreenHeader title="Fazer check-in" onBack={() => onNavigate("central")} />
       <div style={{ padding: "0 16px 32px", display: "flex", flexDirection: "column", gap: 16 }}>
-        <span style={{ alignSelf: "flex-start", background: "rgba(0,200,83,0.12)", color: GREEN_DARK, borderRadius: 999, padding: "6px 12px", fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 12 }}>PRESENÇA ATUAL · {String(d.getDate()).padStart(2, "0")} {MONTHS[d.getMonth()]} {d.getFullYear()}</span>
+        <span style={{ alignSelf: "flex-start", background: GREEN_BG, color: GREEN_DARK, borderRadius: 999, padding: "6px 12px", fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 12 }}>PRESENÇA ATUAL · {String(d.getDate()).padStart(2, "0")} {MONTHS[d.getMonth()]} {d.getFullYear()}</span>
         {phase === "locating" && <EmptyState title="Procurando estádios perto de você..." body="Permita o acesso à localização se o aparelho pedir." />}
         {(phase === "denied" || phase === "error") && (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
@@ -193,7 +193,7 @@ export function CheckinSocial({ onNavigate, onLogout }) {
                   <p style={label}>Estádio selecionado</p>
                   <p role="button" aria-label="Alterar estádio" onClick={() => setChanging(true)} style={{ ...text(14, GREEN_DARK, { fontWeight: 700 }), cursor: "pointer" }}>Alterar</p>
                 </div>
-                <div style={{ background: "rgba(0,200,83,0.08)", border: `1px solid ${GREEN}`, borderRadius: 16, padding: 12, display: "flex", gap: 12, alignItems: "center" }}>
+                <div style={{ background: GREEN_BG, border: `1px solid ${GREEN}`, borderRadius: 16, padding: 12, display: "flex", gap: 12, alignItems: "center" }}>
                   <Thumb name={chosen.name} city={chosen.city} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={text(16, TEXT, { fontWeight: 800 })}>{chosen.name}</p>
@@ -209,7 +209,7 @@ export function CheckinSocial({ onNavigate, onLogout }) {
                   {shown.map((s) => {
                     const on = picked === s.key;
                     return (
-                      <div key={s.key} role="button" aria-label={`Check-in em ${s.name}`} aria-pressed={on} aria-disabled={!s.atStadium} onClick={() => s.atStadium && choose(s)} style={{ background: on ? "rgba(0,200,83,0.08)" : "#fff", border: `1px solid ${on ? GREEN : BORDER}`, borderRadius: 14, padding: "12px 14px", display: "flex", gap: 12, alignItems: "center", cursor: s.atStadium ? "pointer" : "default", opacity: s.atStadium ? 1 : 0.55 }}>
+                      <div key={s.key} role="button" aria-label={`Check-in em ${s.name}`} aria-pressed={on} aria-disabled={!s.atStadium} onClick={() => s.atStadium && choose(s)} style={{ background: on ? GREEN_BG : "#fff", border: `1px solid ${on ? GREEN : BORDER}`, borderRadius: 14, padding: "12px 14px", display: "flex", gap: 12, alignItems: "center", cursor: s.atStadium ? "pointer" : "default", opacity: s.atStadium ? 1 : 0.55 }}>
                         <MapPin size={22} color={s.atStadium ? GREEN : MUTED} />
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <p style={text(15, TEXT, { fontWeight: 700 })}>{s.name}</p>
@@ -236,7 +236,7 @@ export function CheckinSocial({ onNavigate, onLogout }) {
                       <p style={text(17, TEXT, { fontWeight: 800 })}>{g.home} × {g.away}</p>
                       <p style={text(13, MUTED)}>{[g.competition, chosen.name].filter(Boolean).join(" · ")}</p>
                       {g.presentCount > 0 && <p style={text(13, GREEN_DARK, { fontWeight: 700 })}>📍 {plural(g.presentCount, "torcedor presente", "torcedores presentes")}</p>}
-                      {on && <span style={{ alignSelf: "flex-start", background: "rgba(0,200,83,0.12)", color: GREEN_DARK, borderRadius: 999, padding: "5px 12px", fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 12 }}>{g.home} × {g.away} · Selecionado</span>}
+                      {on && <span style={{ alignSelf: "flex-start", background: GREEN_BG, color: GREEN_DARK, borderRadius: 999, padding: "5px 12px", fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 12 }}>{g.home} × {g.away} · Selecionado</span>}
                     </div>
                   );
                 })}
