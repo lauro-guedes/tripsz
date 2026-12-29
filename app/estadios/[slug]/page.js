@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { allStadiums, stadiumBySlug } from "../../../lib/stadiumPages";
 import { cachedVenueInfo } from "../../../lib/venueWiki";
 import { StadiumPhoto } from "./StadiumPhoto";
+import { VoltarEstadios } from "../VoltarEstadios";
 import { teamLabel } from "../../../lib/textUtils";
 import { SITE_URL } from "../../../lib/siteUrl";
 import { Shield } from "lucide-react";
@@ -83,6 +84,7 @@ export default async function Page({ params }) {
     <PublicShell active="Estádios">
       <style>{CSS}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <VoltarEstadios />
       <div className="vda-sd-cover">
         <StadiumPhoto name={s.name} city={s.city} alt={`${s.name}${where ? `, ${where}` : ""}`} initial={photo ? { url: photo, source: info.source, page: info.page } : null} />
         <div className="vda-sd-cover-text">
@@ -142,7 +144,6 @@ export default async function Page({ params }) {
             <p style={{ fontSize: 15, lineHeight: 1.5, color: BODY, margin: "8px 0 2px" }}>Cruzamos as partidas disponíveis e montamos a melhor sequência de cidades para a sua viagem.</p>
             <LandingLink target="roteiro" style={{ display: "inline-block", padding: "12px 0", marginBottom: -12, color: GREEN, fontWeight: 600, fontSize: 14 }}>Montar meu roteiro</LandingLink>
           </section>
-          <p style={{ fontSize: 14, margin: 0 }}><a href="/estadios" style={{ display: "inline-block", padding: "12px 0", color: MUTED }}>← Todos os estádios</a></p>
         </aside>
       </div>
     </PublicShell>
