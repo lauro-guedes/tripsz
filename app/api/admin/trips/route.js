@@ -1,63 +1,20 @@
-import { supabaseAdmin } from "@/lib/supabase";
-import { requireAdmin } from "@/lib/serverAuth";
+import { loadTrips, peopleById } from "@/lib/adminData";
+import { dayOf, ratio, shiftDay, startOf } from "@/lib/adminMetrics";
+import { adminRoute } from "@/lib/adminRoute";
+import { searchKey } from "@/lib/searchKey";
 
 export const dynamic = "force-dynamic";
+const PAGE = 20;
 
-const PRIORITY_LABELS = {
-  classics: "Clássicos",
-  maxgames: "Máximo de jogos",
-  stadiums: "Mais estádios",
-};
-
-/**
- * GET /api/admin/trips?email=admin@tripsz.com
- * Painel administrativo — roteiros criados, direto da tabela
- * trip_answers. O roteiro em si é sempre grátis, é só uma visão.
- */
-export async function GET(request) {
-  const { searchParams } = new URL(request.url);
-  const email = searchParams.get("email");
-
-  if (!(await requireAdmin(request))) {
-    return Response.json({ error: "Acesso não autorizado." }, { status: 403 });
-  }
-
-  try {
-    const supabase = supabaseAdmin();
-
-    const { data: trips } = await supabase
-      .from("trip_answers")
-      .select("*, orders(status)")
-      .order("created_at", { ascending: false });
-    const allTrips = trips || [];
-
-    const { data: userList } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    const usersById = new Map((userList?.users || []).map((u) => [u.id, u]));
-
-    const rows = allTrips.map((t) => {
-      const user = usersById.get(t.user_id);
-      const hasPaidConsulting = t.orders?.some((o) => o.status === "paid");
-      return {
-        id: t.id,
-        userName: user?.user_metadata?.name || "Sem nome",
-        userEmail: user?.email || "—",
-        countries: t.countries || [],
-        dateStart: t.date_start,
-        dateEnd: t.date_end,
-        priority: PRIORITY_LABELS[t.priority] || t.priority || "—",
-        pace: t.pace,
-        createdAt: t.created_at,
-        hasPaidConsulting,
-      };
-    });
-
-    return Response.json({
-      trips: rows,
-      total: rows.length,
-      withConsulting: rows.filter((r) => r.hasPaidConsulting).length,
-    });
-  } catch (e) {
-    console.error("Erro em /api/admin/trips:", e);
-    return Response.json({ error: e.message || "Não foi possível carregar os roteiros." }, { status: 500 });
-  }
-}
+/** GET /api/admin/trips?q=&page= — roteiros que os torcedores criaram. Hoje todo roteiro é particular: não há publicar, salvar nem destacar no app. */
+export const GET = adminRoute("roteiros", "read", async ({ supabase, query }) => {
+  const [trips, people] = await Promise.all([loadTrips(supabase), peopleById(supabase)]), q = searchKey(query.q);
+  const uniq = (list) => [...new Set(list.filter(Boolean))];
+  const all = [...trips].sort((a, b) => b.created_at.localeCompare(a.created_at)).map((t) => {
+    const games = t.plan?.custom?.games?.length ? t.plan.custom.games : t.plan?.selected || [], cities = uniq(games.map((g) => g.venue?.city)), who = people.get(t.user_id);
+    return { id: t.id, name: (t.countries || []).join(", ") || "Roteiro", author: who?.username ? `@${who.username}` : who?.name || "Conta removida", games: games.length, stadiums: uniq(games.map((g) => g.venue?.name)).length, cities, from: t.date_start, to: t.date_end, chosen: t.selected_option !== null && t.selected_option !== undefined && t.selected_option !== "", at: t.created_at };
+  });
+  const rows = all.filter((r) => !q || searchKey(`${r.name} ${r.author} ${r.cities.join(" ")}`).includes(q)), page = Math.min(Math.max(1, Number.parseInt(query.page, 10) || 1), Math.max(1, Math.ceil(rows.length / PAGE)));
+  const chosen = all.filter((r) => r.chosen).length;
+  return { kpis: { total: all.length, month: all.filter((r) => r.at >= startOf(shiftDay(dayOf(), -29))).length, chosen, chosenShare: ratio(chosen, all.length, 0), authors: uniq(all.map((r) => r.author)).length }, rows: rows.slice((page - 1) * PAGE, page * PAGE), total: rows.length, page, pageSize: PAGE };
+});
