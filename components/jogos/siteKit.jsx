@@ -49,17 +49,20 @@ const CSS = `
 }
 `;
 
+/** Só os estilos, para telas com outra moldura (questionário do roteiro). */
+export const JogosStyles = () => <style>{CSS}</style>;
+
 /** Conteúdo das telas de jogos, com os estilos em comum. */
 export function JogosPage({ children }) {
   return <div className="vda-jg"><style>{CSS}</style>{children}</div>;
 }
 
 /** Título de uma tela dentro de Meus jogos, com o caminho de volta. No celular vira a barra de cima. */
-export function SubHead({ title, onBack, children }) {
+export function SubHead({ title, backLabel = "Voltar para Meus jogos", onBack, children }) {
   return (
     <div className="vda-jg-head vda-jg-sub">
       <div>
-        <button type="button" className="vda-jg-back" onClick={onBack}><ArrowLeft size={20} aria-hidden="true" /><span>Voltar para Meus jogos</span></button>
+        <button type="button" className="vda-jg-back" onClick={onBack}><ArrowLeft size={20} aria-hidden="true" /><span>{backLabel}</span></button>
         <h1>{title}</h1>
       </div>
       {children}

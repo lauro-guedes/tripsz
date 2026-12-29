@@ -13,9 +13,10 @@ import { useGoogleLoading } from "./useGoogleLoading";
 /**
  * Cadastro. Se o projeto pede confirmação de e-mail, chama `onConfirmEmail(email, rascunho)`;
  * se a sessão já nasce no cadastro, quem ouve a sessão (App) leva a pessoa adiante.
+ * `texts`: título, subtítulo e passo, quando o cadastro é o começo de um roteiro.
  * `draft`: o que ela já tinha digitado (sem senha), quando volta para trocar o e-mail.
  */
-export function CriarConta({ draft, onBeforeLogin, onConfirmEmail, onLogin, onBack, onHome }) {
+export function CriarConta({ texts, draft, onBeforeLogin, onConfirmEmail, onLogin, onBack, onHome }) {
   const mobile = useIsMobile();
   const [firstName, setFirstName] = useState(draft?.firstName || "");
   const [lastName, setLastName] = useState(draft?.lastName || "");
@@ -120,7 +121,7 @@ export function CriarConta({ draft, onBeforeLogin, onConfirmEmail, onLogin, onBa
     </form>
   );
   return (
-    <AuthShell photo="/foto-hero.jpg" title="Crie sua conta" subtitle="Grátis para começar. Leva menos de um minuto." topTitle="Criar conta" onBack={onBack} onHome={onHome}>
+    <AuthShell photo="/foto-hero.jpg" eyebrow={texts?.step} title={texts?.title || "Crie sua conta"} subtitle={texts?.subtitle || "Grátis para começar. Leva menos de um minuto."} topTitle={texts?.top || "Criar conta"} onBack={onBack} onHome={onHome}>
       {mobile ? [googleBtn, or, form] : [form, or, googleBtn, toLogin]}
     </AuthShell>
   );

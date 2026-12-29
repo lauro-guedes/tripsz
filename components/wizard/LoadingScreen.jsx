@@ -1,13 +1,17 @@
 "use client";
-import { BG, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD_BORDER, GREEN, MUTED, TEXT } from "../../lib/tokens";
+import { BG, BODY, BORDER, BRAND_LIME, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD_BORDER, GREEN, MUTED, TEXT } from "../../lib/tokens";
 import { useIsMobile } from "../ui/useIsMobile";
 import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-export function LoadingScreen({ onWork, onDone }) {
+const SITE_LINES = ["Buscando jogos nas suas datas", "Cruzando estádios e cidades", "Organizando a sequência da viagem"];
+const APP_LINES = ["Cruzando calendários por país e data...", "Listando partidas possíveis...", "Organizando sequência de cidades...", "Preparando o roteiro..."];
+
+/** Tela de espera enquanto o roteiro é montado. `site`: o visual do site; sem ele, o do app. */
+export function LoadingScreen({ onWork, onDone, site = false }) {
   const isMobile = useIsMobile();
   const [activeIdx, setActiveIdx] = useState(0);
-  const lines = ["Cruzando calendários por país e data...", "Listando partidas possíveis...", "Organizando sequência de cidades...", "Preparando o roteiro..."];
+  const lines = site ? SITE_LINES : APP_LINES;
 
   // O trabalho de verdade (buscar os jogos reais e salvar o roteiro) começa já,
   // em paralelo com a animação. O ref garante que rode UMA vez só (o modo
@@ -32,6 +36,22 @@ export function LoadingScreen({ onWork, onDone }) {
       cancelled = true;
     };
   }, []);
+
+  if (site) {
+    return (
+      <main style={{ background: BG, minHeight: "100dvh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 24, padding: 24, boxSizing: "border-box", fontFamily: FONT_DISPLAY }}>
+        <div aria-hidden="true" style={{ width: 72, height: 72, boxSizing: "border-box", borderRadius: "50%", border: `6px solid ${BRAND_LIME}`, borderTopColor: "transparent", animation: "spin 1.1s linear infinite" }} />
+        <h1 style={{ fontWeight: 700, fontSize: isMobile ? 20 : 28, lineHeight: 1.25, color: TEXT, margin: 0, maxWidth: 420, textAlign: "center" }}>Construindo sua jornada perfeita...</h1>
+        <ul role="status" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
+          {lines.map((line, i) => (
+            <li key={line} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 14, lineHeight: 1.4, color: i <= activeIdx ? BODY : MUTED }}>
+              <Check size={18} color={i < activeIdx ? GREEN : BORDER} aria-hidden="true" />{line}
+            </li>
+          ))}
+        </ul>
+      </main>
+    );
+  }
 
   return (
     <div style={{ background: BG, minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: isMobile ? "0 16px" : 0 }}>

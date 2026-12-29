@@ -47,7 +47,7 @@ const CSS = `
 export const AuthStyles = () => <style dangerouslySetInnerHTML={{ __html: CSS }} />;
 
 /** Casca das telas de acesso: formulário de um lado e foto do outro (só o formulário no celular). */
-export function AuthShell({ photo = "/foto-estadio.jpg", title, subtitle, topTitle, close = false, onBack, onHome, children }) {
+export function AuthShell({ photo = "/foto-estadio.jpg", eyebrow, title, subtitle, topTitle, close = false, onBack, onHome, children }) {
   const numbers = [STATS[0][0], STATS[2][0]];
   return (
     <main className="vda-auth">
@@ -63,6 +63,7 @@ export function AuthShell({ photo = "/foto-estadio.jpg", title, subtitle, topTit
         </div>
         <a className="vda-auth-logo" href="/" onClick={onHome ? (e) => { e.preventDefault(); onHome(); } : undefined}><Wordmark height={48 / 1.3} /></a>
         <div className="vda-auth-box">
+          {eyebrow && <p style={{ margin: 0, fontFamily: FONT_MONO, fontWeight: 700, fontSize: 12, color: GREEN, textTransform: "uppercase" }}>{eyebrow}</p>}
           <h1 className="vda-auth-title">{title}</h1>
           {subtitle && <p className="vda-auth-sub">{subtitle}</p>}
           {children}
