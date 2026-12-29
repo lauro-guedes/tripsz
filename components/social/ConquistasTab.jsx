@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { loadBadgeContext } from "../../lib/badgeContext";
 import { BG_ALT } from "../../lib/tokens";
 import { BadgeCategoryList, computeBadgeCategories } from "../conta/MinhasConquistas";
+import { isNativeApp } from "../../lib/nativeApp";
+import { useIsMobile } from "../ui/useIsMobile";
 import { EmptyState, SmallBtn } from "./ui";
 
 /** A aba Conquistas do MEU perfil: as conquistas de viagem por categoria, do mesmo jeito do site (a conta é a mesma da tela Conquistas). */
@@ -20,6 +22,7 @@ export function ConquistasTab() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
+  const wide = !useIsMobile() && !isNativeApp();
   if (state.status === "loading") return <EmptyState title="Carregando conquistas..." />;
   if (state.status === "error")
     return (
@@ -29,8 +32,8 @@ export function ConquistasTab() {
       </div>
     );
   return (
-    <div style={{ background: BG_ALT, padding: "20px 16px 24px" }}>
-      <BadgeCategoryList categories={state.categories} isMobile />
+    <div style={{ background: wide ? "transparent" : BG_ALT, padding: wide ? "8px 0 24px" : "20px 16px 24px" }}>
+      <BadgeCategoryList categories={state.categories} isMobile={!wide} />
     </div>
   );
 }

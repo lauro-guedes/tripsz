@@ -4,6 +4,7 @@ import { Message } from "../convite/ConviteUi";
 import { getProfilePosts } from "../../lib/socialClient";
 import { text } from "../convite/ConviteUi";
 import { MUTED, TEXT } from "../../lib/tokens";
+import { press } from "../ui/press";
 import { EmptyState, Sheet, SmallBtn } from "./ui";
 import { PostList } from "./PostList";
 
@@ -15,9 +16,9 @@ const EMPTY = {
 /** Grade de fotos pequenas (3 por linha, como o perfil de uma rede de fotos). Sem foto: um quadrado com o começo do texto. */
 function PostGrid({ posts, onOpen }) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 3 }}>
+    <div className="vda-post-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 3 }}>
       {posts.map((p) => (
-        <div key={p.id} role="button" aria-label={`Abrir publicação sobre ${p.stadium.name}`} onClick={() => onOpen(p.id)} style={{ position: "relative", aspectRatio: "1 / 1", background: "#eef2f6", overflow: "hidden", cursor: "pointer" }}>
+        <div key={p.id} {...press(() => onOpen(p.id))} aria-label={`Abrir publicação sobre ${p.stadium.name}`} style={{ position: "relative", aspectRatio: "1 / 1", background: "#eef2f6", overflow: "hidden", cursor: "pointer" }}>
           {p.photos && p.photos[0] ? (
             <img src={p.photos[0]} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
           ) : (

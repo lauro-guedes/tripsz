@@ -4,11 +4,14 @@ import { MoreVertical } from "lucide-react";
 import { useEffect, useState } from "react";
 import { checkPassportAccess } from "../../lib/passportAccess";
 import { Message, text } from "../convite/ConviteUi";
+import { isNativeApp } from "../../lib/nativeApp";
 import { shareProfile } from "../../lib/profileShare";
 import { BORDER, FONT_DISPLAY, GREEN, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import TeamBadge from "../TeamBadge";
+import { press } from "../ui/press";
 import { ClubePicker } from "./ClubePicker";
 import { ConquistasTab } from "./ConquistasTab";
+import { PerfilSite } from "./PerfilSite";
 import { ProfileMenu } from "./ProfileMenu";
 import { ProfilePosts } from "./ProfilePosts";
 import { SocialOnboarding } from "./SocialOnboarding";
@@ -49,7 +52,7 @@ function PlanCard({ onNavigate }) {
     const end = acc.subscription && acc.subscription.current_period_end ? String(acc.subscription.current_period_end).slice(0, 10).split("-").reverse().join("/") : null;
     const note = acc.legacy ? "Membro fundador" : acc.freeAccess ? "Acesso cortesia" : end ? `Válido até ${end}` : "Assinatura ativa";
     return (
-      <div role="button" aria-label="Minha assinatura" onClick={() => onNavigate("assinatura")} style={{ margin: "4px 16px 10px", background: "linear-gradient(135deg,#0f172a,#14532d)", borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 10, cursor: "pointer" }}>
+      <div {...press(() => onNavigate("assinatura"))} aria-label="Minha assinatura" style={{ margin: "4px 16px 10px", background: "linear-gradient(135deg,#0f172a,#14532d)", borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 10, cursor: "pointer" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <BadgeCheck size={22} color={GREEN} />
           <span style={{ background: "rgba(0,200,83,0.2)", color: "#4ade80", borderRadius: 999, padding: "4px 10px", fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 11 }}>PASSAPORTE ATIVO</span>
@@ -71,7 +74,7 @@ function PlanCard({ onNavigate }) {
       <div style={{ height: 5, borderRadius: 3, background: "rgba(255,255,255,0.2)" }}><div style={{ width: `${pct}%`, height: "100%", borderRadius: 3, background: GREEN }} /></div>
       <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 16, color: "#fff", margin: 0, lineHeight: 1.25 }}>Assine o Passaporte e tenha acesso a todas as funcionalidades.</p>
       <p style={{ fontFamily: FONT_DISPLAY, fontSize: 12, color: "rgba(255,255,255,0.85)", margin: 0 }}>Registre jogos sem limite e desbloqueie tudo o que o app oferece.</p>
-      <div role="button" aria-label="Assinar o Passaporte" onClick={() => onNavigate("assinatura")} style={{ background: GREEN, borderRadius: 10, padding: "11px 14px", textAlign: "center", cursor: "pointer", marginTop: 2 }}>
+      <div {...press(() => onNavigate("assinatura"))} aria-label="Assinar o Passaporte" style={{ background: GREEN, borderRadius: 10, padding: "11px 14px", textAlign: "center", cursor: "pointer", marginTop: 2 }}>
         <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: "#fff", margin: 0 }}>Assinar o Passaporte</p>
       </div>
     </div>
@@ -157,6 +160,28 @@ export function PerfilSocial({ username = null, onNavigate, onLogout, onBack }) 
         {shareBtn}
       </>
     );
+    if (!isNativeApp()) {
+      return (
+        <PerfilSite
+          data={d}
+          profile={p}
+          self={self}
+          share={share}
+          note={note}
+          onClub={() => setClubOpen(true)}
+          onMenu={() => setMenu(true)}
+          onNavigate={onNavigate}
+          onLogout={onLogout}
+          plan={self ? <PlanCard onNavigate={onNavigate} /> : null}
+          modals={
+            <>
+              {clubOpen && self && <ClubePicker current={club} onClose={() => setClubOpen(false)} onSaved={() => { setClubOpen(false); p.reload(); }} />}
+              {menu && <ProfileMenu username={pr.username} displayName={pr.displayName} onClose={() => setMenu(false)} onBlock={async () => { setMenu(false); await p.block(); }} />}
+            </>
+          }
+        />
+      );
+    }
     const openFriends = self ? () => onNavigate("amigos") : undefined;
     body = (
       <>
