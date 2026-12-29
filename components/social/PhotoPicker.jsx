@@ -5,6 +5,7 @@ import { Message } from "../convite/ConviteUi";
 import { MAX_PHOTOS, VISIBILITIES, VISIBILITY_LABELS } from "../../lib/socialPostRules";
 import { ACCEPT, uploadSocialImage } from "../../lib/socialMedia";
 import { BORDER, FONT_DISPLAY, GREEN, MUTED } from "../../lib/tokens";
+import { press } from "../ui/press";
 import { Chip } from "./ui";
 
 /** Até 4 fotos do post: aparecem NA HORA (prévia local) enquanto reduz e envia ao Storage, várias de uma vez. `photos`: lista de endereços já enviados. */
@@ -48,7 +49,7 @@ export function PhotoPicker({ photos, setPhotos, userId, onBusy }) {
         {photos.map((url, i) => (
           <div key={url} style={{ position: "relative", width: 84, height: 84 }}>
             <img src={previews.current.get(url) || url} alt={`Foto ${i + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 12 }} />
-            <div role="button" aria-label={`Remover foto ${i + 1}`} onClick={() => setPhotos((l) => l.filter((x) => x !== url))} style={{ position: "absolute", top: -6, right: -6, width: 22, height: 22, borderRadius: 999, background: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><X size={13} color="#fff" /></div>
+            <div {...press(() => setPhotos((l) => l.filter((x) => x !== url)))} aria-label={`Remover foto ${i + 1}`} style={{ position: "absolute", top: -6, right: -6, width: 22, height: 22, borderRadius: 999, background: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><X size={13} color="#fff" /></div>
           </div>
         ))}
         {pending.map((p) => (
@@ -58,7 +59,7 @@ export function PhotoPicker({ photos, setPhotos, userId, onBusy }) {
           </div>
         ))}
         {total < MAX_PHOTOS && (
-          <div role="button" aria-label="Adicionar foto" onClick={() => file.current && file.current.click()} style={{ width: 84, height: 84, borderRadius: 12, background: "#eef2f6", border: `1px dashed ${BORDER}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, cursor: "pointer" }}>
+          <div {...press(() => file.current && file.current.click())} aria-label="Adicionar foto" style={{ width: 84, height: 84, borderRadius: 12, background: "#eef2f6", border: `1px dashed ${BORDER}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, cursor: "pointer" }}>
             <Plus size={22} color={MUTED} />
             <p style={{ fontFamily: FONT_DISPLAY, fontSize: 10, color: MUTED, margin: 0 }}>Foto</p>
           </div>
