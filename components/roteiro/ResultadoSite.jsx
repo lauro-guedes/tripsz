@@ -2,10 +2,12 @@
 import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { packageLabel } from "../../lib/packageTypes";
+import { storyRoteiro } from "../../lib/storyCards";
 import { budgetLabel, count, dateRange, joinNames, travelersLabel, tripTitle } from "../../lib/roteiroTexto";
 import { teamLabel } from "../../lib/textUtils";
 import { BODY, BORDER, BRAND_LIME, BRAND_LIME_SOFT, FONT_DISPLAY, FONT_MONO, GOLD, GOLD_BG, GOLD_BORDER, GREEN, GREEN_SOFT, MUTED, TEXT } from "../../lib/tokens";
 import TeamBadge from "../TeamBadge";
+import { CartaoSheet } from "../compartilhar/CartaoSheet";
 import { CardTag, GameCardH } from "../jogos/GameCardH";
 import { Chip, EmptyBox, JogosPage, SubHead } from "../jogos/siteKit";
 import { SocialShell } from "../social/ui";
@@ -158,6 +160,7 @@ function Conteudo({ answers, trip, plan, options, chosenOption, onChooseOption, 
   const mine = options.find((o) => o.key === "A");
   const ours = options.find((o) => o.key === "B");
   const [view, setView] = useState(chosenOption || "B");
+  const [sharing, setSharing] = useState(false);
   useEffect(() => { if (chosenOption) setView(chosenOption); }, [chosenOption]);
   const m = useMontar({ trip, suggested: ours, saved: mine, chosen: chosenOption === "A", onLoadAll: onLoadAllGames, active: view === "A" });
   const games = new Map([...(plan?.possible || []), ...(plan?.custom?.games || []), ...(plan?.selected || [])].map((g) => [g.id, g]));
@@ -165,6 +168,7 @@ function Conteudo({ answers, trip, plan, options, chosenOption, onChooseOption, 
   const chosen = isMine ? m.confirmed : chosenOption === "B";
   const empty = isMine && m.picked.size === 0;
   const now = isMine ? { days: m.days, games: m.picked.size, cities: m.cities } : { days: ours.days, games: ours.gamesCount, cities: ours.cities };
+  const nowGames = isMine ? m.pickedGames : (ours.items || []).filter((it) => it.type === "game").map((it) => games.get(it.gameId)).filter(Boolean);
   const lines = [
     ["Duração", now.days ? count(now.days, "dia", "dias") : ""],
     ["Jogos", now.games ? String(now.games) : ""],
@@ -206,9 +210,11 @@ function Conteudo({ answers, trip, plan, options, chosenOption, onChooseOption, 
             <p className="vda-jg-text" style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 12, fontSize: 13 }}>O roteiro já está salvo em Meus roteiros. Dia a dia, estádios e deslocamentos são gratuitos.</p>
           </div>
           <Button fullWidth disabled={empty} variant={chosen ? "secondary" : "primary"} icon={chosen ? <Check size={18} aria-hidden="true" /> : null} onClick={chosen ? undefined : () => (isMine ? onChooseOption("A", m.pickedGames) : onChooseOption("B"))}>{label}</Button>
+          {chosen && now.cities.length > 0 && <Button variant="outline" fullWidth onClick={() => setSharing(true)}>Compartilhar roteiro</Button>}
           <p role="status" className="vda-sr">{chosen ? "Roteiro escolhido." : ""}</p>
         </div>
       </aside>
+      {sharing && <CartaoSheet title="Compartilhar roteiro" card={storyRoteiro({ title: joinNames([...new Set(now.cities)]), days: now.days, games: now.games, stadiums: new Set(nowGames.map((g) => g.venue?.name).filter(Boolean)).size })} onClose={() => setSharing(false)} />}
     </div>
   );
 }

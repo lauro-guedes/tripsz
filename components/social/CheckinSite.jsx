@@ -4,8 +4,11 @@ import { useState } from "react";
 import { countryPt } from "../../lib/countryPt";
 import { computeTier, XP_TIERS } from "../../lib/fanLevels";
 import { POST_BODY_MAX } from "../../lib/socialPostRules";
+import { stampDate, stampsFromGames } from "../../lib/stamps";
+import { storyCheckin } from "../../lib/storyCards";
 import { BODY, BORDER, GREEN, GREEN_SOFT, MUTED, SLATE, TEXT } from "../../lib/tokens";
 import { xpBreakdown } from "../../lib/xpRules";
+import { CartaoSheet } from "../compartilhar/CartaoSheet";
 import { CardTag, GameCardH } from "../jogos/GameCardH";
 import { ErrorNote } from "../jogos/siteKit";
 import { StadiumPhoto } from "../site/StadiumPhoto";
@@ -19,11 +22,17 @@ import { useMyId } from "./useMyId";
 import { num, useMyPassport, xpPct } from "./useMyPassport";
 
 const VIS = { public: "Público", friends: "Seguidores", private: "Só eu" };
+/** O cartão do check-in. Com o jogo no Passaporte, a faixa diz qual estádio é este na coleção da pessoa. */
+function checkinCard({ stadium, game, reg, post }, games) {
+  const saved = reg?.ok ? (games || []).find((g) => g.id === reg.game.id) : null;
+  const stamps = saved?.stadium ? stampsFromGames(games).reverse() : [];
+  return storyCheckin({ stadium: stadium.name, number: stamps.findIndex((s) => s.stadium === saved?.stadium) + 1 || null, home: game?.home, away: game?.away, city: stadium.city, date: stampDate(saved?.match_date || post.createdAt || new Date().toLocaleDateString("sv")) });
+}
+
 const where = (s) => [s.city, countryPt(s.country)].filter(Boolean).join(", ");
 
 /** O que o check-in rendeu e quanto falta para a próxima categoria. Só com o jogo já no Passaporte. */
-function Rendeu({ gameId }) {
-  const { games } = useMyPassport();
+function Rendeu({ gameId, games }) {
   if (!games) return null;
   const all = xpBreakdown(games);
   const xp = all.byId.get(gameId);
@@ -48,6 +57,8 @@ function Rendeu({ gameId }) {
 function Concluido({ done, onNavigate, onLogout }) {
   const { game, stadium, reg } = done;
   const d = useCheckinDone(done, onNavigate);
+  const { games } = useMyPassport(d.registered);
+  const [sharing, setSharing] = useState(false);
   const [rating, setRating] = useState(true); // etapa opcional: abre por cima, e ao fechar aparece esta tela
   const feed = () => onNavigate("feed");
   return (
@@ -61,15 +72,17 @@ function Concluido({ done, onNavigate, onLogout }) {
         <p className="vda-jg-text">{[stadium.name, game && `${game.home} × ${game.away}`].filter(Boolean).join(" · ")}</p>
         <p className="vda-jg-text">{d.registered ? "O jogo já está no seu Passaporte." : d.note} Visível para: {VIS[d.visibility] || "Público"}.</p>
       </div>
-      {d.registered && <Rendeu gameId={reg.game.id} />}
+      {d.registered && <Rendeu gameId={reg.game.id} games={games} />}
       <ErrorNote>{d.error?.text}</ErrorNote>
       <div className="vda-jg-stack" style={{ gap: 12 }}>
         {d.registered && <button type="button" className="vda-ck-row" onClick={d.companions}><span style={{ flex: 1 }}><b>Quem foi com você?</b><small>Marque amigos ou convide alguém</small></span><ChevronRight size={20} color={MUTED} aria-hidden="true" /></button>}
         <button type="button" className="vda-ck-row" onClick={() => setRating(true)}><span style={{ flex: 1 }}><b>Avaliar o estádio</b><small>Cinco itens, de 0 a 5 estrelas</small></span><CardTag gray>Opcional</CardTag><ChevronRight size={20} color={MUTED} aria-hidden="true" /></button>
+        <button type="button" className="vda-ck-row" onClick={() => setSharing(true)}><span style={{ flex: 1 }}><b>Compartilhar nos Stories</b><small>Um cartão com o estádio e o jogo</small></span><ChevronRight size={20} color={MUTED} aria-hidden="true" /></button>
         {d.visibility === "private"
           ? <><Button fullWidth onClick={d.share} disabled={d.sharing}>{d.sharing ? "Compartilhando..." : "Compartilhar no feed"}</Button><Button variant="secondaryMuted" fullWidth onClick={feed}>Voltar ao Início</Button></>
           : <Button fullWidth onClick={feed}>Ver no feed</Button>}
       </div>
+      {sharing && <CartaoSheet title="Compartilhar check-in" card={checkinCard(done, games)} onClose={() => setSharing(false)} />}
       {rating && <AvaliarEstadio source={{ postId: done.post.id }} stadium={stadium} onClose={() => setRating(false)} />}
     </Tela>
   );

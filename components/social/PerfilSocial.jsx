@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { checkPassportAccess } from "../../lib/passportAccess";
 import { Message, text } from "../convite/ConviteUi";
 import { isNativeApp } from "../../lib/nativeApp";
-import { shareProfile } from "../../lib/profileShare";
+import { CompartilharPerfil } from "../compartilhar/CompartilharPerfil";
+import { profileLink, shareProfile } from "../../lib/profileShare";
 import { BORDER, FONT_DISPLAY, GREEN, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import TeamBadge from "../TeamBadge";
 import { press } from "../ui/press";
@@ -100,6 +101,7 @@ export function PerfilSocial({ username = null, onNavigate, onLogout, onBack }) 
   const [menu, setMenu] = useState(false);
   const [note, setNote] = useState(null);
   const [clubOpen, setClubOpen] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const s = p.state;
 
   if (s.status === "onboarding") return <SocialOnboarding me={s.me} onDone={() => p.reload()} />;
@@ -166,7 +168,7 @@ export function PerfilSocial({ username = null, onNavigate, onLogout, onBack }) 
           data={d}
           profile={p}
           self={self}
-          share={share}
+          share={() => setSharing(true)}
           note={note}
           onClub={() => setClubOpen(true)}
           onMenu={() => setMenu(true)}
@@ -176,6 +178,7 @@ export function PerfilSocial({ username = null, onNavigate, onLogout, onBack }) 
           modals={
             <>
               {clubOpen && self && <ClubePicker current={club} onClose={() => setClubOpen(false)} onSaved={() => { setClubOpen(false); p.reload(); }} />}
+              {sharing && <CompartilharPerfil mine={self} url={profileLink(pr.username)} text={self ? "Veja o meu perfil no Vou de Arquibancada: os estádios que visitei e os jogos que vivi." : `Veja o perfil de ${pr.displayName || `@${pr.username}`} no Vou de Arquibancada.`} onClose={() => setSharing(false)} />}
               {menu && <ProfileMenu username={pr.username} displayName={pr.displayName} onClose={() => setMenu(false)} onBlock={async () => { setMenu(false); await p.block(); }} />}
             </>
           }
