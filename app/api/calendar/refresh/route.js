@@ -18,7 +18,8 @@ export async function GET(request) {
   try {
     const summary = await refreshCalendar(supabaseAdmin());
     console.log("[calendar/refresh]", JSON.stringify(summary));
-    return Response.json(summary);
+    // Nada atualizado e com recusa: responde como falha, para aparecer assim no painel da Vercel (o motivo está nos logs).
+    return Response.json(summary, { status: summary.failed > 0 && summary.updated === 0 ? 502 : 200 });
   } catch (e) {
     console.error("Erro em /api/calendar/refresh:", e.message);
     return Response.json({ error: "SERVER" }, { status: 500 });
