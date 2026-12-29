@@ -23,3 +23,24 @@ export function useIsMobile() {
   }, []);
   return isMobile;
 }
+
+/**
+ * Três larguras: "mobile" (≤ 768), "tablet" (≤ 1100, onde o desktop não cabe) e "desktop".
+ * Começa em "desktop" pelo mesmo motivo do useIsMobile acima (igual ao servidor).
+ */
+export function useBreakpoint() {
+  const [bp, setBp] = useState("desktop");
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 768px)");
+    const tablet = window.matchMedia("(max-width: 1100px)");
+    const update = () => setBp(mobile.matches ? "mobile" : tablet.matches ? "tablet" : "desktop");
+    update();
+    mobile.addEventListener("change", update);
+    tablet.addEventListener("change", update);
+    return () => { mobile.removeEventListener("change", update); tablet.removeEventListener("change", update); };
+  }, []);
+  return bp;
+}
+
+/** Respiro lateral das seções do site, por largura de tela. */
+export const SIDE_PADDING = { mobile: 16, tablet: 40, desktop: 80 };

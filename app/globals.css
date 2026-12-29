@@ -25,3 +25,12 @@ html.is-native .app-h1 { font-size: 24px !important; font-weight: 800 !important
 html.is-native .app-sub { font-size: 14px !important; line-height: 1.4 !important; color: #334155 !important; }
 html.is-native .app-hero { padding: 16px !important; gap: 10px !important; }
 html.is-native .app-hero-bg { display: none !important; }
+
+/* Foco visível para quem navega pelo teclado. */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible { outline: 3px solid #168026; outline-offset: 2px; border-radius: 4px; }
+.site-dark a:focus-visible,
+.site-dark button:focus-visible { outline-color: #53E750; }

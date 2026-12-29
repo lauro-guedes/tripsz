@@ -3,7 +3,7 @@
 export function FontImports() {
   return (
     <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Lora:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap');
       * { box-sizing: border-box; margin: 0; padding: 0; }
       /* Trava contra a tela "sambar": mesmo que algum elemento fique mais
          largo que o celular, a página não anda pro lado nem faz o efeito
