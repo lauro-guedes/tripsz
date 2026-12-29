@@ -6,8 +6,7 @@ import { DownloadButton } from "../site/ComingSoon";
 import { rememberTarget } from "../site/scrollTarget";
 import { Wordmark } from "../ui/Wordmark";
 
-const LANDING_ITEMS = [["Como funciona", "como-funciona"], ["Passaporte", "passaporte"], ["Planos", "pricing"], ["FAQ", "faq"]];
-const PAGE_ITEMS = [["Como funciona", "como-funciona"], ["Estádios", null, "/estadios"], ["Passaporte", "passaporte"], ["Planos", "pricing"], ["FAQ", "faq"]];
+const ITEMS = [["Como funciona", "como-funciona"], ["Passaporte", "passaporte"], ["Estádios", null, "/estadios"], ["Planos", "pricing"], ["FAQ", "faq"]];
 
 // As larguras são resolvidas em CSS (e não por hook) porque o menu também é usado em páginas geradas no servidor.
 const CSS = `
@@ -33,7 +32,6 @@ export function TopNavPublic({ dark, active, onLogin, onHome, onNavItem }) {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef(null);
   const panelRef = useRef(null);
-  const items = onNavItem ? LANDING_ITEMS : PAGE_ITEMS;
 
   // A tela de carregamento do layout só era retirada pelo app; nas páginas públicas cobria tudo por 10 segundos.
   useEffect(() => { document.getElementById("app-shell-loader")?.remove(); }, []);
@@ -76,7 +74,7 @@ export function TopNavPublic({ dark, active, onLogin, onHome, onNavItem }) {
           <Wordmark white={dark} height={(dark ? 72 : 40) / 1.3} className="vda-nav-logo" />
         </a>
         <nav aria-label="Principal" className="vda-nav-links" style={{ display: "flex", gap: 32, alignItems: "center" }}>
-          {items.map(([label, id, href]) => <a key={label} href={href || "/"} onClick={follow(id)} aria-current={label === active && href ? "page" : undefined} style={linkStyle(label)}>{label}</a>)}
+          {ITEMS.map(([label, id, href]) => <a key={label} href={href || "/"} onClick={follow(id)} aria-current={label === active && href ? "page" : undefined} style={linkStyle(label)}>{label}</a>)}
         </nav>
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
           <a href="/entrar" onClick={login} className="vda-nav-entrar" style={dark ? entrarDark : entrar}>Entrar</a>
@@ -89,7 +87,7 @@ export function TopNavPublic({ dark, active, onLogin, onHome, onNavItem }) {
       </div>
       {open && (
         <nav ref={panelRef} id="menu-publico" aria-label="Menu" className="vda-nav-panel" style={{ position: "absolute", top: "100%", left: 0, right: 0, background: ground, borderTop: `1px solid ${line}`, borderBottom: `1px solid ${line}`, padding: dark ? "8px 24px 24px" : "8px 16px 20px", display: "flex", flexDirection: "column" }}>
-          {items.map(([label, id, href]) => <a key={label} href={href || "/"} onClick={follow(id)} aria-current={label === active && href ? "page" : undefined} style={{ ...linkStyle(label), fontSize: 16, padding: "14px 4px", borderBottom: `1px solid ${line}` }}>{label}</a>)}
+          {ITEMS.map(([label, id, href]) => <a key={label} href={href || "/"} onClick={follow(id)} aria-current={label === active && href ? "page" : undefined} style={{ ...linkStyle(label), fontSize: 16, padding: "14px 4px", borderBottom: `1px solid ${line}` }}>{label}</a>)}
           <a href="/entrar" onClick={login} style={{ ...entrar, minHeight: 45, fontSize: 14, marginTop: 16, ...(dark && { background: "transparent", border: "2px solid rgba(255,255,255,0.45)", borderRadius: 12, color: "#fff", fontSize: 16, textTransform: "none" }) }}>Entrar</a>
         </nav>
       )}

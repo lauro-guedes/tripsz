@@ -23,7 +23,7 @@ const item = { fontFamily: FONT_DISPLAY, fontSize: 15, color: "rgba(255,255,255,
 
 // [rótulo, endereço, seção da landing]. As telas da conta pedem login para quem ainda não entrou.
 const COLUMNS = [
-  ["Produto", [["Estádios", "/estadios"], ["Roteiros", "/", "roteiro"], ["Passaporte", "/", "passaporte"], ["Planos", "/", "pricing"]]],
+  ["Produto", [["Passaporte", "/", "passaporte"], ["Estádios", "/estadios"], ["Roteiros", "/", "roteiro"], ["Planos", "/", "pricing"]]],
   ["Comunidade", [["Feed da turma", "/conta/feed"], ["Ranking", "/conta/ranking"], ["Conquistas", "/conta/conquistas"], ["Níveis", "/", "niveis"]]],
   ["Ajuda", [["Perguntas frequentes", "/", "faq"], ["Privacidade", "/privacidade"], ["Termos de uso", "/termos"]]],
 ];
