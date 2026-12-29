@@ -1,10 +1,10 @@
 "use client";
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { StadiumCover } from "../../components/site/StadiumCover";
+import { StadiumPhoto } from "../../components/site/StadiumPhoto";
 import { Button } from "../../components/ui/Button";
 import { searchKey } from "../../lib/searchKey";
-import { BG_ALT, BORDER, FONT_DISPLAY, FONT_MONO, GREEN, MUTED, PALETTE_GREEN, TEXT } from "../../lib/tokens";
+import { BG_ALT, BORDER, FONT_DISPLAY, FONT_MONO, GREEN, MUTED, TEXT } from "../../lib/tokens";
 
 const FIRST = 12; // cartões à mostra ao abrir (e a cada busca)
 const MORE = 24; // quantos cada "Ver mais" acrescenta
@@ -20,48 +20,6 @@ const CSS = `
   .vda-st-tools { margin: 16px 0 24px; }
 }
 `;
-
-// Fotos que o servidor ainda não tinha: duas buscas por vez, para não esbarrar no limite da Wikipedia.
-// Cada foto achada fica guardada no banco, e as próximas visitas já a recebem pronta.
-const queue = [];
-let running = 0;
-function runQueue() {
-  while (running < 2 && queue.length) {
-    const job = queue.shift();
-    running += 1;
-    job().finally(() => { running -= 1; runQueue(); });
-  }
-}
-
-function Photo({ stadium, alt }) {
-  const [url, setUrl] = useState(stadium.photo);
-  const [broken, setBroken] = useState(false);
-  const box = useRef(null);
-  useEffect(() => {
-    if (!stadium.lookup || typeof IntersectionObserver === "undefined") return undefined;
-    let alive = true;
-    const job = () => (alive
-      ? fetch(`/api/venues/photo?name=${encodeURIComponent(stadium.name)}&city=${encodeURIComponent(stadium.city || "")}`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j) => { if (alive && j?.url) setUrl(j.url); })
-        .catch(() => {})
-      : Promise.resolve());
-    // Só busca quando o cartão chega perto da tela; cartões escondidos não disparam nada.
-    const seen = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      seen.disconnect();
-      queue.push(job);
-      runQueue();
-    }, { rootMargin: "200px" });
-    seen.observe(box.current);
-    return () => { alive = false; seen.disconnect(); };
-  }, [stadium]);
-  return (
-    <span ref={box} style={{ position: "relative", display: "block", aspectRatio: "16 / 9", overflow: "hidden", background: PALETTE_GREEN[900] }}>
-      {url && !broken ? <img src={url} alt={alt} loading="lazy" onError={() => setBroken(true)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} /> : <StadiumCover />}
-    </span>
-  );
-}
 
 const memoryKey = () => `estadios:scroll:${window.location.pathname}${window.location.search}`;
 const cameBack = () => performance.getEntriesByType("navigation")[0]?.type === "back_forward";
@@ -125,7 +83,7 @@ export function StadiumExplorer({ stadiums, empty, children }) {
         {indexed.map((s) => (
           <li key={s.slug} hidden={!visible.has(s.slug)}>
             <a href={`/estadios/${s.slug}`} onClick={remember} style={{ display: "block", height: "100%", boxSizing: "border-box", background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", textDecoration: "none" }}>
-              <Photo stadium={s} alt={`Vista do estádio ${s.name}`} />
+              <StadiumPhoto stadium={s} alt={`Vista do estádio ${s.name}`} />
               <span style={{ display: "block", padding: "16px 20px 20px", fontFamily: FONT_DISPLAY }}>
                 <span style={{ display: "block", fontWeight: 700, fontSize: 20, lineHeight: 1.25, color: TEXT }}>{s.name}</span>
                 <span style={{ display: "block", fontSize: 14, color: MUTED, marginTop: 4 }}>{[s.city, s.country].filter(Boolean).join(" · ")}</span>
