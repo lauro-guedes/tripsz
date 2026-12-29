@@ -1,63 +1,27 @@
 "use client";
 import { X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { isNativeApp } from "../../lib/nativeApp";
 import { Message, PrimaryBtn, SecondaryBtn, text } from "../convite/ConviteUi";
 import { POST_BODY_MAX } from "../../lib/socialPostRules";
-import { getVisited, publishPost } from "../../lib/socialClient";
 import { BORDER, FONT_DISPLAY, GREEN, MUTED, TEXT } from "../../lib/tokens";
 import { PhotoPicker, VisibilityPicker } from "./PhotoPicker";
 import { Chip, EmptyState, Sheet, SmallBtn, SocialShell } from "./ui";
-import { useMyId } from "./useMyId";
+import { NovaPublicacaoSite } from "./NovaPublicacaoSite";
+import { dmy, useNovaPublicacao } from "./useNovaPublicacao";
 
 const field = { width: "100%", boxSizing: "border-box", border: `1px solid ${BORDER}`, borderRadius: 12, padding: "14px 16px", fontSize: 15, fontFamily: FONT_DISPLAY, color: TEXT, background: "#fff", outline: "none", resize: "none" };
 const label = { fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 11, color: MUTED, textTransform: "uppercase", margin: 0 };
-const dmy = (iso) => (/^\d{4}-\d{2}-\d{2}/.test(iso || "") ? String(iso).slice(0, 10).split("-").reverse().join("/") : "");
 
 /**
  * Nova Publicação (na ordem: estádio, jogo, fotos e texto) sobre um estádio que a pessoa JÁ visitou (os do Passaporte), com o jogo (opcional)
  * e quem pode ver. Quem ainda não tem estádio registrado é levado a registrar um jogo.
  */
-export function NovaPublicacao({ onNavigate, onLogout }) {
-  const userId = useMyId();
-  const [visited, setVisited] = useState(null);
-  const [loadError, setLoadError] = useState(null); // falha ao carregar NÃO é "sem estádios": mostra o erro
-  const [stadium, setStadium] = useState(null);
-  const [gameId, setGameId] = useState(null);
-  const [body, setBody] = useState("");
-  const [photos, setPhotos] = useState([]);
-  const [uploading, setUploading] = useState(false); // foto ainda subindo: espera antes de publicar
-  const [visibility, setVisibility] = useState("public");
-  const [choosing, setChoosing] = useState(false);
-  const [publishing, setPublishing] = useState(false);
-  const publishingRef = useRef(false); // trava imediata contra toque duplo
-  const [error, setError] = useState(null);
+export function NovaPublicacao(props) {
+  return isNativeApp() ? <NovaPublicacaoApp {...props} /> : <NovaPublicacaoSite {...props} />;
+}
 
-  const load = useCallback(async () => {
-    setLoadError(null);
-    setVisited(null);
-    const r = await getVisited();
-    if (!r.ok) return setLoadError(r.message);
-    setVisited(r.stadiums);
-    if (r.stadiums.length) setStadium(r.stadiums[0].name);
-  }, []);
-  useEffect(() => { load(); }, [load]);
-
-  const current = (visited || []).find((s) => s.name === stadium) || null;
-  const canPublish = !!current && (body.trim().length > 0 || photos.length > 0) && !publishing && !uploading;
-  const publish = async () => {
-    if (!canPublish || publishingRef.current) return;
-    publishingRef.current = true;
-    setPublishing(true);
-    setError(null);
-    try {
-      const r = await publishPost({ kind: "post", body, photos, stadium: current.name, gameId, visibility });
-      if (r.ok) onNavigate("feed");
-      else setError({ type: "error", text: r.message });
-    } finally {
-      publishingRef.current = false;
-      setPublishing(false);
-    }
-  };
+function NovaPublicacaoApp({ onNavigate, onLogout }) {
+  const { userId, visited, loadError, stadium, setStadium, gameId, setGameId, body, setBody, photos, setPhotos, uploading, setUploading, visibility, setVisibility, choosing, setChoosing, publishing, error, load, current, canPublish, publish } = useNovaPublicacao(onNavigate);
 
   return (
     <SocialShell active="feed" onNavigate={onNavigate} onLogout={onLogout}>
