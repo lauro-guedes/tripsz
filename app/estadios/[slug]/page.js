@@ -10,6 +10,9 @@ import { DownloadButton } from "../../../components/site/ComingSoon";
 import { LandingLink } from "../../../components/site/LandingLink";
 import { PublicShell } from "../../../components/site/PublicShell";
 import { Icon } from "../../../components/ui/Icon";
+import { AvaliacaoTorcedores } from "./AvaliacaoTorcedores";
+import { ratingSummary } from "../../../lib/stadiumRatings";
+import { supabaseAdmin } from "../../../lib/supabase";
 import { stadiumVisitors } from "../../../lib/stadiumVisitors";
 import { BODY, BORDER, BRAND_LIME, FONT_MONO, GREEN, GREEN_SOFT, GREEN_SOFT_BORDER, MUTED, PALETTE_GREEN, SLATE, TEXT } from "../../../lib/tokens";
 
@@ -78,7 +81,7 @@ export default async function Page({ params }) {
     address: { "@type": "PostalAddress", ...(s.city ? { addressLocality: s.city } : {}), ...(s.country ? { addressCountry: s.country } : {}) },
   };
   const next = s.games.slice(0, 20);
-  const visitors = await stadiumVisitors(s.name).catch(() => null);
+  const [visitors, rating] = await Promise.all([stadiumVisitors(s.name).catch(() => null), ratingSummary(supabaseAdmin(), s).catch(() => null)]);
   const facts = [capacity ? ["Capacidade", capacity.toLocaleString("pt-BR")] : null, s.homeTeam ? ["Time da casa", teamLabel(s.homeTeam)] : null].filter(Boolean);
   return (
     <PublicShell active="Estádios">
@@ -104,6 +107,7 @@ export default async function Page({ params }) {
               </dl>
             </section>
           )}
+          {rating && <AvaliacaoTorcedores rating={rating} />}
           <section style={card}>
             <h2 style={h2}>Próximos jogos</h2>
             <p style={{ fontSize: 13, color: MUTED, margin: "4px 0 12px" }}>Horários de Brasília.</p>
