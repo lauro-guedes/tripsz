@@ -1,103 +1,29 @@
 "use client";
-import { WEEKDAY_HEADERS, buildMonthGrid, kickoffParts, monthName, monthTitle, shiftMonth, todayInSaoPaulo } from "../../lib/calendarUtils";
-import { supabaseBrowser } from "../../lib/supabase";
+import { WEEKDAY_HEADERS, monthName, monthTitle } from "../../lib/calendarUtils";
 import { teamLabel } from "../../lib/textUtils";
-import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { BG, BG_ALT, BODY, BORDER, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
 import TeamBadge from "../TeamBadge";
 import { OndeAssistir } from "./OndeAssistir";
 import { GAME_CARD_STYLE, GameDateLine, GameLeagueLine, GameRemoveLink, GameTag } from "./GameCardParts";
-import { AuthedFooter } from "../nav/AuthedFooter";
-import { AuthedNav } from "../nav/AuthedNav";
 import { Icon } from "../ui/Icon";
 import { Loading } from "../ui/Loading";
 import { useIsMobile } from "../ui/useIsMobile";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMonth } from "./useMonth";
+import { justAdded } from "./useSavedGames";
 
-export function MeuCalendario({ onNavigate, onLogout, embedded = false }) {
+/** Aba Calendário do aplicativo. No site, a tela é CalendarioSite. */
+export function MeuCalendario({ onNavigate, onLogout }) {
   const isMobile = useIsMobile();
   const px = isMobile ? "16px" : "80px";
-  const [user, setUser] = useState({ id: null, name: "", avatar: null });
-  const [games, setGames] = useState(null); // null = carregando
-  const [view, setView] = useState(() => {
-    const [y, m] = todayInSaoPaulo().split("-").map(Number);
-    return { year: y, month: m - 1 };
-  });
-  const [removingId, setRemovingId] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    (async () => {
-      const supabase = supabaseBrowser();
-      const { data } = await supabase.auth.getUser();
-      const u = data.user;
-      if (!u) {
-        onLogout();
-        return;
-      }
-      setUser({ id: u.id, name: u.user_metadata?.name || u.email || "", avatar: u.user_metadata?.avatar_url || null });
-      const { data: rows, error: loadError } = await supabase
-        .from("saved_games")
-        .select("*")
-        .eq("user_id", u.id)
-        .order("kickoff", { ascending: true });
-      if (loadError) {
-        setError("Não foi possível carregar seu calendário agora.");
-        setGames([]);
-        return;
-      }
-      const list = (rows || []).map((g) => ({ ...g, parts: kickoffParts(g.kickoff) }));
-      setGames(list);
-      // Se o mês atual está vazio mas existe um jogo futuro, já abre no mês dele.
-      const today = todayInSaoPaulo();
-      const [ty, tm] = today.split("-").map(Number);
-      const hasThisMonth = list.some((g) => g.parts.year === ty && g.parts.month === tm - 1);
-      const nextGame = list.find((g) => g.parts.dateKey >= today);
-      if (!hasThisMonth && nextGame) setView({ year: nextGame.parts.year, month: nextGame.parts.month });
-    })();
-  }, []);
-
-  const handleRemove = async (g) => {
-    if (removingId) return;
-    setRemovingId(g.id);
-    setError(null);
-    try {
-      const supabase = supabaseBrowser();
-      const { error: deleteError } = await supabase.from("saved_games").delete().eq("id", g.id);
-      if (deleteError) throw deleteError;
-      setGames((prev) => prev.filter((x) => x.id !== g.id));
-    } catch {
-      setError("Não foi possível remover o jogo agora. Tente de novo.");
-    } finally {
-      setRemovingId(null);
-    }
-  };
-
+  const { games, error, remove, removingId, view, goMonth, grid, daysWithGames, monthGames } = useMonth({ onLogout });
   const loaded = games !== null;
-  const daysWithGames = useMemo(() => new Set((games || []).map((g) => g.parts.dateKey)), [games]);
-  const monthGames = useMemo(
-    () => (games || []).filter((g) => g.parts.year === view.year && g.parts.month === view.month),
-    [games, view]
-  );
   const stadiumsCount = new Set(monthGames.map((g) => g.venue_name).filter(Boolean)).size;
-  const grid = useMemo(() => buildMonthGrid(view.year, view.month), [view]);
   const nowMs = Date.now();
-  const goMonth = (delta) => setView((v) => shiftMonth(v.year, v.month, delta));
 
   return (
-    <div style={{ background: BG, width: "100%", minHeight: embedded ? undefined : "100vh" }}>
-      {!embedded && <AuthedNav active="calendario" userName={user.name} userAvatar={user.avatar} onNavigate={onNavigate} onLogout={onLogout} />}
-
-      <div style={{ background: "linear-gradient(180deg, #e6f5ec 0%, #f8fafc 100%)", padding: embedded ? `12px ${px}` : isMobile ? `32px ${px}` : `56px ${px}`, display: "flex", flexDirection: isMobile ? "column" : "row", alignItems: isMobile ? "flex-start" : "center", justifyContent: "space-between", gap: 24 }}>
-        {!embedded && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 1 }}>
-          <div style={{ background: "#eafbf1", padding: "6px 12px", borderRadius: 4, width: "fit-content" }}>
-            <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: GREEN_DARK, margin: 0 }}>SUA PRÓXIMA ARQUIBANCADA</p>
-          </div>
-          <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 36 : 56, lineHeight: 1.05, color: TEXT, margin: 0 }}>Meu calendário</p>
-          <p style={{ fontFamily: FONT_BODY, fontSize: isMobile ? 16 : 18, lineHeight: 1.5, color: BODY, margin: 0 }}>Os jogos que você quer viver, organizados em um só lugar.</p>
-        </div>
-        )}
+    <div style={{ background: BG, width: "100%" }}>
+      <div style={{ background: "linear-gradient(180deg, #e6f5ec 0%, #f8fafc 100%)", padding: `12px ${px}`, display: "flex", flexDirection: isMobile ? "column" : "row", alignItems: isMobile ? "flex-start" : "center", justifyContent: "space-between", gap: 24 }}>
         <div onClick={() => onNavigate("buscar")} style={{ background: GREEN, borderRadius: 8, padding: "13px 20px", display: "flex", gap: 8, alignItems: "center", cursor: "pointer", flexShrink: 0 }}>
           <Icon name="search" size={18} color="#fff" />
           <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: "#fff", margin: 0, whiteSpace: "nowrap" }}>Buscar jogos</p>
@@ -174,7 +100,7 @@ export function MeuCalendario({ onNavigate, onLogout, embedded = false }) {
 
             {monthGames.map((g) => {
               const past = new Date(g.kickoff).getTime() < nowMs;
-              const recent = nowMs - new Date(g.created_at).getTime() < 24 * 3600 * 1000;
+              const recent = justAdded(g, nowMs);
               const league = g.league_country && g.league_country !== "World" ? `${g.league_name} • ${g.league_country}` : g.league_name;
               return (
                 <div key={g.id} style={{ ...GAME_CARD_STYLE, opacity: past ? 0.7 : 1 }}>
@@ -187,7 +113,7 @@ export function MeuCalendario({ onNavigate, onLogout, embedded = false }) {
                   </div>
                   <p style={{ fontFamily: FONT_DISPLAY, fontSize: 14, color: BODY, margin: 0 }}>{[g.venue_name, g.venue_city].filter(Boolean).join(" • ")}</p>
                   <OndeAssistir fixtureId={g.fixture_id} kickoff={g.kickoff} home={g.home_team} away={g.away_team} />
-                  <GameRemoveLink onClick={() => handleRemove(g)} disabled={!!removingId}>
+                  <GameRemoveLink onClick={() => remove(g)} disabled={!!removingId}>
                     {removingId === g.id ? "Removendo..." : "Remover do calendário"}
                   </GameRemoveLink>
                 </div>
@@ -198,8 +124,6 @@ export function MeuCalendario({ onNavigate, onLogout, embedded = false }) {
           </div>
         </div>
       </div>
-
-      {!embedded && <AuthedFooter />}
     </div>
   );
 }

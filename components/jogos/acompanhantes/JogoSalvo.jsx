@@ -27,7 +27,7 @@ export function JogoSalvo({ onNavigate, onLogout }) {
   const again = useReenviar({ game: draft ? draft.game : {}, onDone: loadInvites });
 
   useEffect(() => {
-    if (!draft) onNavigate("jogos"); // abriu direto pela URL, sem jogo recém-salvo
+    if (!draft) onNavigate("jogos", "ja-fui"); // abriu direto pela URL, sem jogo recém-salvo
     else loadInvites();
   }, []);
   if (!draft) return null;
@@ -43,7 +43,7 @@ export function JogoSalvo({ onNavigate, onLogout }) {
   const many = names.length > 1;
   const back = () => {
     clearDraft();
-    onNavigate("jogos");
+    onNavigate("jogos", "ja-fui");
   };
 
   return (

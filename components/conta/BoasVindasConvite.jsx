@@ -37,7 +37,7 @@ export function BoasVindasConvite({ onNavigate, onLogout }) {
 
   useEffect(() => {
     if (!welcome) {
-      onNavigate("jogos");
+      onNavigate("jogos", "ja-fui");
       return;
     }
     (async () => {
@@ -65,7 +65,7 @@ export function BoasVindasConvite({ onNavigate, onLogout }) {
   const where = [game.city, game.country].filter(Boolean).join(", ");
   const go = (screen) => {
     clearWelcome();
-    onNavigate(screen);
+    onNavigate(screen, screen === "jogos" ? "ja-fui" : undefined);
   };
 
   const heading = duplicate ? `Esse jogo já estava com você${first ? `, ${first}` : ""}` : isFirst ? `Seu Passaporte começou${first ? `, ${first}` : ""}!` : `Mais uma lembrança no seu Passaporte${first ? `, ${first}` : ""}!`;

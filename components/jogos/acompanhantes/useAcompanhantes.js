@@ -40,7 +40,7 @@ export function useAcompanhantes({ onNavigate }) {
   const seq = useRef(0);
 
   useEffect(() => {
-    if (!draft) onNavigate("jogos"); // abriu direto pela URL, sem jogo recém-salvo
+    if (!draft) onNavigate("jogos", "ja-fui"); // abriu direto pela URL, sem jogo recém-salvo
   }, []);
 
   useEffect(() => {

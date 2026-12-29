@@ -60,6 +60,9 @@ import { RankingTorcedores } from "./conta/Ranking";
 import { BuscarJogos } from "./jogos/BuscarJogos";
 import { MeuCalendario } from "./jogos/MeuCalendario";
 import { MeusJogosHistorico } from "./jogos/MeusJogosHistorico";
+import { BuscarSite } from "./jogos/BuscarSite";
+import { CalendarioSite } from "./jogos/CalendarioSite";
+import { JogosSite } from "./jogos/JogosSite";
 import { RegistrarJogo } from "./jogos/RegistrarJogo";
 import { AUTH_SCREENS, pathForScreen, screenFromPath } from "./routes";
 import { BoasVindasConvite } from "./conta/BoasVindasConvite";
@@ -90,10 +93,14 @@ export default function App() {
   const jornadaTab = native === true && ["jornada", "calendario", "roteiros", "jogos"].includes(screen) ? (screen === "jornada" ? "calendario" : screen) : null;
   // Ranking e Meu nível abrem como telas próprias (com botão voltar) a partir do cartão "Você".
   const nativeBack = native === true && ["ranking", "nivel"].includes(screen);
+  const [jogosTab, setJogosTab] = useState("proximos"); // aba aberta em Meus jogos (site): "proximos" | "ja-fui"
   const goTo = (key, arg) => {
     if (key === "usuario") setViewUser(arg || null);
+    if (key === "jogos") setJogosTab(arg || "proximos");
     setScreen(key);
   };
+  // "Quem foi com você?": o jogo vai no rascunho e, ao terminar, a volta é para "Já fui".
+  const openCompanions = (game) => { saveDraft({ game, tagged: [] }); setScreen("acompanhantes"); };
   // E-mail digitado nas telas de acesso (a de "verifique seu e-mail" precisa dele também depois de um F5).
   const [authEmail, setAuthEmailState] = useState("");
   const setAuthEmail = (email) => {
@@ -582,24 +589,19 @@ export default function App() {
       {screen === "bem-vindo" && <BoasVindasConvite onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "acompanhantes" && <QuemFoiComVoce onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "jogo-salvo" && <JogoSalvo onNavigate={goTo} onLogout={handleLogout} />}
-      {screen === "jogos" && (
-        <MeusJogosHistorico
-          embedded={!!jornadaTab}
-          onNavigate={goTo}
-          onLogout={handleLogout}
-          onRegisterNew={() => setScreen("registrar-jogo")}
-          onCompanions={(game) => { saveDraft({ game, tagged: [] }); setScreen("acompanhantes"); }}
-        />
+      {screen === "jogos" && (isNativeApp()
+        ? <MeusJogosHistorico onRegisterNew={() => setScreen("registrar-jogo")} onCompanions={openCompanions} />
+        : <JogosSite tab={jogosTab} onTab={setJogosTab} onNavigate={goTo} onLogout={handleLogout} onCompanions={openCompanions} />
       )}
       {native === true && screen === "buscar" && <ScreenHeader title="Buscar jogos" onBack={() => window.history.back()} />}
-      {screen === "buscar" && <BuscarJogos embedded={native === true} onNavigate={goTo} onLogout={handleLogout} />}
-      {(screen === "calendario" || screen === "jornada") && <MeuCalendario embedded={!!jornadaTab} onNavigate={goTo} onLogout={handleLogout} />}
+      {screen === "buscar" && (isNativeApp() ? <BuscarJogos onNavigate={goTo} onLogout={handleLogout} /> : <BuscarSite onNavigate={goTo} onLogout={handleLogout} />)}
+      {(screen === "calendario" || screen === "jornada") && (isNativeApp() ? <MeuCalendario onNavigate={goTo} onLogout={handleLogout} /> : <CalendarioSite onNavigate={goTo} onLogout={handleLogout} />)}
       {screen === "registrar-jogo" && (
         <RegistrarJogo
           onNavigate={goTo}
           onLogout={handleLogout}
-          onDone={() => setScreen("jogos")}
-          onCompanions={(game) => { saveDraft({ game, tagged: [] }); setScreen("acompanhantes"); }}
+          onDone={() => goTo("jogos", "ja-fui")}
+          onCompanions={openCompanions}
         />
       )}
       {nativeBack && <ScreenHeader title={screen === "nivel" ? "Meu nível" : "Ranking"} onBack={() => window.history.back()} />}
