@@ -107,8 +107,10 @@ export function CriarConta({ texts, draft, onBeforeLogin, onConfirmEmail, onLogi
       />
       <AuthField label="E-mail" type="email" name="email" autoComplete="email" autoCapitalize="none" placeholder="voce@email.com" value={email} error={tried && emailError} onChange={(e) => setEmail(e.target.value)} />
       <AuthField label="WhatsApp" type="tel" name="tel" inputMode="numeric" autoComplete="tel-national" placeholder="(99) 99999-9999" value={whatsapp} error={tried && whatsappError} onChange={(e) => setWhatsapp(formatWhatsapp(e.target.value))} />
-      <PasswordField label="Senha" name="new-password" autoComplete="new-password" placeholder="Mínimo de 8 caracteres" value={password} error={tried && passwordError} onChange={(e) => setPassword(e.target.value)} />
-      <PasswordField label="Confirmar senha" name="confirm-password" autoComplete="new-password" placeholder="Repita a senha" value={passwordConfirm} error={tried && confirmError} onChange={(e) => setPasswordConfirm(e.target.value)} />
+      <div style={{ display: "grid", gridTemplateColumns: mobile ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "inherit", columnGap: 12, alignItems: "start" }}>
+        <PasswordField label="Senha" name="new-password" autoComplete="new-password" placeholder={mobile ? "Mínimo de 8 caracteres" : "8+ caracteres"} value={password} error={tried && passwordError} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordField label="Confirmar senha" name="confirm-password" autoComplete="new-password" placeholder="Repita a senha" value={passwordConfirm} error={tried && confirmError} onChange={(e) => setPasswordConfirm(e.target.value)} />
+      </div>
       <PasswordCriteria password={password} />
       <p style={{ margin: 0, paddingBottom: mobile ? 16 : 0, fontSize: 12, lineHeight: 1.5, color: MUTED }}>
         Ao criar a conta você aceita os <a href="/termos" target="_blank" rel="noopener" style={legal}>Termos de uso</a> e a <a href="/privacidade" target="_blank" rel="noopener" style={legal}>Política de privacidade</a>.
@@ -121,7 +123,7 @@ export function CriarConta({ texts, draft, onBeforeLogin, onConfirmEmail, onLogi
     </form>
   );
   return (
-    <AuthShell photo="/foto-hero.jpg" eyebrow={texts?.step} title={texts?.title || "Crie sua conta"} subtitle={texts?.subtitle || "Grátis para começar. Leva menos de um minuto."} topTitle={texts?.top || "Criar conta"} onBack={onBack} onHome={onHome}>
+    <AuthShell photo="/foto-hero.jpg" eyebrow={texts?.step} title={texts?.title || "Crie sua conta"} subtitle={texts?.subtitle || "Grátis para começar. Todos os campos são obrigatórios."} topTitle={texts?.top || "Criar conta"} onBack={onBack} onHome={onHome}>
       {mobile ? [googleBtn, or, form] : [form, or, googleBtn, toLogin]}
     </AuthShell>
   );
