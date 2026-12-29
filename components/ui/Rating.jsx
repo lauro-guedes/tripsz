@@ -25,7 +25,7 @@ function Star({ on, size }) {
 /**
  * Nota de 0 a 5 estrelas; 0 quer dizer "sem nota", nunca "nota zero".
  * Com `onChange` vira campo: cada estrela tem 44 px de toque, as setas do teclado mudam a nota
- * e escolher de novo a mesma estrela apaga. `label` diz o que está sendo avaliado.
+ * e escolher de novo a mesma estrela (ou Backspace) apaga. `label` diz o que está sendo avaliado.
  */
 export function Rating({ value = 0, onChange, label = "Nota", size = 24, disabled = false }) {
   const name = useId();
@@ -37,8 +37,14 @@ export function Rating({ value = 0, onChange, label = "Nota", size = 24, disable
       </span>
     );
   }
+  // O navegador não avisa quando se aperta espaço numa opção já marcada: sem isto, o teclado não apagaria a nota.
+  const onKeyDown = (e) => {
+    if (!current || !(e.key === "Backspace" || e.key === "Delete" || (e.key === " " && Number(e.target.value) === current))) return;
+    e.preventDefault();
+    onChange(0);
+  };
   return (
-    <fieldset className="vda-rating" disabled={disabled} style={{ fontFamily: FONT_DISPLAY, opacity: disabled ? 0.6 : 1 }} aria-label={label}>
+    <fieldset className="vda-rating" onKeyDown={onKeyDown} disabled={disabled} style={{ fontFamily: FONT_DISPLAY, opacity: disabled ? 0.6 : 1 }} aria-label={label}>
       <style>{CSS}</style>
       {STARS.map((n) => (
         <label key={n}>
