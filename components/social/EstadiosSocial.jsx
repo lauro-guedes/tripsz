@@ -4,39 +4,20 @@ import { useCallback, useEffect, useState } from "react";
 import { Message, PrimaryBtn, SecondaryBtn, text } from "../convite/ConviteUi";
 import { getFeed } from "../../lib/socialClient";
 import { searchKey } from "../../lib/searchKey";
-import { stadiumIdentity } from "../../lib/stadiumAlias";
+import { dayLabel, groupByStadium } from "../../lib/myStadiums";
+import { isNativeApp } from "../../lib/nativeApp";
 import { supabaseBrowser } from "../../lib/supabase";
 import { getVenuePhoto } from "../../lib/venuePhoto";
 import TeamBadge from "../TeamBadge";
 import { BORDER, FONT_DISPLAY, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { EstadiosSite } from "./EstadiosSite";
 import { PostList } from "./PostList";
 import { EmptyState, SocialShell } from "./ui";
 
 /** 70 -> "70 m"; 4200 -> "4,2 km" */
 export const distLabel = (m) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`);
 
-/** "2026-11-02" ou "2026-11-02T20:45:00Z" -> "02/11/2026" */
-export function dayLabel(value) {
-  const m = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
-}
-
-/** Agrupa os jogos que a pessoa já foi por estádio: mais jogos primeiro, empate pelo mais recente. Cada grupo traz os jogos do mais novo pro mais antigo. */
-export function groupByStadium(games) {
-  const by = new Map();
-  for (const g of games || []) {
-    const { key, label } = stadiumIdentity(g.stadium);
-    if (!key) continue;
-    // sem apelido conhecido, tira cidade colada no nome: "Estádio X (São Paulo, São Paulo)"
-    const shown = label === g.stadium ? String(g.stadium).replace(/\s*\([^()]*,[^()]*\)\s*$/, "") : label;
-    if (!by.has(key)) by.set(key, { key, name: shown, city: g.city || null, country: g.country || null, games: [] });
-    by.get(key).games.push(g);
-  }
-  const date = (g) => String(g.match_date || "");
-  const out = [...by.values()];
-  for (const s of out) s.games.sort((a, b) => (date(a) < date(b) ? 1 : date(a) > date(b) ? -1 : 0));
-  return out.sort((a, b) => b.games.length - a.games.length || (date(a.games[0]) < date(b.games[0]) ? 1 : -1));
-}
+export { dayLabel, groupByStadium };
 
 function Photo({ name, city }) {
   const [url, setUrl] = useState(null);
@@ -163,6 +144,7 @@ function HojeCheckins({ onNavigate }) {
 /** Estádios: os que eu já conheço (Meus estádios, com os meus jogos em cada um) e quem está na arquibancada (check-ins das últimas 24 h). */
 export function EstadiosSocial({ onNavigate, onLogout, openPage = (path) => window.location.assign(path) }) {
   const [tab, setTab] = useState("meus");
+  if (!isNativeApp()) return <EstadiosSite onNavigate={onNavigate} onLogout={onLogout} hoje={<HojeCheckins onNavigate={onNavigate} />} />;
   return (
     <SocialShell onNavigate={onNavigate} onLogout={onLogout}>
       <div style={{ padding: "18px 16px 8px" }}>
