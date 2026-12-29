@@ -22,7 +22,7 @@ export default async function Page() {
   // Só o que o cartão usa: a lista inteira vai para o navegador por causa da busca.
   const stadiums = all.map((s) => {
     const info = infos.get(s.slug);
-    return { slug: s.slug, name: s.name, city: s.city, country: s.country, capacity: s.capacity || info?.capacity || null, team: s.homeTeam ? teamLabel(s.homeTeam) : null, photo: info?.url || null, region: s.country && countryKey(s.country) === BRAZIL ? "br" : continentOf(s.country) };
+    return { slug: s.slug, name: s.name, city: s.city, country: s.country, capacity: s.capacity || info?.capacity || null, team: s.homeTeam ? teamLabel(s.homeTeam) : null, photo: info?.url || null, lookup: !info, region: s.country && countryKey(s.country) === BRAZIL ? "br" : continentOf(s.country) };
   });
   return (
     <PublicShell active="Estádios">
