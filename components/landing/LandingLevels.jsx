@@ -1,19 +1,9 @@
 "use client";
-import { Trophy } from "lucide-react";
 import { XP_TIERS } from "../../lib/fanLevels";
 import { LEVEL_LINES } from "../../lib/landingContent";
-import { BRAND_DARK, BRAND_LIME, GREEN, PALETTE_GREEN, SAGE, SAGE_BORDER, STAR_GOLD } from "../../lib/tokens";
-import { Icon, iconStroke } from "../ui/Icon";
+import { BRAND_DARK, STAR_GOLD } from "../../lib/tokens";
+import { LEVEL_LOOK, LevelIcon } from "../passaporte/LevelIcon";
 import { Heading, STAR, Section, mono, teko, ui } from "./LandingUi";
-
-// Do branco ao verde-escuro, uma cor por nível. A bola entra no lugar do pino só aqui, como no desenho.
-const LOOK = [
-  { bg: "#fff", border: SAGE_BORDER, tag: GREEN, iconBg: "#eaf6e6", icon: "sofa" },
-  { bg: SAGE, tag: GREEN, iconBg: "#fff", icon: "soccerBall" },
-  { bg: PALETTE_GREEN[100], tag: PALETTE_GREEN[800], iconBg: "#fff", icon: "globe" },
-  { bg: GREEN, tag: "#fff", iconBg: "rgba(255,255,255,0.22)", icon: "trophy", dark: true },
-  { bg: BRAND_DARK, tag: BRAND_LIME, iconBg: BRAND_LIME, iconColor: BRAND_DARK, icon: "crown", dark: true },
-];
 
 function Stars({ level, dark }) {
   return (
@@ -25,12 +15,7 @@ function Stars({ level, dark }) {
 
 function LevelCard({ tier, line, look, row }) {
   const ink = look.dark ? "#fff" : BRAND_DARK;
-  const iconColor = look.iconColor || ink;
-  const badge = (
-    <span aria-hidden="true" style={{ width: row ? 52 : 48, height: row ? 52 : 48, borderRadius: 26, background: look.iconBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-      {look.icon === "trophy" ? <Trophy size={24} color={iconColor} strokeWidth={iconStroke(24)} /> : <Icon name={look.icon} size={24} color={iconColor} style={look.icon === "soccerBall" ? { transform: "translate(-3.2px, -3.2px) scale(1.15)" } : { alignItems: "center" }} />}
-    </span>
-  );
+  const badge = <LevelIcon look={look} size={row ? 52 : 48} />;
   const text = (
     <>
       <p style={mono(11, look.tag)}>Nível {tier.level}</p>
@@ -57,7 +42,7 @@ export function LevelsSection({ bp }) {
     <Section id="niveis" bp={bp} background="#fff">
       <Heading bp={bp} tag="Quem é você?" title="Quem é você na" accent="arquibancada?" phoneSize="clamp(38px, 12.6vw, 54px)" sub="Cada jogo, estádio e país vale XP. Suba de nível e ganhe um título para chamar de seu." />
       <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: row ? "minmax(0, 1fr)" : "repeat(5, minmax(0, 1fr))", gap: 12 }}>
-        {XP_TIERS.map((tier, i) => <LevelCard key={tier.level} tier={tier} line={LEVEL_LINES[i]} look={LOOK[i]} row={row} />)}
+        {XP_TIERS.map((tier, i) => <LevelCard key={tier.level} tier={tier} line={LEVEL_LINES[i]} look={LEVEL_LOOK[i]} row={row} />)}
       </ol>
     </Section>
   );
