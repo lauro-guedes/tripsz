@@ -99,9 +99,11 @@ export default function App() {
   // Ranking e Meu nível abrem como telas próprias (com botão voltar) a partir do cartão "Você".
   const nativeBack = native === true && ["ranking", "nivel"].includes(screen);
   const [jogosTab, setJogosTab] = useState("proximos"); // aba aberta em Meus jogos (site): "proximos" | "ja-fui"
+  const [amigosTab, setAmigosTab] = useState("sugestoes"); // lista aberta em Encontrar torcedores (site)
   const goTo = (key, arg) => {
     if (key === "usuario") setViewUser(arg || null);
     if (key === "jogos") setJogosTab(arg || "proximos");
+    if (key === "amigos") setAmigosTab(arg || "sugestoes");
     setScreen(key);
   };
   // "Quem foi com você?": o jogo vai no rascunho e, ao terminar, a volta é para "Já fui".
@@ -675,7 +677,7 @@ export default function App() {
       {screen === "checkin" && <CheckinSocial onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "post-novo" && <NovaPublicacao onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "perfil-editar" && <EditarPerfilSocial onNavigate={goTo} onLogout={handleLogout} />}
-      {screen === "amigos" && <AmigosSocial onNavigate={goTo} onLogout={handleLogout} />}
+      {screen === "amigos" && <AmigosSocial firstTab={amigosTab} onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "perfil-dados" && (native ? <EditarPerfilSocial onNavigate={goTo} onLogout={handleLogout} /> : <MeuPerfil onNavigate={goTo} onLogout={handleLogout} />)}
       {screen === "assinatura" && <MinhaAssinatura onNavigate={goTo} onLogout={handleLogout} />}
       {screen === "ranking" && <RankingTorcedores embedded={nativeBack} onNavigate={goTo} onLogout={handleLogout} />}

@@ -1,56 +1,18 @@
 "use client";
 import { ArrowLeft } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
+import { isNativeApp } from "../../lib/nativeApp";
 import { Message, text } from "../convite/ConviteUi";
 import { timeAgo } from "../../lib/social";
-import { answerRequest, followUser, listFriends, searchPeople, suggestedPeople, unfollowUser } from "../../lib/socialClient";
+import { answerRequest, followUser, unfollowUser } from "../../lib/socialClient";
 import { BORDER, FONT_DISPLAY, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { AmigosSite } from "./AmigosSite";
 import { Avatar, EmptyState, SmallBtn, SocialShell, Tabs } from "./ui";
-
-const EMPTY = {
-  amigos: ["Nenhum amigo ainda", "Amigos são as pessoas que você segue e que seguem você de volta."],
-  seguidores: ["Ninguém te segue ainda", "Quando alguém seguir você, aparece aqui."],
-  seguindo: ["Você ainda não segue ninguém", "Procure amigos que também gostam de ver jogos em estádios."],
-  solicitacoes: ["Nenhuma solicitação pendente", "Se o seu perfil for privado, os pedidos para te seguir aparecem aqui."],
-};
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+import { EMPTY, plural, useAmigos, useDescobrir } from "./useAmigos";
 
 /** Buscar pessoas por nome ou @ e as sugestões ("amigos em comum", "visitou o mesmo estádio"). Seguir direto da lista. */
 function Descobrir({ onOpen }) {
-  const [query, setQuery] = useState("");
-  const [people, setPeople] = useState(null); // null = carregando
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(null);
-  const seq = useRef(0);
-  const searching = query.trim().replace(/^@/, "").length >= 2;
-
-  useEffect(() => {
-    const mine = ++seq.current;
-    setPeople(null);
-    const t = setTimeout(async () => {
-      const r = searching ? await searchPeople(query) : await suggestedPeople();
-      if (mine !== seq.current) return; // resposta de uma busca antiga
-      if (!r.ok) { setError({ type: "error", text: r.message }); return setPeople([]); }
-      setError(null);
-      setPeople(r.people);
-    }, searching ? 300 : 0);
-    return () => clearTimeout(t);
-  }, [query, searching]);
-
-  const toggle = async (p) => {
-    if (busy) return;
-    setBusy(p.username);
-    try {
-      const r = p.iFollow || p.requested ? await unfollowUser(p.username) : await followUser(p.username);
-      if (!r.ok) return setError({ type: "error", text: r.message });
-      const state = r.relation && r.relation.state;
-      setError(null);
-      setPeople((list) => (list || []).map((x) => (x.username === p.username ? { ...x, iFollow: state === "following", requested: state === "requested" } : x)));
-    } finally {
-      setBusy(null);
-    }
-  };
+  const { query, setQuery, people, error, busy, searching, toggle } = useDescobrir();
 
   return (
     <div style={{ padding: "14px 16px 4px", display: "flex", flexDirection: "column", gap: 10 }}>
@@ -87,41 +49,12 @@ function Descobrir({ onOpen }) {
 }
 
 /** Amigos (seguir = ser amigo): Amigos (se seguem), Seguidores, Seguindo e Solicitações (perfil privado). */
-export function AmigosSocial({ onNavigate, onLogout }) {
-  const [tab, setTab] = useState("amigos");
-  const [rows, setRows] = useState([]);
-  const [counts, setCounts] = useState({ amigos: 0, seguidores: 0, seguindo: 0, solicitacoes: 0 });
-  const [hasMore, setHasMore] = useState(false);
-  const [status, setStatus] = useState("loading");
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(null); // @ da linha em andamento
-  const busyRef = useRef(false); // trava imediata contra toque duplo
+export function AmigosSocial(props) {
+  return isNativeApp() ? <AmigosApp {...props} /> : <AmigosSite {...props} />;
+}
 
-  const load = useCallback(async (which, offset = 0) => {
-    if (offset === 0) setStatus("loading");
-    const r = await listFriends(which, offset);
-    if (!r.ok) { setStatus("error"); return setError({ type: "error", text: r.message }); }
-    setError(null);
-    setCounts(r.counts);
-    setHasMore(r.hasMore);
-    setRows((prev) => (offset === 0 ? r.rows : [...prev, ...r.rows]));
-    setStatus("ready");
-  }, []);
-  useEffect(() => { load(tab); }, [tab, load]);
-
-  const act = async (username, fn) => {
-    if (busyRef.current) return;
-    busyRef.current = true;
-    setBusy(username);
-    try {
-      const r = await fn();
-      if (!r.ok) setError({ type: "error", text: r.message });
-      else await load(tab);
-    } finally {
-      busyRef.current = false;
-      setBusy(null);
-    }
-  };
+function AmigosApp({ onNavigate, onLogout }) {
+  const { tab, setTab, rows, counts, hasMore, status, error, busy, act, load } = useAmigos("amigos");
   const open = (username) => onNavigate("usuario", username);
 
   return (

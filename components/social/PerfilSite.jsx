@@ -108,7 +108,7 @@ export function PerfilSite({ data: d, profile: p, self, share, note, onClub, onM
   const blocked = rel === "blocked";
   const count = (value, label, friends) => {
     const inside = <><b style={{ display: "block", fontWeight: 800, fontSize: 20, lineHeight: 1.2, color: TEXT }}>{num(value)}</b><span style={{ fontSize: 12, color: MUTED }}>{label}</span></>;
-    return friends && self ? <button type="button" className="vda-perf-count" onClick={() => onNavigate("amigos")}>{inside}</button> : <div className="vda-perf-count">{inside}</div>;
+    return friends && self ? <button type="button" className="vda-perf-count" onClick={() => onNavigate("amigos", label)}>{inside}</button> : <div className="vda-perf-count">{inside}</div>;
   };
   const numbers = d.stats && [["Jogos", d.stats.games], ["Estádios", d.stats.stadiums], ["Países", d.stats.countries], self ? ["Conquistas", unlocked] : ["Ligas", d.stats.competitions]];
   const main = self ? <Button variant="secondary" fullWidth onClick={() => onNavigate("perfil-editar")}>Editar perfil</Button>
