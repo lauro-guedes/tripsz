@@ -8,6 +8,7 @@ import { isNativeApp } from "../../lib/nativeApp";
 import { CompartilharPerfil } from "../compartilhar/CompartilharPerfil";
 import { profileLink, shareProfile } from "../../lib/profileShare";
 import { BORDER, FONT_DISPLAY, GREEN, GREEN_BG, GREEN_DARK, MUTED, TEXT } from "../../lib/tokens";
+import { PassportCard } from "../passaporte/PassportCard";
 import TeamBadge from "../TeamBadge";
 import { press } from "../ui/press";
 import { ClubePicker } from "./ClubePicker";
@@ -20,15 +21,6 @@ import { Avatar, EmptyState, ScreenHeader, SmallBtn, SocialShell, Tabs } from ".
 import { useProfile } from "./useProfile";
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-
-function Stat({ value, label }) {
-  return (
-    <div style={{ flex: 1, textAlign: "center" }}>
-      <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 22, color: GREEN_DARK, margin: 0 }}>{value}</p>
-      <p style={text(12, MUTED)}>{label}</p>
-    </div>
-  );
-}
 
 /** Número do cabeçalho do perfil (como numa rede de fotos): valor em cima, rótulo embaixo. */
 function Count({ value, label, onClick }) {
@@ -226,11 +218,8 @@ export function PerfilSocial({ username = null, onNavigate, onLogout, onBack }) 
         {rel !== "blocked" && !d.canSeeContent && <Locked title="Este perfil é privado" body={rel === "requested" ? "Pedido enviado. Quando for aprovado, você verá os jogos e estádios." : "Siga para ver os jogos, estádios e publicações."} />}
         {d.canSeeContent && d.stats && (
           <>
-            <div style={{ display: "flex", padding: "8px 12px 6px" }}>
-              <Stat value={d.stats.stadiums} label="estádios" />
-              <Stat value={d.stats.countries} label="países" />
-              <Stat value={d.stats.games} label="jogos" />
-              <Stat value={d.stats.competitions} label="ligas" />
+            <div style={{ padding: "4px 16px 10px" }}>
+              <PassportCard level={d.stats.level} numbers={[[d.stats.stadiums, "estádios"], [d.stats.games, "jogos"], [d.stats.countries, "países"], [d.stats.competitions, "ligas"]]} />
             </div>
             <div style={{ padding: "0 16px" }}>
               <Tabs label="Seções do perfil" value={tab} onChange={setTab} tabs={[{ id: "posts", label: "Publicações" }, { id: "checkins", label: "Check-ins" }, self ? { id: "conquistas", label: "Conquistas" } : { id: "estadios", label: "Estádios" }]} />

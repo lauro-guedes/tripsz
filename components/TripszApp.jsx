@@ -667,7 +667,7 @@ export default function App() {
           onCompanions={openCompanions}
         />
       )}
-      {nativeBack && <ScreenHeader title={screen === "nivel" ? "Meu nível" : "Ranking"} onBack={() => window.history.back()} />}
+      {nativeBack && <ScreenHeader title={screen === "nivel" ? "Nível do torcedor" : "Ranking"} onBack={() => window.history.back()} />}
       {isNativeApp() && screen === "nivel" && (
         <MeuNivel
           embedded={nativeBack}

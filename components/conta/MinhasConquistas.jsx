@@ -7,14 +7,15 @@ import { dateOnly } from "../../lib/dateOnly";
 import { computeTier } from "../../lib/fanLevels";
 import { PASSPORT_LAUNCH_DATE } from "../../lib/passportAccess";
 import { supabaseBrowser } from "../../lib/supabase";
-import { initials } from "../../lib/textUtils";
 import { totalXp } from "../../lib/xpRules";
-import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GREEN, GREEN_BG, GREEN_SHADOW, MUTED, TEXT } from "../../lib/tokens";
+import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_BG, MUTED, TEXT } from "../../lib/tokens";
 import { ShareProfileModal } from "./ShareProfileModal";
 import { AuthedFooter } from "../nav/AuthedFooter";
 import { AuthedNav } from "../nav/AuthedNav";
 import { MESES_ABREV } from "../roteiro/RoteiroView";
-import { Badge } from "../ui/Badge";
+import { PassportCard, teko, ui } from "../passaporte/PassportCard";
+import { Avatar } from "../social/ui";
+import { num } from "../social/useMyPassport";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { useIsMobile } from "../ui/useIsMobile";
@@ -404,8 +405,8 @@ export function MinhasConquistas({ onNavigate, onLogout, onCreateNew }) {
 
   const px = isMobile ? "16px" : "80px";
   // Mesma categoria de Meu Nível (vem do XP), pra as duas telas nunca divergirem.
-  const level = computeTier(stats?.xp ?? 0).name.toUpperCase();
-
+  const level = stats ? computeTier(stats.xp).name : null;
+  const since = ctx?.userCreatedAt ? ctx.userCreatedAt.toLocaleDateString("pt-BR") : null;
 
   const badgeCategories = computeBadgeCategories(ctx);
 
@@ -413,45 +414,29 @@ export function MinhasConquistas({ onNavigate, onLogout, onCreateNew }) {
     <div style={{ background: BG, width: "100%" }}>
       <AuthedNav active="conquistas" userName={userName} userAvatar={userAvatar} onNavigate={onNavigate} onLogout={onLogout} />
 
-      <div className="app-hero" style={{ position: "relative", display: "flex", flexDirection: isMobile ? "column" : "row", gap: isMobile ? 24 : 64, alignItems: isMobile ? "stretch" : "center", flexWrap: "wrap", padding: isMobile ? "32px 0" : `80px ${px}` }}>
-        <div style={{ position: "relative", flex: isMobile ? 1 : "1 1 360px", minWidth: 0, display: "flex", flexDirection: "column", gap: 24, padding: isMobile ? `0 ${px}` : 0 }}>
-          <Badge>Documento Oficial do Torcedor</Badge>
-          <p className="app-h1" style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 28 : 56, lineHeight: 1.05, color: TEXT, margin: 0 }}>Seu Passaporte de Estádios</p>
-          <p className="app-sub" style={{ fontFamily: FONT_BODY, fontSize: isMobile ? 15 : 22, lineHeight: 1.5, color: BODY, margin: 0 }}>Toda atmosfera vivida, cada arquibancada tremendo e os templos do futebol mundial que você já conquistou. Colecione conquistas de suas viagens.</p>
-          <div><Button onClick={onCreateNew}>Montar Outra Viagem</Button></div>
-        </div>
-        <div style={{ position: "relative", background: "#fff", border: `2px solid ${GREEN}`, borderRadius: 16, padding: 32, width: isMobile ? "calc(100% - 32px)" : 420, maxWidth: "100%", boxSizing: "border-box", alignSelf: isMobile ? "center" : undefined, flexShrink: 0, display: "flex", flexDirection: "column", gap: 24, boxShadow: `0px 12px 24px ${GREEN_SHADOW}` }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 16, color: TEXT, margin: 0 }}>PASSAPORTE DE ESTÁDIOS</p>
-            <Icon name="shieldCheck" size={24} color={GREEN} />
-          </div>
-          <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-            <div style={{ width: 80, height: 100, borderRadius: 8, border: `1px solid ${BORDER}`, background: GREEN, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden" }}>
-              {userAvatar ? (
-                <img src={userAvatar} alt={userName} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-              ) : (
-                <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 24, color: "#fff", margin: 0 }}>{initials(userName)}</p>
-              )}
+      <div style={{ boxSizing: "border-box", width: "100%", maxWidth: 640, margin: "0 auto", padding: "16px 16px 12px", display: "flex", flexDirection: "column", gap: 12 }}>
+        <h1 style={{ ...teko(28, TEXT), textTransform: "uppercase" }}>Seu Passaporte de Estádios</h1>
+        <PassportCard
+          level={level}
+          holder={{ name: userName, avatar: <Avatar url={userAvatar} name={userName} size={44} /> }}
+          numbers={[[stats?.stadiums, "estádios"], [stats?.games, "jogos"], [stats?.countries, "países"]]}
+          stamps={stats ? stats.stadiums : 0}
+          footer={userId ? `ID #${userId.slice(0, 4)}${since ? ` · Ativação ${since}` : ""}` : null}
+          active={!!ctx?.isSubscriber}
+        />
+        <dl style={{ margin: 0, display: "flex", gap: 8 }}>
+          {[["stadiums", "Estádios"], ["countries", "Países"], ["games", "Jogos"], ["competitions", "Competições"]].map(([key, label]) => (
+            <div key={key} style={{ flex: "1 1 0", minWidth: 0, background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, padding: "10px 2px 8px", display: "flex", flexDirection: "column-reverse", alignItems: "center" }}>
+              <dt style={ui(11, MUTED)}>{label}</dt>
+              <dd style={teko(30, GREEN)}>{stats ? num(stats[key]) : "—"}</dd>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <div>
-                <p style={{ fontFamily: FONT_MONO, fontSize: 10, color: MUTED, textTransform: "uppercase", margin: 0 }}>Nome do Titular</p>
-                <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 16, color: TEXT, margin: 0 }}>{userName || "—"}</p>
-              </div>
-              <div>
-                <p style={{ fontFamily: FONT_MONO, fontSize: 10, color: MUTED, textTransform: "uppercase", margin: 0 }}>Nível de Acesso</p>
-                <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: GREEN, margin: 0 }}>{level}</p>
-              </div>
-            </div>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <p style={{ fontFamily: FONT_MONO, fontSize: 11, color: MUTED, margin: 0 }}>ID: #{userId ? userId.slice(0, 4).toUpperCase() : "----"}-MD</p>
-            <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: GOLD, margin: 0 }}>ATIVAÇÃO: {new Date().getFullYear()}</p>
-          </div>
-        </div>
+          ))}
+        </dl>
+        <p style={ui(14, BODY)}>Toda atmosfera vivida, cada arquibancada tremendo e os templos do futebol mundial que você já conquistou. Colecione conquistas de suas viagens.</p>
+        <Button fullWidth onClick={onCreateNew}>Montar Outra Viagem</Button>
       </div>
 
-      <div style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 0, boxShadow: "0px 8px 12px rgba(15,23,42,0.07)", display: "flex", flexDirection: isMobile ? "column" : "row", alignItems: isMobile ? "stretch" : "center", gap: 24, padding: isMobile ? 20 : "16px 24px", margin: isMobile ? `0 ${px}` : `0 80px` }}>
+      <div style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 0, boxShadow: "0px 8px 12px rgba(15,23,42,0.07)", display: "flex", flexDirection: isMobile ? "column" : "row", alignItems: isMobile ? "stretch" : "center", gap: 24, padding: isMobile ? 20 : "16px 24px", margin: isMobile ? `0 ${px} 20px` : "0 80px 24px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: isMobile ? "none" : "0 0 320px" }}>
           <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 18, color: TEXT, margin: 0 }}>Perfil público</p>
           <p style={{ fontFamily: FONT_BODY, fontSize: 14, lineHeight: 1.5, color: BODY, margin: 0 }}>Reúna jogos, estádios e conquistas em uma página compartilhável para amigos.</p>
@@ -480,18 +465,8 @@ export function MinhasConquistas({ onNavigate, onLogout, onCreateNew }) {
         )}
       </div>
 
-      <div style={{ background: "#fff", borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}`, display: "flex", flexWrap: "wrap", padding: isMobile ? `24px ${px}` : `48px ${px}` }}>
-        {[["stadiums", "Estádios Visitados"], ["countries", "Países Conquistados"], ["games", "Jogos Assistidos"], ["competitions", "Competições Diferentes"]].map(([key, label]) => (
-          <div key={key} style={{ flex: isMobile ? "1 0 45%" : 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginBottom: isMobile ? 16 : 0 }}>
-            <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 28 : 40, color: GREEN, margin: 0 }}>{stats ? stats[key] : "—"}</p>
-            <p style={{ fontFamily: FONT_MONO, fontSize: 11, color: MUTED, textTransform: "uppercase", textAlign: "center", margin: 0 }}>{label}</p>
-          </div>
-        ))}
-      </div>
-
       <div style={{ background: BG_ALT, padding: isMobile ? `32px ${px}` : `80px ${px}`, display: "flex", flexDirection: "column", gap: 24 }}>
-        <Badge gold>Passaporte de Estádios</Badge>
-        <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 22 : 32, color: TEXT, margin: 0 }}>Conquistas de Viagem</p>
+        <h2 style={{ ...teko(28, TEXT), textTransform: "uppercase" }}>Conquistas de Viagem</h2>
         <BadgeCategoryList categories={badgeCategories} isMobile={isMobile} />
       </div>
 
