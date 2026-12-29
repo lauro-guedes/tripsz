@@ -3,6 +3,9 @@ import { Check } from "lucide-react";
 import { BRAND_DARK, BRAND_LIME, FONT_DISPLAY, FONT_MONO, FONT_TITLE, GREEN, STAMP_RED } from "../../lib/tokens";
 
 export const PHOTO_STADIUM = "/foto-estadio.jpg";
+export const PHOTO_ANFIELD = "/foto-anfield.jpg";
+export const PHOTO_WEMBLEY = "/foto-wembley.jpg";
+export const PHOTO_MARACANA = "/foto-maracana.jpg";
 export const ON_DARK = "rgba(255,255,255,0.82)";
 
 export const ui = (size, color, weight = 400, lineHeight = 1.5) => ({ fontFamily: FONT_DISPLAY, fontWeight: weight, fontSize: size, lineHeight, color, margin: 0 });

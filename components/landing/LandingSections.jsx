@@ -6,7 +6,7 @@ import { LANDING_FAQS } from "../../lib/landingFaqs";
 import { BRAND_DARK, BRAND_LIME, GREEN, SAGE, SAGE_LINE } from "../../lib/tokens";
 import { StoreBadges } from "../site/ComingSoon";
 import { Icon, iconStroke } from "../ui/Icon";
-import { CheckList, Cta, Heading, ON_DARK, PHOTO_STADIUM, Ring, RoundStamp, Section, XpPill, mono, teko, ui } from "./LandingUi";
+import { CheckList, Cta, Heading, ON_DARK, PHOTO_ANFIELD, PHOTO_MARACANA, PHOTO_WEMBLEY, Ring, RoundStamp, Section, XpPill, mono, teko, ui } from "./LandingUi";
 
 const STEP_ICONS = { trophy: Trophy, photo: ImagePlus, route: Route };
 
@@ -67,12 +67,12 @@ function StoryCard({ mobile, tablet }) {
       <div aria-hidden="true">
         {!mobile && !tablet && (
           <div style={{ ...card, position: "absolute", right: 0, top: -30, width, aspectRatio: "330 / 587", transform: "rotate(9deg)" }}>
-            <img src={PHOTO_STADIUM} alt="" loading="lazy" style={photo("88% 50%")} />
+            <img src={PHOTO_WEMBLEY} alt="" loading="lazy" style={photo("50% 50%")} />
             <div style={{ position: "absolute", inset: 0, background: "linear-gradient(rgba(11,61,46,0.35), rgba(11,61,46,0.9))" }} />
           </div>
         )}
         <div style={{ ...card, position: "relative", width, aspectRatio: mobile ? "342 / 460" : "330 / 587", border: mobile ? "none" : "4px solid #fff", transform: mobile ? undefined : "rotate(4deg)" }}>
-          <img src={PHOTO_STADIUM} alt="" loading="lazy" style={photo("16% 50%")} />
+          <img src={PHOTO_ANFIELD} alt="" loading="lazy" style={photo("50% 50%")} />
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(rgba(11,61,46,0.55) 0%, rgba(11,61,46,0.2) 40%, rgba(11,61,46,0.95) 100%)" }} />
           <p style={{ ...mono(11, "#fff", "0.06em"), position: "absolute", left: 20, top: 22, display: "flex", gap: 8, alignItems: "center" }}><span style={{ width: 12, height: 12, borderRadius: 6, background: BRAND_LIME }} />@{DEMO_PASSPORT.username} · agora</p>
           <RoundStamp name="ANFIELD" place="LIVERPOOL · ING" date="12 · 03 · 26" color="#ff6b5b" size={tablet ? 110 : 150} style={{ position: "absolute", right: tablet ? 16 : 24, top: tablet ? 60 : mobile ? 84 : 100, transform: "rotate(9deg)" }} />
@@ -120,7 +120,7 @@ export function FeedSection({ bp, onCreateAccount }) {
 function Phone({ mobile }) {
   return (
     <div aria-hidden="true" style={{ position: "relative", flexShrink: 0, boxSizing: "border-box", width: mobile ? 230 : 250, height: mobile ? 270 : 500, border: "8px solid #0a1f19", borderBottomWidth: mobile ? 0 : 8, borderRadius: mobile ? "42px 42px 0 0" : 42, overflow: "hidden", background: "#0a1f19", transform: mobile ? undefined : "rotate(-6deg)", alignSelf: "center" }}>
-      <img src="/foto-cta-final.jpg" alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 50%" }} />
+      <img src={PHOTO_MARACANA} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 50%" }} />
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(rgba(11,61,46,0.4), rgba(11,61,46,0.15) 50%, rgba(11,61,46,0.95))" }} />
       <RoundStamp name="MARACANÃ" place="RIO · BRA" date="12 · 03 · 26" color="#fff" size={mobile ? 104 : 150} style={{ position: "absolute", left: "50%", top: mobile ? 28 : 100, marginLeft: mobile ? -52 : -75, transform: "rotate(10deg)" }} />
       <div style={{ position: "absolute", left: 16, bottom: 20, display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>

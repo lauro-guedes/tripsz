@@ -3,14 +3,14 @@ import { Fragment } from "react";
 import { STRIP_STADIUMS } from "../../lib/landingContent";
 import { BRAND_DARK, BRAND_LIME } from "../../lib/tokens";
 import { DownloadButton, StoreBadges } from "../site/ComingSoon";
-import { Cta, ON_DARK, PHOTO_STADIUM, Ring, RoundStamp, STAR, Section, XpPill, mono, teko, ui } from "./LandingUi";
+import { Cta, ON_DARK, PHOTO_ANFIELD, Ring, RoundStamp, STAR, Section, XpPill, mono, teko, ui } from "./LandingUi";
 
 function CheckinPhoto({ bp }) {
   const mobile = bp === "mobile";
   return (
     <div style={{ position: "relative", flexShrink: 0, width: mobile ? "100%" : bp === "tablet" ? "38%" : "min(470px, 36vw)", transform: mobile ? undefined : "rotate(-3deg)" }}>
       <div style={{ position: "relative", boxSizing: "border-box", width: "100%", aspectRatio: mobile ? "342 / 400" : "470 / 610", borderRadius: mobile ? 28 : 34, border: mobile ? "none" : "10px solid #f7f3e6", overflow: "hidden", background: BRAND_DARK }}>
-        <img src={PHOTO_STADIUM} alt="Estádio lotado à noite, visto da arquibancada" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+        <img src={PHOTO_ANFIELD} alt="Imagem ilustrativa do Anfield lotado no fim da tarde, visto da arquibancada" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(rgba(11,61,46,0) 0%, rgba(11,61,46,0.15) 45%, rgba(11,61,46,0.94) 100%)" }} />
         <div style={{ position: "absolute", left: mobile ? 20 : "6%", right: 12, bottom: mobile ? 20 : "5%", display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-start" }}>
           <p style={mono(11, BRAND_LIME)}>Check-in confirmado</p>
