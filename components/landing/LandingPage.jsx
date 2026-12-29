@@ -1,333 +1,232 @@
 "use client";
-import { BG, BG_ALT, BODY, BORDER, FONT_BODY, FONT_DISPLAY, FONT_MONO, GOLD, GREEN, GREEN_BG, GREEN_BUTTON, MUTED, TEXT } from "../../lib/tokens";
+import { Check, ChevronDown, Route, ShieldCheck, Trophy } from "lucide-react";
+import { useEffect, useState } from "react";
+import { DIFFS, PROFILES, STATS, STEPS } from "../../lib/landingContent";
 import { LANDING_FAQS } from "../../lib/landingFaqs";
+import { BG, BG_ALT, BODY, BORDER, FONT_DISPLAY, FONT_MONO, GREEN, GREEN_SOFT, MUTED, PALETTE_GREEN, TEXT } from "../../lib/tokens";
 import { AuthedFooter } from "../nav/AuthedFooter";
 import { TopNavPublic } from "../nav/TopNavPublic";
+import { DownloadButton, StoreBadges } from "../site/ComingSoon";
+import { SCROLL_TARGET_KEY } from "../site/landingLink";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
-import { Icon } from "../ui/Icon";
-import { useIsMobile } from "../ui/useIsMobile";
-import { Award, Check, Trophy, X } from "lucide-react";
-import { useEffect, useState } from "react";
-
-export const PHOTO_HERO = "/foto-hero.jpg";
-
-export const PHOTO_FINALCTA = "/foto-cta-final.jpg";
+import { Icon, iconStroke } from "../ui/Icon";
+import { SIDE_PADDING, useBreakpoint } from "../ui/useIsMobile";
+import { PassportCollage, StampMural } from "./PassportShowcase";
+import { Plans } from "./Plans";
 
 export const PHOTO_STADIUM = "/foto-estadio.jpg";
 
-export function LandingPage({ onStart, onSubscribe, onLogin }) {
-  const isMobile = useIsMobile();
-  const [billingAnnual, setBillingAnnual] = useState(false);
-  const [openFaqIndex, setOpenFaqIndex] = useState(null);
+const ui = (size, color, weight = 400, lineHeight = 1.5) => ({ fontFamily: FONT_DISPLAY, fontWeight: weight, fontSize: size, lineHeight, color, margin: 0 });
+const LUCIDE = { trophy: Trophy, route: Route };
 
-  // Rola até uma seção específica se a pessoa clicou num item do menu
-  // (tipo "FAQ") estando em outra tela — a navegação guarda o alvo aqui
-  // e a Landing, ao montar, resolve a rolagem sozinha.
+function StepIcon({ name, size }) {
+  const Lucide = LUCIDE[name];
+  return Lucide ? <Lucide size={size} color={TEXT} strokeWidth={iconStroke(size)} aria-hidden="true" /> : <Icon name={name} size={size} color={TEXT} />;
+}
+
+/** Faixa de página inteira com o conteúdo centralizado em até 1280 px. */
+function Section({ id, bp, background, gap, padY, children, style }) {
+  const mobile = bp === "mobile";
+  return (
+    <section id={id} style={{ position: "relative", background, padding: `${padY ?? (mobile ? 48 : bp === "tablet" ? 72 : 100)}px ${SIDE_PADDING[bp]}px`, overflowX: "clip", ...style }}>
+      <div style={{ position: "relative", maxWidth: 1280, margin: "0 auto", display: "flex", flexDirection: "column", gap: mobile ? 24 : gap ?? 64 }}>{children}</div>
+    </section>
+  );
+}
+
+function SectionHead({ bp, badge, gold, title, subtitle, width = 900 }) {
+  const mobile = bp === "mobile";
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: mobile ? 12 : 16, alignItems: mobile ? "flex-start" : "center", textAlign: mobile ? "left" : "center", maxWidth: width, alignSelf: mobile ? "stretch" : "center" }}>
+      <Badge gold={gold}>{badge}</Badge>
+      <h2 style={ui(mobile ? 26 : 40, TEXT, 700, 1.2)}>{title}</h2>
+      {subtitle && <p style={ui(mobile ? 15 : 18, BODY)}>{subtitle}</p>}
+    </div>
+  );
+}
+
+function PhotoBackground({ src }) {
+  return (
+    <div aria-hidden="true" style={{ position: "absolute", inset: 0 }}>
+      <img src={src} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+      <div style={{ position: "absolute", inset: 0, background: "rgba(248,250,252,0.9)" }} />
+    </div>
+  );
+}
+
+function CheckinCard({ mobile }) {
+  return (
+    <div style={{ position: "absolute", left: mobile ? 12 : -32, bottom: mobile ? 12 : 24, background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, padding: mobile ? "10px 16px 10px 12px" : "14px 20px 14px 16px", display: "flex", gap: mobile ? 10 : 12, alignItems: "center" }}>
+      <span style={{ display: "flex", background: PALETTE_GREEN[400], borderRadius: 999, padding: mobile ? 8 : 10 }}><Check size={mobile ? 16 : 20} color={TEXT} aria-hidden="true" /></span>
+      <div>
+        <p style={ui(mobile ? 13 : 15, TEXT, 700, 1.3)}>Check-in confirmado</p>
+        <p style={{ ...ui(mobile ? 11 : 12, GREEN, 700, 1.3), fontFamily: FONT_MONO }}>Maracanã · +300 XP</p>
+      </div>
+    </div>
+  );
+}
+
+function Faq({ mobile }) {
+  const [open, setOpen] = useState(0);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: mobile ? 12 : 16, width: "100%", maxWidth: 878, margin: "0 auto" }}>
+      {LANDING_FAQS.map(([q, a], i) => {
+        const isOpen = open === i;
+        return (
+          <div key={q} style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12 }}>
+            <h3 style={{ margin: 0 }}>
+              <button type="button" aria-expanded={isOpen} aria-controls={`faq-${i}`} onClick={() => setOpen(isOpen ? null : i)} style={{ ...ui(mobile ? 16 : 18, TEXT, 700, 1.3), width: "100%", boxSizing: "border-box", padding: mobile ? 16 : 24, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, background: "none", border: "none", textAlign: "left", cursor: "pointer" }}>
+                {q}
+                <ChevronDown size={18} color={MUTED} aria-hidden="true" style={{ transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s", flexShrink: 0 }} />
+              </button>
+            </h3>
+            <div id={`faq-${i}`} hidden={!isOpen} style={{ padding: mobile ? "0 16px 16px" : "0 24px 24px" }}>
+              <p style={ui(mobile ? 14 : 15, BODY)}>{a}</p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function LandingPage({ onStart, onSubscribe, onLogin }) {
+  const bp = useBreakpoint();
+  const mobile = bp === "mobile";
+  const desktop = bp === "desktop";
+
+  // Quem veio do menu ou do rodapé de outra página chega com um alvo guardado:
+  // uma seção para rolar até ela, ou "entrar" para abrir o login.
   useEffect(() => {
-    const target = sessionStorage.getItem("tripsz_scroll_target");
-    if (target) {
-      sessionStorage.removeItem("tripsz_scroll_target");
-      // Pequeno atraso pra garantir que a seção já foi renderizada.
-      setTimeout(() => {
-        document.getElementById(target)?.scrollIntoView({ behavior: "smooth" });
-      }, 100);
-    }
+    const target = sessionStorage.getItem(SCROLL_TARGET_KEY);
+    if (!target) return;
+    sessionStorage.removeItem(SCROLL_TARGET_KEY);
+    if (target === "entrar") { onLogin?.(); return; }
+    // Pequeno atraso pra garantir que a seção já foi renderizada.
+    setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth" }), 100);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleNavItem = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const steps = [
-    { n: "01", icon: "shieldBadge", title: "Defina países, datas e times", body: "Selecione os países, datas e times que você quer ver. A plataforma usa esses filtros para montar seu roteiro." },
-    { n: "02", icon: "soccerBall", title: "Receba o roteiro de jogos", body: "A plataforma cruza as partidas disponíveis e entrega os jogos possíveis e a melhor sequência de cidades para sua viagem." },
-    { n: "03", icon: "planeTakeoff", title: "Organize o restante da viagem", body: "Use o roteiro como base e, se precisar, contrate uma consultoria humana para ajudar com voos, hotéis e detalhes da viagem." },
-  ];
-  const stats = [["450+", "Estádios Mapeados"], ["1.2k+", "Jogos por Temporada"], ["15", "Países Cobertos"], ["100%", "De Ingressos Entregues"]];
-  const diffs = [
-    ["Roteiro focado em jogos", "A plataforma cruza calendários de ligas e copas para entregar os jogos possíveis e a melhor sequência de cidades para sua viagem."],
-    ["Sem reservas incluídas", "A plataforma entrega o roteiro de jogos. Você cuida de ingressos, voos e hospedagem, ou contrata uma consultoria para ajudar no restante."],
-    ["Consultoria opcional", "Se precisar, contrate uma consultoria humana para ajudar com voos, hotéis, ingressos e detalhes da viagem."],
-  ];
-  const profiles = [
-    { icon: "binoculars", title: "Groundhopper", body: "Seu objetivo é colecionar estádios. Quanto mais bizarro, antigo ou tradicional o campo, melhor." },
-    { icon: "flame", title: "Fanático", body: "Segue o time do coração nas glórias e tragédias. Prioriza clássicos monumentais e ingressos disputados." },
-    { icon: "compass", title: "Explorador", body: "Une futebol com gastronomia local, visitas guiadas a museus e noites de cerveja pré-jogo com locais." },
-  ];
-  const faqs = LANDING_FAQS;
-
-  const px = isMobile ? "16px" : "80px";
+  const goToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const card = { background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, boxSizing: "border-box", minWidth: 0 };
+  const lastWide = (i, n) => (bp === "tablet" && i === n - 1 && n % 2 ? { gridColumn: "1 / -1" } : null); // sem cartão sozinho na linha
+  const columns = (n) => ({ display: "grid", gridTemplateColumns: mobile ? "1fr" : desktop ? `repeat(${n}, minmax(0, 1fr))` : "repeat(2, minmax(0, 1fr))", gap: mobile ? 16 : 32 });
 
   return (
     <div style={{ background: BG, width: "100%" }}>
-      <TopNavPublic onStart={onStart} onLogin={onLogin} onHome={() => window.scrollTo({ top: 0, behavior: "smooth" })} onNavItem={handleNavItem} active="Como Funciona" />
+      <TopNavPublic onLogin={onLogin} onHome={() => window.scrollTo({ top: 0, behavior: "smooth" })} onNavItem={goToSection} active="Como funciona" />
 
-      {/* hero */}
-      <div style={{ position: "relative", display: "flex", flexDirection: isMobile ? "column" : "row", gap: isMobile ? 24 : 64, alignItems: isMobile ? "flex-start" : "center", padding: isMobile ? `40px ${px}` : `100px ${px}`, overflow: "hidden" }}>
-        <div style={{ position: "absolute", inset: 0 }}>
-          <img src={PHOTO_STADIUM} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-          <div style={{ position: "absolute", inset: 0, background: "rgba(248,250,252,0.9)" }} />
-        </div>
-        <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", gap: isMobile ? 20 : 32, alignItems: "flex-start", width: "100%" }}>
-          <Badge>A Jornada Definitiva</Badge>
-          <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 32 : 64, lineHeight: 1.05, color: TEXT, margin: 0 }}>Encontre o melhor roteiro de futebol para sua viagem</p>
-          <p style={{ fontFamily: FONT_BODY, fontSize: isMobile ? 16 : 22, lineHeight: 1.5, color: BODY, margin: 0 }}>Escolha países, datas e times. Nossa plataforma cruza as partidas disponíveis e entrega os jogos possíveis e a melhor sequência de cidades para sua viagem.</p>
-          <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: isMobile ? 12 : 16, width: isMobile ? "100%" : "auto" }}>
-            <Button onClick={onStart} icon={<Icon name="arrowRight" size={16} color={TEXT} />}>Montar meu roteiro</Button>
-            <div onClick={() => handleNavItem("como-funciona")} style={{ background: BG_ALT, border: `1px solid ${BORDER}`, borderRadius: 8, padding: "14px 24px", cursor: "pointer", textAlign: "center" }}>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: TEXT, textTransform: "uppercase", margin: 0 }}>Ver como funciona</p>
+      <main>
+        <section style={{ position: "relative", overflow: "hidden", padding: `${mobile ? 40 : desktop ? 100 : 72}px ${SIDE_PADDING[bp]}px` }}>
+          <PhotoBackground src={PHOTO_STADIUM} />
+          <div style={{ position: "relative", maxWidth: 1280, margin: "0 auto", display: "flex", flexDirection: mobile ? "column" : "row", gap: mobile ? 20 : 64, alignItems: mobile ? "stretch" : "center" }}>
+            <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: mobile ? 20 : desktop ? 32 : 24, alignItems: "flex-start" }}>
+              <Badge>A arquibancada é sua</Badge>
+              <h1 style={{ ...ui(mobile ? 34 : desktop ? "clamp(48px, 4.45vw, 64px)" : 42, TEXT, 700, mobile ? 1.12 : 1.05), letterSpacing: "-0.02em" }}>Colecione estádios. Compartilhe cada jogo.</h1>
+              <p style={ui(mobile ? 16 : desktop ? 22 : 18, BODY)}>{mobile ? "Registre os jogos que você viu, ganhe XP e conquistas, monte roteiros e mostre sua jornada no app e nas redes." : "Registre os jogos que você viu, ganhe XP e conquistas, monte roteiros em torno das partidas e mostre sua jornada para os amigos, no app e nas redes sociais."}</p>
+              <div style={{ display: "flex", flexDirection: mobile ? "column" : "row", flexWrap: "wrap", gap: mobile ? 20 : 16, width: "100%" }}>
+                <DownloadButton fullWidth={mobile} />
+                <Button variant={mobile ? "secondary" : "secondaryMuted"} fullWidth={mobile} onClick={() => goToSection("como-funciona")} style={mobile ? undefined : { border: `1px solid ${BORDER}`, color: TEXT }}>Ver como funciona</Button>
+              </div>
+              <StoreBadges />
+            </div>
+            <div style={{ position: "relative", width: mobile ? "100%" : desktop ? "42.2%" : "44%", maxWidth: mobile ? undefined : 540, height: mobile ? 220 : desktop ? 420 : 340, flexShrink: 0 }}>
+              <img src={PHOTO_STADIUM} alt="Estádio lotado à noite, visto da arquibancada" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: mobile ? 12 : 16, display: "block" }} />
+              <CheckinCard mobile={mobile} />
             </div>
           </div>
-        </div>
-        <div style={{ position: "relative", width: isMobile ? "100%" : 540, height: isMobile ? 220 : 420, borderRadius: isMobile ? 12 : 16, flexShrink: 0, border: `1px solid ${BORDER}`, overflow: "hidden" }}>
-          <img src={PHOTO_HERO} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-        </div>
-      </div>
+        </section>
 
-      {/* como funciona */}
-      <div id="como-funciona" style={{ background: BG_ALT, padding: isMobile ? `48px ${px}` : `100px ${px}`, display: "flex", flexDirection: "column", gap: isMobile ? 32 : 64 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center" }}>
-          <Badge>O Caminho até a Arquibancada</Badge>
-          <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 24 : 40, color: TEXT, textAlign: "center", margin: 0 }}>Como a plataforma ajuda você a montar o melhor roteiro</p>
-        </div>
-        <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: isMobile ? 16 : 32 }}>
-          {steps.map((s) => (
-            <div key={s.n} style={{ flex: 1, background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, padding: isMobile ? 20 : 40, display: "flex", flexDirection: "column", gap: isMobile ? 16 : 24 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 16, color: GREEN }}>{s.n}</span>
-                <Icon name={s.icon} size={isMobile ? 18 : 24} color={TEXT} />
-              </div>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 18 : 22, color: TEXT, margin: 0 }}>{s.title}</p>
-              <p style={{ fontFamily: FONT_BODY, fontSize: isMobile ? 14 : 16, lineHeight: 1.5, color: BODY, margin: 0 }}>{s.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* stats */}
-      <div style={{ background: BG, borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}`, display: "flex", flexWrap: "wrap", padding: isMobile ? `32px ${px}` : `48px ${px}`, gap: isMobile ? 20 : 0 }}>
-        {stats.map(([n, label]) => (
-          <div key={label} style={{ flex: isMobile ? "1 0 40%" : 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-            <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 28 : 40, color: GREEN, margin: 0 }}>{n}</p>
-            <p style={{ fontFamily: FONT_MONO, fontSize: isMobile ? 10 : 12, color: MUTED, textTransform: "uppercase", margin: 0, textAlign: "center" }}>{label}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* diferenciais */}
-      <div id="diferenciais" style={{ background: BG_ALT, display: "flex", flexDirection: isMobile ? "column" : "row", gap: isMobile ? 24 : 80, padding: isMobile ? `48px ${px}` : `100px ${px}` }}>
-        <div style={{ width: isMobile ? "100%" : 500, display: "flex", flexDirection: "column", gap: isMobile ? 12 : 24, flexShrink: 0, alignItems: "flex-start" }}>
-          <Badge>Alma de Torcedor</Badge>
-          <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 24 : 40, color: TEXT, margin: 0 }}>Como a plataforma ajuda você a planejar sua viagem</p>
-          <p style={{ fontFamily: FONT_BODY, fontSize: isMobile ? 15 : 18, lineHeight: 1.6, color: BODY, margin: 0 }}>A plataforma foca no que importa: encontrar os jogos possíveis e a melhor sequência de cidades. Depois, você decide se quer ajuda humana para fechar voos, hotéis e detalhes da viagem.</p>
-          {!isMobile && <div style={{ paddingTop: 16 }}><Button variant="outline" onClick={() => handleNavItem("como-funciona")}>Ver como funciona</Button></div>}
-        </div>
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: isMobile ? 12 : 24 }}>
-          {diffs.map(([title, body]) => (
-            <div key={title} style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 8, padding: isMobile ? 16 : 24, display: "flex", gap: isMobile ? 12 : 20 }}>
-              <div style={{ width: isMobile ? 28 : 40, height: isMobile ? 28 : 40, borderRadius: isMobile ? 14 : 20, background: GREEN_BUTTON, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <Icon name="shieldCheck" size={isMobile ? 14 : 20} color={TEXT} />
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 15 : 18, color: TEXT, margin: 0 }}>{title}</p>
-                <p style={{ fontFamily: FONT_BODY, fontSize: isMobile ? 13 : 15, lineHeight: 1.5, color: BODY, margin: 0 }}>{body}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* passport-section */}
-      <div id="passaporte" style={{ background: "#fff", padding: isMobile ? `48px ${px}` : `100px ${px}`, display: "flex", flexDirection: "column", gap: isMobile ? 32 : 64, alignItems: "center" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", maxWidth: 900 }}>
-          <Badge>Passaporte de Estádios</Badge>
-          <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 24 : 40, color: TEXT, textAlign: "center", margin: 0 }}>O passaporte que transforma sua jornada em uma história pessoal</p>
-          <p style={{ fontFamily: FONT_BODY, fontSize: isMobile ? 14 : 18, lineHeight: 1.6, color: BODY, textAlign: "center", margin: 0 }}>O Passaporte de Estádios é a ferramenta da plataforma para registrar jogos, estádios, conquistas e progresso. Ele ajuda a planejar viagens, acompanhar o histórico e compartilhar sua paixão por futebol de forma única.</p>
-        </div>
-        <div style={{ background: "#fff", border: `2px solid ${GREEN}`, borderRadius: 16, padding: 32, width: isMobile ? "100%" : 420, maxWidth: "100%", display: "flex", flexDirection: "column", gap: 24, boxShadow: "0px 12px 24px rgba(0,200,83,0.08)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 16, color: TEXT, margin: 0 }}>PASSAPORTE DE ESTÁDIOS</p>
-            <Award size={20} color={GREEN} />
-          </div>
-          <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-            <div style={{ width: 80, height: 100, borderRadius: 8, border: `1px solid ${BORDER}`, overflow: "hidden", flexShrink: 0 }}>
-              <img src="/passport-exemplo.jpg" alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <div>
-                <p style={{ fontFamily: FONT_MONO, fontSize: 10, color: MUTED, textTransform: "uppercase", margin: 0 }}>Nome do Titular</p>
-                <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 16, color: TEXT, margin: 0 }}>Lauro Guedes</p>
-              </div>
-              <div>
-                <p style={{ fontFamily: FONT_MONO, fontSize: 10, color: MUTED, textTransform: "uppercase", margin: 0 }}>Nível de Acesso</p>
-                <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: GREEN, margin: 0 }}>VIP GROUNDHOPPER</p>
-              </div>
-            </div>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <p style={{ fontFamily: FONT_MONO, fontSize: 11, color: MUTED, margin: 0 }}>ID: #9284-MD</p>
-            <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 11, color: GOLD, margin: 0 }}>ATIVAÇÃO: 2026</p>
-          </div>
-          <div style={{ display: "flex", gap: 12 }}>
-            {[["stadium", "Estádios", "109 visitados"], ["award", "Conquistas", "10 desbloqueadas"], ["trophy", "Progresso", "158 jogos"]].map(([iconKey, label, value]) => (
-              <div key={label} style={{ background: BG, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 12, flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>
-                <div style={{ background: GREEN_BG, width: 40, height: 40, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  {iconKey === "stadium" ? <Icon name="stadium" size={20} color={GREEN} /> : iconKey === "award" ? <Award size={20} color={GREEN} /> : <Trophy size={20} color={GREEN} />}
+        <Section id="como-funciona" bp={bp} background={BG_ALT}>
+          <SectionHead bp={bp} badge="O caminho até a arquibancada" title="Do ingresso ao carimbo" />
+          <div style={columns(3)}>
+            {STEPS.map((s, i) => (
+              <div key={s.n} style={{ ...card, ...lastWide(i, STEPS.length), padding: mobile ? 24 : 40, display: "flex", flexDirection: "column", gap: mobile ? 14 : 24 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ ...ui(16, GREEN, 700), fontFamily: FONT_MONO }}>{s.n}</span>
+                  <StepIcon name={s.icon} size={mobile ? 22 : 24} />
                 </div>
-                <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 13, color: TEXT, margin: 0 }}>{label}</p>
-                <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 10, color: GREEN, margin: 0 }}>{value}</p>
+                <h3 style={ui(mobile ? 19 : 22, TEXT, 700, 1.25)}>{s.title}</h3>
+                <p style={ui(mobile ? 15 : 16, BODY)}>{s.body}</p>
               </div>
             ))}
           </div>
-        </div>
-      </div>
+        </Section>
 
-      {/* perfis-viajante */}
-      <div id="perfis-viajante" style={{ background: BG, padding: isMobile ? `48px ${px}` : `100px ${px}`, display: "flex", flexDirection: "column", gap: isMobile ? 24 : 48 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center" }}>
-          <Badge gold>Qual é o seu Perfil?</Badge>
-          <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 24 : 40, color: TEXT, textAlign: "center", margin: 0 }}>Para cada tipo de apaixonado</p>
-        </div>
-        <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: isMobile ? 12 : 20 }}>
-          {profiles.map((p) => (
-            <div key={p.title} style={{ flex: 1, background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, padding: isMobile ? 20 : 32, display: "flex", flexDirection: "column", gap: isMobile ? 12 : 20 }}>
-              <div style={{ width: 48, height: 48, borderRadius: 8, background: BG_ALT, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <Icon name={p.icon} size={24} color={TEXT} />
+        <Section bp={bp} background={BG} padY={mobile ? 32 : 48} style={{ borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}` }}>
+          <dl style={{ display: "grid", gridTemplateColumns: mobile ? "1fr 1fr" : "repeat(4, 1fr)", gap: 20, margin: 0 }}>
+            {STATS.map(([n, label]) => (
+              <div key={label} style={{ display: "flex", flexDirection: "column-reverse", alignItems: "center", gap: 8, textAlign: "center" }}>
+                <dt style={{ ...ui(mobile ? 10 : 12, MUTED, 700, 1.3), fontFamily: FONT_MONO, textTransform: "uppercase" }}>{label}</dt>
+                <dd style={ui(mobile ? 30 : 40, GREEN, 700, 1.2)}>{n}</dd>
               </div>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 18 : 22, color: TEXT, margin: 0 }}>{p.title}</p>
-              <p style={{ fontFamily: FONT_BODY, fontSize: isMobile ? 14 : 15, lineHeight: 1.5, color: BODY, margin: 0 }}>{p.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+            ))}
+          </dl>
+        </Section>
 
-      {/* pricing */}
-      <div id="pricing" style={{ background: BG_ALT, padding: isMobile ? `48px ${px}` : `100px ${px}`, display: "flex", flexDirection: "column", gap: isMobile ? 32 : 48, alignItems: "center" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", textAlign: "center" }}>
-          <Badge>Nossos Planos</Badge>
-          <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 24 : 40, color: TEXT, margin: 0 }}>Escolha o plano ideal para sua jornada</p>
-          <p style={{ fontFamily: FONT_DISPLAY, fontSize: isMobile ? 14 : 16, color: "#475569", margin: 0, width: isMobile ? "100%" : 600 }}>Crie roteiros de futebol personalizados gratuitamente ou desbloqueie a experiência completa com o Passaporte de Estádios do Vou de Arquibancada.</p>
-        </div>
-
-        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-          <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 12, color: billingAnnual ? MUTED : TEXT, textTransform: "uppercase", margin: 0 }}>Mensal</p>
-          <div onClick={() => setBillingAnnual((v) => !v)} style={{ width: 44, height: 24, borderRadius: 12, background: GREEN, position: "relative", cursor: "pointer" }}>
-            <div style={{ position: "absolute", top: 2, left: billingAnnual ? 22 : 2, width: 20, height: 20, borderRadius: 10, background: "#fff", transition: "left .15s" }} />
-          </div>
-          <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 12, color: billingAnnual ? TEXT : MUTED, margin: 0 }}>Anual (-14%)</p>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: isMobile ? 20 : 32, width: "100%", maxWidth: 1000 }}>
-          {/* Grátis */}
-          <div style={{ flex: 1, background: "#fff", border: "1px solid #e5e7eb", borderRadius: 16, padding: isMobile ? 24 : 32, display: "flex", flexDirection: "column", gap: 24 }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <div style={{ background: "#f3f4f6", padding: "4px 12px", borderRadius: 999, alignSelf: "flex-start" }}>
-                <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 12, color: TEXT, margin: 0 }}>GRATUITO</p>
-              </div>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 28, color: TEXT, margin: 0 }}>R$ 0</p>
-              <p style={{ fontFamily: FONT_DISPLAY, fontSize: 14, color: "#6b7280", margin: 0 }}>para sempre</p>
+        <Section id="diferenciais" bp={bp} background={BG_ALT}>
+          <div style={{ display: "flex", flexDirection: desktop ? "row" : "column", gap: desktop ? 80 : 24 }}>
+            <div style={{ width: desktop ? "39%" : "100%", flexShrink: 0, display: "flex", flexDirection: "column", gap: mobile ? 12 : 24, alignItems: "flex-start" }}>
+              <Badge>Alma de torcedor</Badge>
+              <h2 style={ui(mobile ? 26 : 40, TEXT, 700, 1.15)}>Feito para quem vive o jogo na arquibancada</h2>
+              <p style={ui(mobile ? 15 : 18, BODY, 400, 1.6)}>Um app só para registrar, colecionar e compartilhar. Sem planilha, sem print solto: cada jogo vira memória e cada conquista vira um card pronto para as redes.</p>
+              {!mobile && <Button variant="outline" onClick={() => goToSection("como-funciona")}>Ver como funciona</Button>}
             </div>
-            <div onClick={onStart} style={{ border: `1.5px solid ${GREEN}`, borderRadius: 999, padding: "12px 20px", textAlign: "center", cursor: "pointer" }}>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: GREEN, margin: 0 }}>Começar grátis</p>
-            </div>
-            <div style={{ height: 1, background: BORDER }} />
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              {[["Criação de roteiros ilimitados", true], ["Busca por jogos em 39 países", true], ["Passaporte de Estádios (até 20 jogos)", true], ["Categorias, conquistas e ranking", true], ["Perfil público compartilhável", true], ["Mais de 20 jogos registrados", false], ["Importação em massa (Futbology)", false], ["Desconto em consultorias", false]].map(([label, ok]) => (
-                <div key={label} style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  {ok ? <Check size={16} color={GREEN} /> : <X size={16} color="#9ca3af" />}
-                  <p style={{ fontFamily: FONT_DISPLAY, fontSize: 13, color: ok ? TEXT : "#6b7280", margin: 0 }}>{label}</p>
+            <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: mobile ? 12 : 24 }}>
+              {DIFFS.map(([title, body]) => (
+                <div key={title} style={{ ...card, borderRadius: mobile ? 12 : 8, padding: mobile ? 16 : 24, display: "flex", gap: mobile ? 14 : 20 }}>
+                  <span style={{ width: mobile ? 34 : 40, height: mobile ? 34 : 40, borderRadius: 999, background: PALETTE_GREEN[400], flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><ShieldCheck size={mobile ? 18 : 20} color={TEXT} aria-hidden="true" /></span>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    <h3 style={ui(mobile ? 16 : 18, TEXT, 700, 1.3)}>{title}</h3>
+                    <p style={ui(mobile ? 14 : 15, BODY, 400, 1.45)}>{body}</p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
+        </Section>
 
-          {/* Assinante — plano popular */}
-          <div style={{ flex: 1, background: "#fff", border: `2px solid ${GREEN}`, boxShadow: "0px 12px 12px rgba(0,200,83,0.13)", borderRadius: 16, padding: isMobile ? 24 : 32, display: "flex", flexDirection: "column", gap: 24 }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <div style={{ background: GREEN, padding: "4px 12px", borderRadius: 999, alignSelf: "flex-start" }}>
-                <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 12, color: "#fff", margin: 0 }}>MAIS POPULAR</p>
-              </div>
-              <div style={{ display: "flex", gap: 4, alignItems: "baseline" }}>
-                <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 28, color: TEXT, margin: 0 }}>{billingAnnual ? "R$ 175,00" : "R$ 16,90"}</p>
-                <p style={{ fontFamily: FONT_DISPLAY, fontSize: 14, color: "#6b7280", margin: 0 }}>{billingAnnual ? "/ ano" : "/ mês"}</p>
-              </div>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 13, color: GREEN, margin: 0 }}>{billingAnnual ? "Economia de R$ 27,80/ano" : "ou R$ 175,00/ano e economize 14%"}</p>
-            </div>
-            <div onClick={onSubscribe} style={{ background: GREEN, borderRadius: 999, padding: "12px 20px", textAlign: "center", cursor: "pointer" }}>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: "#fff", margin: 0 }}>Assinar agora</p>
-            </div>
-            <div style={{ height: 1, background: BORDER }} />
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              {["Tudo do plano gratuito", "Jogos ilimitados no Passaporte de Estádios", "Importação em massa de outros apps (Futbology)", "Histórico completo de jogos", "15% de desconto em consultorias", "Alertas personalizados de jogos"].map((label) => (
-                <div key={label} style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <Check size={16} color={GREEN} />
-                  <p style={{ fontFamily: FONT_DISPLAY, fontSize: 13, color: TEXT, margin: 0 }}>{label}</p>
-                </div>
-              ))}
-            </div>
+        <Section id="passaporte" bp={bp} background={GREEN_SOFT} gap={72}>
+          <SectionHead bp={bp} badge="Passaporte de Estádios" title="O passaporte que transforma sua jornada em uma história pessoal" subtitle="Registre jogos, estádios, conquistas e progresso, acompanhe seu histórico e compartilhe sua paixão por futebol de um jeito único." />
+          <div style={{ display: "flex", flexDirection: desktop ? "row" : "column", gap: desktop ? 72 : 32, alignItems: "center" }}>
+            <PassportCollage bp={bp} />
+            <StampMural bp={bp} />
           </div>
+        </Section>
 
-          {/* Add-on Consultoria */}
-          <div style={{ flex: 1, background: "#fff", border: "1px solid #e5e7eb", borderRadius: 16, padding: isMobile ? 24 : 32, display: "flex", flexDirection: "column", gap: 24 }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <div style={{ background: "#f3f4f6", padding: "4px 12px", borderRadius: 999, alignSelf: "flex-start" }}>
-                <p style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 12, color: TEXT, margin: 0 }}>ADD-ON</p>
+        <Section id="perfis-viajante" bp={bp} background={BG} gap={48}>
+          <SectionHead bp={bp} gold badge="Qual é o seu perfil?" title="Para cada tipo de apaixonado" />
+          <div style={{ ...columns(3), gap: mobile ? 16 : 20 }}>
+            {PROFILES.map((p, i) => (
+              <div key={p.title} style={{ ...card, ...lastWide(i, PROFILES.length), padding: mobile ? 24 : 32, display: "flex", flexDirection: "column", gap: mobile ? 14 : 20 }}>
+                <span style={{ width: 48, height: 48, borderRadius: 8, background: BG_ALT, display: "flex", alignItems: "center", justifyContent: "center" }}><Icon name={p.icon} size={24} color={TEXT} /></span>
+                <h3 style={ui(mobile ? 19 : 22, TEXT, 700, 1.25)}>{p.title}</h3>
+                <p style={ui(15, BODY)}>{p.body}</p>
               </div>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 28, color: TEXT, margin: 0 }}>R$ 149,90</p>
-              <p style={{ fontFamily: FONT_DISPLAY, fontSize: 14, color: "#6b7280", margin: 0 }}>por sessão</p>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 13, color: "#ff5722", margin: 0 }}>R$ 127,42 para assinantes (-15%)</p>
-            </div>
-            <div onClick={onStart} style={{ border: `1.5px solid ${BORDER}`, borderRadius: 999, padding: "12px 20px", textAlign: "center", cursor: "pointer" }}>
-              <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 14, color: TEXT, margin: 0 }}>Contratar consultoria</p>
-            </div>
-            <div style={{ height: 1, background: BORDER }} />
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              {["Sessão de 30min com especialista", "Ajuda com hotéis e hospedagem", "Sugestões de reservas e transfers", "Ajustes finais do roteiro", "Agendamento flexível", "Suporte pós-sessão por 48h"].map((label) => (
-                <div key={label} style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <Check size={16} color={GREEN} />
-                  <p style={{ fontFamily: FONT_DISPLAY, fontSize: 13, color: TEXT, margin: 0 }}>{label}</p>
-                </div>
-              ))}
-            </div>
+            ))}
           </div>
-        </div>
-      </div>
+        </Section>
 
-      {/* faq */}
-      <div id="faq" style={{ background: BG, padding: isMobile ? `48px ${px}` : `100px ${px}`, display: "flex", flexDirection: "column", gap: isMobile ? 24 : 48 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center" }}>
-          <Badge>Dúvidas Frequentes</Badge>
-          <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 24 : 40, color: TEXT, textAlign: "center", margin: 0 }}>Perguntas na Linha de Fundo</p>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {faqs.map(([q, a], i) => {
-            const isOpen = openFaqIndex === i;
-            return (
-              <div key={q} style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 8, padding: isMobile ? 16 : 24, display: "flex", flexDirection: "column", gap: isOpen ? 12 : 0 }}>
-                <div onClick={() => setOpenFaqIndex(isOpen ? null : i)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, cursor: "pointer" }}>
-                  <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 15 : 18, color: TEXT, margin: 0 }}>{q}</p>
-                  <Icon name="chevronDown" size={16} color={MUTED} style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", flexShrink: 0 }} />
-                </div>
-                {isOpen && <p style={{ fontFamily: FONT_BODY, fontSize: isMobile ? 14 : 15, lineHeight: 1.5, color: BODY, margin: 0 }}>{a}</p>}
-              </div>
-            );
-          })}
-        </div>
-      </div>
+        <Section id="pricing" bp={bp} background={BG_ALT} gap={48}>
+          <SectionHead bp={bp} badge="Nossos planos" title="Escolha o plano ideal para sua jornada" subtitle={mobile ? undefined : "Comece de graça ou desbloqueie a experiência completa com o Passaporte de Estádios."} />
+          <Plans mobile={mobile} onStart={onStart} onSubscribe={onSubscribe} />
+        </Section>
 
-      {/* final cta */}
-      <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: isMobile ? 16 : 24, padding: isMobile ? `64px ${px}` : `120px ${px}`, overflow: "hidden" }}>
-        <div style={{ position: "absolute", inset: 0 }}>
-          <img src={PHOTO_FINALCTA} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-          <div style={{ position: "absolute", inset: 0, background: "rgba(248,250,252,0.9)" }} />
-        </div>
-        <p style={{ position: "relative", fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: isMobile ? 28 : 48, color: TEXT, margin: 0, textAlign: "center", width: isMobile ? "100%" : 800 }}>Pronto para encontrar o melhor roteiro de futebol para sua viagem?</p>
-        <p style={{ position: "relative", fontFamily: FONT_BODY, fontSize: isMobile ? 15 : 18, color: BODY, margin: 0, textAlign: "center", width: isMobile ? "100%" : 600 }}>Preencha o questionário e receba um roteiro com os jogos possíveis e a melhor sequência de cidades. Depois, contrate uma consultoria humana se precisar de ajuda com o restante da viagem.</p>
-        <div style={{ position: "relative", width: isMobile ? "100%" : "auto" }}>
-          <Button onClick={onStart} icon={<Icon name="arrowRight" size={16} color={TEXT} />}>Montar meu roteiro</Button>
-        </div>
-      </div>
+        <Section id="faq" bp={bp} background={BG} gap={48}>
+          <SectionHead bp={bp} badge="Dúvidas frequentes" title="Perguntas na linha de fundo" />
+          <Faq mobile={mobile} />
+        </Section>
+
+        <section style={{ position: "relative", overflow: "hidden", padding: `${mobile ? 64 : 120}px ${SIDE_PADDING[bp]}px` }}>
+          <PhotoBackground src={PHOTO_STADIUM} />
+          <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: mobile ? 16 : 24, textAlign: "center" }}>
+            <h2 style={{ ...ui(mobile ? 28 : 48, TEXT, 700, 1.125), maxWidth: 800 }}>Pronto para colecionar os estádios da sua vida?</h2>
+            <p style={{ ...ui(mobile ? 15 : 18, BODY), maxWidth: 600 }}>Baixe o app, faça seu primeiro check-in e comece o seu Passaporte de Estádios.</p>
+            <StoreBadges center />
+          </div>
+        </section>
+      </main>
 
       <AuthedFooter />
     </div>
