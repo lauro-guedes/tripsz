@@ -61,7 +61,7 @@ function CheckinCard({ mobile }) {
       <span style={{ display: "flex", background: PALETTE_GREEN[400], borderRadius: 999, padding: mobile ? 8 : 10 }}><Check size={mobile ? 16 : 20} color={TEXT} aria-hidden="true" /></span>
       <div>
         <p style={ui(mobile ? 13 : 15, TEXT, 700, 1.3)}>Check-in confirmado</p>
-        <p style={{ ...ui(mobile ? 11 : 12, GREEN, 700, 1.3), fontFamily: FONT_MONO }}>Maracanã · +300 XP</p>
+        <p style={{ ...ui(mobile ? 11 : 12, GREEN, 700, 1.3), fontFamily: FONT_MONO }}>Anfield · +300 XP</p>
       </div>
     </div>
   );
