@@ -1,4 +1,5 @@
 "use client";
+import { press } from "../../ui/press";
 import { namesLabel } from "../../../lib/companions";
 import { BORDER, MUTED } from "../../../lib/tokens";
 import { Icon } from "../../ui/Icon";
@@ -13,12 +14,11 @@ export function PessoasLinha({ info, onOpen }) {
   const label = names.length ? `Com ${namesLabel(names)}` : `${invites.length} ${invites.length === 1 ? "convite aguardando" : "convites aguardando"}`;
   return (
     <div
-      role="button"
-      aria-label="Ver quem foi com você"
-      onClick={(e) => {
-        e.stopPropagation();
+      {...press((e) => {
+        e?.stopPropagation?.();
         onOpen();
-      }}
+      })}
+      aria-label="Ver quem foi com você"
       style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 12, display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer" }}
     >
       <PeopleAvatars names={names.length ? names : invites.map((i) => i.inviteeName)} label={label} />

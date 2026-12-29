@@ -3,6 +3,9 @@ import { Link2, Mail, MessageCircle, Pencil, Share2, ShieldCheck } from "lucide-
 import { canShare } from "../../../lib/inviteDelivery";
 import { BORDER, FONT_DISPLAY, GREEN, GREEN_BUTTON, GREEN_DARK, MUTED, TEXT } from "../../../lib/tokens";
 import { Field, GREEN_TINT, Message, text } from "../../convite/ConviteUi";
+import { isNativeApp } from "../../../lib/nativeApp";
+import { Button } from "../../ui/Button";
+import { press } from "../../ui/press";
 import { mono } from "./ui";
 import { useConvidar } from "./useConvidar";
 
@@ -22,6 +25,7 @@ const DONE_TEXT = {
 };
 
 function ActionBtn({ primary, icon: Icon, children, onClick, disabled }) {
+  if (!isNativeApp()) return <Button variant={primary ? "primary" : "secondaryMuted"} fullWidth onClick={onClick} disabled={disabled} icon={Icon && <Icon size={16} aria-hidden="true" />} style={{ flexDirection: "row-reverse", flex: 1, minWidth: 0, padding: "14px 12px" }}>{children}</Button>;
   return (
     <div role="button" aria-disabled={disabled} onClick={disabled ? undefined : onClick} style={{ background: primary ? GREEN_BUTTON : "#fff", border: `1px solid ${primary ? GREEN_BUTTON : BORDER}`, borderRadius: 12, height: 48, padding: "0 16px", boxSizing: "border-box", display: "flex", gap: 8, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.6 : 1, cursor: disabled ? "default" : "pointer", flex: 1, minWidth: 0 }}>
       {Icon && <Icon size={16} color={TEXT} />}
@@ -46,7 +50,7 @@ export function ConvidarNovo({ game, onClose, onCreated }) {
           <p style={text(13)}>{DONE_TEXT[c.done.how]}</p>
           {c.done.url && <input readOnly value={c.done.url} aria-label="Link do convite" onFocus={(e) => e.target.select()} style={{ border: `1px solid ${BORDER}`, borderRadius: 8, padding: "10px 12px", fontFamily: FONT_DISPLAY, fontSize: 12, color: TEXT, background: "#fff" }} />}
         </div>
-        <div style={{ display: "flex", gap: 12 }}>
+        <div style={{ display: "flex", gap: 12, flexWrap: isNativeApp() ? undefined : "wrap" }}>
           <ActionBtn onClick={c.reset}>Convidar outra pessoa</ActionBtn>
           <ActionBtn primary onClick={onClose}>Concluir</ActionBtn>
         </div>
@@ -62,7 +66,7 @@ export function ConvidarNovo({ game, onClose, onCreated }) {
           {keys.map((k) => {
             const on = c.channel === k;
             return (
-              <div key={k} role="button" aria-pressed={on} onClick={() => c.setChannel(k)} style={{ flex: 1, minWidth: 0, height: 40, borderRadius: 12, border: `1px solid ${on ? GREEN : BORDER}`, background: on ? GREEN_TINT : "#f8fafc", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+              <div key={k} {...press(() => c.setChannel(k))} aria-pressed={on} style={{ flex: 1, minWidth: 0, height: isNativeApp() ? 40 : 44, borderRadius: 12, border: `1px solid ${on ? GREEN : BORDER}`, background: on ? GREEN_TINT : "#f8fafc", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                 <p style={text(12, on ? GREEN_DARK : MUTED, { fontWeight: 600, lineHeight: "normal" })}>{CHANNELS[k].label}</p>
               </div>
             );
@@ -72,7 +76,7 @@ export function ConvidarNovo({ game, onClose, onCreated }) {
       {(c.channel === "whatsapp" || c.channel === "email") && <Field label={contactLabel} value={c.contact} onChange={c.setContact} type={c.channel === "email" ? "email" : "tel"} placeholder={c.channel === "email" ? "nome@email.com" : "(11) 99999-0123"} />}
       <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         <span style={mono(10)}>Prévia da mensagem · Editável</span>
-        <span style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, padding: "12px 14px", display: "flex", gap: 10, alignItems: "flex-start" }}>
+        <span className="vda-campo" style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 12, padding: "12px 14px", display: "flex", gap: 10, alignItems: "flex-start" }}>
           <textarea value={c.message} onChange={(e) => c.setMessage(e.target.value)} rows={3} style={{ flex: 1, minWidth: 0, border: "none", outline: "none", resize: "vertical", background: "transparent", fontFamily: FONT_DISPLAY, fontSize: 14, lineHeight: 1.55, color: TEXT }} />
           <Pencil size={16} color={MUTED} />
         </span>

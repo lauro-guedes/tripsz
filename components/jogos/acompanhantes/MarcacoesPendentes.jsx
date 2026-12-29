@@ -2,8 +2,11 @@
 import { useEffect, useState } from "react";
 import { initials } from "../../../lib/companions";
 import { acceptRequest, fetchCompanionRequests, ignoreRequest } from "../../../lib/companionsClient";
-import { BORDER, TEXT } from "../../../lib/tokens";
+import { BORDER, GREEN, TEXT } from "../../../lib/tokens";
+import { isNativeApp } from "../../../lib/nativeApp";
 import { Message, PrimaryBtn, text } from "../../convite/ConviteUi";
+import { Button } from "../../ui/Button";
+import { GameCardH } from "../GameCardH";
 import { Avatar, matchLabel, matchPlace, matchTitle, mono } from "./ui";
 
 /**
@@ -50,6 +53,32 @@ export function MarcacoesPendentes({ onAccepted, onCount, emptyText }) {
   }, [items.length]);
 
   if (items.length === 0 && !flash) return emptyText && loaded ? <p style={text(14)}>{emptyText}</p> : null;
+  if (!isNativeApp()) {
+    return (
+      <section aria-label="Jogos em que te marcaram" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <p style={mono(11, GREEN)}>Jogos em que te marcaram</p>
+        {items.map((it) => {
+          const g = it.game;
+          const scored = g.home_score != null && g.away_score != null;
+          const row = { ...g, kickoff: `${String(g.match_date).slice(0, 10)}T12:00:00-03:00`, venue_name: g.stadium, venue_city: g.city, league_name: g.competition };
+          return (
+            <div key={it.id} style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                <Avatar label={initials(it.tagger.firstName)} />
+                <div><p style={text(14, TEXT, { fontWeight: 600 })}>{it.tagger.firstName} te marcou</p>{it.tagger.username && <p style={text(12)}>@{it.tagger.username}</p>}</div>
+              </div>
+              <GameCardH game={row} past center={scored ? `${g.home_score} × ${g.away_score}` : "×"} status={scored ? "Encerrado" : null} />
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <Button variant="secondaryMuted" style={{ flex: "1 1 100px" }} disabled={busy === it.id} onClick={() => respond(it, "ignore")}>Ignorar</Button>
+                <Button style={{ flex: "2 1 236px", padding: "14px 12px" }} disabled={busy === it.id} onClick={() => respond(it, "accept")}>{busy === it.id ? "Aguarde..." : "Adicionar ao Passaporte"}</Button>
+              </div>
+            </div>
+          );
+        })}
+        <Message msg={flash} />
+      </section>
+    );
+  }
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <p style={mono(10)}>Jogos em que te marcaram</p>

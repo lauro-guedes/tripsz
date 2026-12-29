@@ -1,7 +1,8 @@
 "use client";
 import { Plus, UserSearch } from "lucide-react";
 import { BORDER, MUTED, TEXT } from "../../../lib/tokens";
-import { Card, SecondaryBtn, text } from "../../convite/ConviteUi";
+import { Card, text } from "../../convite/ConviteUi";
+import { SecondaryBtn } from "../../ui/Acoes";
 import { CampoArroba } from "./CampoArroba";
 import { Chip, FriendRow, mono } from "./ui";
 

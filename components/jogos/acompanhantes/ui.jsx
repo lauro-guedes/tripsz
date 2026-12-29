@@ -7,7 +7,8 @@ import { teamLabel } from "../../../lib/textUtils";
 import { BG, BORDER, FONT_MONO, GREEN, GREEN_DARK, MUTED, TEXT } from "../../../lib/tokens";
 import { AuthedFooter } from "../../nav/AuthedFooter";
 import { AuthedNav } from "../../nav/AuthedNav";
-import { AMBER_BG, GREEN_TINT, SLATE_BG, SecondaryBtn, text } from "../../convite/ConviteUi";
+import { AMBER_BG, GREEN_TINT, SLATE_BG, text } from "../../convite/ConviteUi";
+import { SecondaryBtn } from "../../ui/Acoes";
 
 export const mono = (size = 10, color = MUTED) => text(size, color, { fontFamily: FONT_MONO, lineHeight: 1.4, textTransform: "uppercase" });
 
